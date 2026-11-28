@@ -1,0 +1,17 @@
+{
+  "id": "syslog-ng-log",
+  "title": "Syslog-ng Log Viewer",
+  "menu": "Services",
+  "pagePath": "/services/syslog-ng/log-viewer",
+  "module": "syslog-ng",
+  "provider": "FreeSense\\Packages\\SyslogNg\\LogViewer",
+  "pageGrant": "page-services-syslogng",
+  "area": "packages.syslog-ng",
+  "operations": {},
+  "queryFields": {
+    "filter": {"type": "string", "format": "printableLine", "maxBytes": 128, "label": "Filter", "required": false},
+    "mode": {"type": "enum", "choices": ["include", "exclude"], "label": "Match", "required": false},
+    "archives": {"type": "enum", "choices": ["current", "include"], "label": "Log files", "required": false},
+    "limit": {"type": "integer", "min": 1, "max": 500, "label": "Rows", "required": false}
+  }
+}

@@ -1,60 +1,45 @@
-# $FreeBSD$
-
-PORTNAME?=	FreeSense-pkg-zabbix-agent
-PORTVERSION=	1.1
-PORTREVISION=	1
-PORTREVISION?=	1
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+PORTNAME=	FreeSense-pkg-zabbix-agent
+DISTVERSION=	0
 CATEGORIES=	net-mgmt
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	FreeSense package zabbix-agent
-
+COMMENT=	Configure a scoped passive Zabbix agent on FreeSense
+WWW=		https://www.zabbix.com/
 LICENSE=	APACHE20
 
-CONFLICTS?=	FreeSense-pkg-zabbix-agent7
-
-RUN_DEPENDS?=	zabbix_agentd:net-mgmt/zabbix7-agent
-
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/libexec/freesense-daemon-exec:sysutils/FreeSense-native \
+		${LOCALBASE}/sbin/zabbix_agentd:net-mgmt/zabbix7-agent
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
-
-ZABBIXINTERNALNAME?=	zabbix-agent
-ZABBIXTITLE?=	Zabbix Agent 7.0 LTS
-
-# Same for all Zabbix Agent ports to share their configs
-# zabbixagentlts for keep compatibility with current configs
-ZABBIXUNIQNAME?=	zabbixagentlts
-
-ZABBIXVERSION?=	7
-
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/zabbixagent.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/zabbix-agent.inc \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/zabbix-agent.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense-pkg-zabbix-agent/info.xml \
-		${STAGEDIR}${DATADIR}
-	${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		-e "s|%%ZABBIXVERSION%%|${ZABBIXVERSION}|" \
-		-e "s|%%ZABBIXUNIQNAME%%|${ZABBIXUNIQNAME}|" \
-		-e "s|%%ZABBIXTITLE%%|${ZABBIXTITLE}|" \
-		-e "s|%%ZABBIXINTERNALNAME%%|${ZABBIXINTERNALNAME}|" \
-		${STAGEDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${PREFIX}/pkg/zabbix-agent.inc \
-		${STAGEDIR}${PREFIX}/pkg/zabbixagent.xml
+.for file in FreeSense/lib/Packages/ZabbixAgent/AgentPolicy.php \
+		FreeSense/lib/Packages/ZabbixAgent/Settings.php \
+		FreeSense/lib/Packages/ZabbixAgent/AgentConfiguration.php \
+		FreeSense/lib/Packages/ZabbixAgent/AgentRuntime.php \
+		FreeSense/lib/Packages/ZabbixAgent/AgentSockets.php \
+		FreeSense/lib/Packages/ZabbixAgent/AgentService.php \
+		share/FreeSense/web-packages/zabbix-agent.json \
+		www/assets/packages/zabbix-agent/page.js
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
+.for file in sbin/freesense-zabbix-agent etc/rc.d/freesense_zabbix_agent
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_SCRIPT} -m 0555 ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
 
 .include <bsd.port.mk>

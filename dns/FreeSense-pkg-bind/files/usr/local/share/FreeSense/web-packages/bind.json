@@ -1,0 +1,534 @@
+{
+  "id": "bind",
+  "title": "BIND DNS Server",
+  "menu": "Services",
+  "pagePath": "/services/bind",
+  "module": "bind",
+  "pageGrant": "page-services-binddns",
+  "area": "packages.bind",
+  "provider": "FreeSense\\Packages\\Bind\\Settings",
+  "operations": {
+    "saveGeneral": {
+      "path": "settings",
+      "label": "Save Settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "label": "Enable BIND",
+          "required": true
+        },
+        "ipVersion": {
+          "type": "enum",
+          "label": "IP Version",
+          "required": true,
+          "choices": [
+            "both",
+            "ipv4",
+            "ipv6"
+          ]
+        },
+        "roles": {
+          "type": "list",
+          "label": "Listen on",
+          "required": true,
+          "minItems": 0,
+          "maxItems": 16,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "maxBytes": 32,
+            "format": "internalRole"
+          }
+        },
+        "port": {
+          "type": "integer",
+          "label": "Listen port",
+          "required": true,
+          "min": 1,
+          "max": 65535
+        },
+        "hideVersion": {
+          "type": "boolean",
+          "label": "Hide Version",
+          "required": true
+        }
+      },
+      "checks": [
+        {
+          "kind": "countWhen",
+          "field": "roles",
+          "other": "enabled",
+          "equals": true,
+          "min": 1,
+          "max": 16
+        }
+      ]
+    },
+    "saveAcl": {
+      "path": "acls/save",
+      "label": "Save ACL",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "label": "ID",
+          "required": false,
+          "format": "identifier128",
+          "maxBytes": 32
+        },
+        "name": {
+          "type": "string",
+          "label": "ACL Name",
+          "required": true,
+          "format": "serviceIdentifier",
+          "maxBytes": 63,
+          "reserved": [
+            "any",
+            "none",
+            "localhost",
+            "localnets"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "label": "Description",
+          "required": true,
+          "format": "printableLine",
+          "maxBytes": 128
+        },
+        "entries": {
+          "type": "list",
+          "label": "IP or network range",
+          "required": true,
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "record",
+            "fields": {
+              "source": {
+                "type": "string",
+                "label": "IP or network",
+                "required": true,
+                "format": "unicastSource",
+                "maxBytes": 49
+              },
+              "description": {
+                "type": "string",
+                "label": "Description",
+                "required": true,
+                "format": "printableLine",
+                "maxBytes": 128
+              }
+            }
+          }
+        }
+      }
+    },
+    "removeAcl": {
+      "path": "acls/remove",
+      "label": "Delete",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "label": "ID",
+          "required": true,
+          "format": "identifier128",
+          "maxBytes": 32
+        }
+      },
+      "confirmation": "Delete this item from the BIND draft?"
+    },
+    "saveView": {
+      "path": "views/save",
+      "label": "Save View",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "label": "ID",
+          "required": false,
+          "format": "identifier128",
+          "maxBytes": 32
+        },
+        "name": {
+          "type": "string",
+          "label": "View Name",
+          "required": true,
+          "format": "serviceIdentifier",
+          "maxBytes": 63
+        },
+        "description": {
+          "type": "string",
+          "label": "Description",
+          "required": true,
+          "format": "printableLine",
+          "maxBytes": 128
+        },
+        "matchAcls": {
+          "type": "list",
+          "label": "match-clients",
+          "required": true,
+          "maxItems": 32,
+          "minItems": 1,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "identifier128",
+            "maxBytes": 32
+          }
+        }
+      }
+    },
+    "removeView": {
+      "path": "views/remove",
+      "label": "Delete",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "label": "ID",
+          "required": true,
+          "format": "identifier128",
+          "maxBytes": 32
+        }
+      },
+      "confirmation": "Delete this item from the BIND draft?"
+    },
+    "orderViews": {
+      "path": "views/order",
+      "label": "Save View order",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "ids": {
+          "type": "list",
+          "label": "Views",
+          "required": true,
+          "maxItems": 16,
+          "minItems": 0,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "identifier128",
+            "maxBytes": 32
+          }
+        }
+      }
+    },
+    "saveZone": {
+      "path": "zones/save",
+      "label": "Save Zone",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "label": "ID",
+          "required": false,
+          "format": "identifier128",
+          "maxBytes": 32
+        },
+        "enabled": {
+          "type": "boolean",
+          "label": "Enable this zone",
+          "required": true
+        },
+        "name": {
+          "type": "string",
+          "label": "Zone Name",
+          "required": true,
+          "format": "hostname",
+          "maxBytes": 254
+        },
+        "description": {
+          "type": "string",
+          "label": "Description",
+          "required": true,
+          "format": "printableLine",
+          "maxBytes": 128
+        },
+        "views": {
+          "type": "list",
+          "label": "View",
+          "required": true,
+          "maxItems": 16,
+          "minItems": 1,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "identifier128",
+            "maxBytes": 32
+          }
+        },
+        "ttl": {
+          "type": "integer",
+          "label": "TTL",
+          "required": true,
+          "min": 0,
+          "max": 2147483647
+        },
+        "nameserver": {
+          "type": "string",
+          "label": "Name Server",
+          "required": true,
+          "format": "hostname",
+          "maxBytes": 254
+        },
+        "baseAddress": {
+          "type": "string",
+          "label": "Base Domain IP",
+          "required": false,
+          "format": "ip",
+          "maxBytes": 45
+        },
+        "mailbox": {
+          "type": "string",
+          "label": "Mail Admin Zone",
+          "required": true,
+          "format": "dnsMailbox",
+          "maxBytes": 254
+        },
+        "serial": {
+          "type": "integer",
+          "label": "Serial",
+          "required": true,
+          "min": 0,
+          "max": 4294967295
+        },
+        "refresh": {
+          "type": "integer",
+          "label": "Refresh",
+          "required": true,
+          "min": 1,
+          "max": 2147483647
+        },
+        "retry": {
+          "type": "integer",
+          "label": "Retry",
+          "required": true,
+          "min": 1,
+          "max": 2147483647
+        },
+        "expire": {
+          "type": "integer",
+          "label": "Expire",
+          "required": true,
+          "min": 1,
+          "max": 2147483647
+        },
+        "minimum": {
+          "type": "integer",
+          "label": "Minimum",
+          "required": true,
+          "min": 0,
+          "max": 2147483647
+        },
+        "records": {
+          "type": "list",
+          "label": "Domain Records",
+          "required": true,
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "type": "record",
+            "fields": {
+              "owner": {
+                "type": "string",
+                "label": "Record",
+                "required": true,
+                "format": "dnsOwner",
+                "maxBytes": 254
+              },
+              "type": {
+                "type": "enum",
+                "label": "Type",
+                "required": true,
+                "choices": [
+                  "A",
+                  "AAAA",
+                  "CNAME",
+                  "NS",
+                  "MX",
+                  "TXT"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "label": "Alias or IP address",
+                "required": true,
+                "format": "printableLine",
+                "maxBytes": 255,
+                "minBytes": 1
+              },
+              "priority": {
+                "type": "integer",
+                "label": "Priority",
+                "required": false,
+                "min": 0,
+                "max": 65535
+              }
+            },
+            "checks": [
+              {
+                "kind": "formatByChoice",
+                "field": "value",
+                "other": "type",
+                "formats": {
+                  "A": "ipv4",
+                  "AAAA": "ipv6",
+                  "CNAME": "hostname",
+                  "NS": "hostname",
+                  "MX": "hostname",
+                  "TXT": "printableLine"
+                }
+              },
+              {
+                "kind": "allowedWhen",
+                "field": "priority",
+                "other": "type",
+                "equals": "MX"
+              }
+            ]
+          }
+        }
+      },
+      "checks": [
+        {
+          "kind": "ordered",
+          "field": "expire",
+          "other": "refresh",
+          "strict": true
+        }
+      ]
+    },
+    "removeZone": {
+      "path": "zones/remove",
+      "label": "Delete",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "label": "ID",
+          "required": true,
+          "format": "identifier128",
+          "maxBytes": 32
+        }
+      },
+      "confirmation": "Delete this item from the BIND draft?"
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply Changes",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      }
+    },
+    "orderAcls": {
+      "path": "acls/order",
+      "label": "Save ACLs order",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "ids": {
+          "type": "list",
+          "label": "ACLs",
+          "required": true,
+          "maxItems": 32,
+          "minItems": 0,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "identifier128",
+            "maxBytes": 32
+          }
+        }
+      }
+    },
+    "orderZones": {
+      "path": "zones/order",
+      "label": "Save Zones order",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "ids": {
+          "type": "list",
+          "label": "Zones",
+          "required": true,
+          "maxItems": 32,
+          "minItems": 0,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "identifier128",
+            "maxBytes": 32
+          }
+        }
+      }
+    }
+  },
+  "dashboardWidget": {
+    "title": "BIND",
+    "description": "Authoritative DNS service and active zones.",
+    "category": "Services",
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "size": "md",
+    "every": 30
+  }
+}

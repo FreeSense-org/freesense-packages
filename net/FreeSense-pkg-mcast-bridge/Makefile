@@ -1,49 +1,38 @@
-
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-mcast-bridge
-PORTREVISION=	3
-PORTVERSION=	1.4
+DISTVERSION=	0
 CATEGORIES=	net
-MASTER_SITES=	# empty
-DISTFILES=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	FreeSense package Multicast Bridge
-WWW=		https://github.com/dennypage/mcast-bridge
-
+COMMENT=	Bridge selected IPv4 and IPv6 multicast channels between internal networks
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	mcast-bridge>=1.3.0:net/mcast-bridge
-
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/FreeSense/lib/System/SupervisedDaemon.php:security/FreeSense-system@php86 \
+		freesense-mcast-bridge>=1.7.0:net/freesense-mcast-bridge
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
-
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/shortcuts
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/mcast_bridge.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/mcast_bridge.inc \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/mcast_bridge.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/shortcuts/pkg_mcast_bridge.inc \
-		${STAGEDIR}${PREFIX}/www/shortcuts
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/mcast_bridge.php \
-		${STAGEDIR}${PREFIX}/www
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/mcast_bridge_edit.php \
-		${STAGEDIR}${PREFIX}/www
-
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml
+	${MKDIR} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/MulticastBridge \
+		${STAGEDIR}${PREFIX}/share/FreeSense/web-packages ${STAGEDIR}${PREFIX}/etc/rc.d ${STAGEDIR}${PREFIX}/sbin
+.for file in BridgeChannel.php BridgePolicy.php BridgeService.php ChannelCatalog.php Settings.php
+	${INSTALL_DATA} ${FILESDIR}/usr/local/FreeSense/lib/Packages/MulticastBridge/${file} \
+		${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/MulticastBridge/
+.endfor
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/mcast-bridge.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-mcast-bridge ${STAGEDIR}${PREFIX}/sbin/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_mcast_bridge ${STAGEDIR}${PREFIX}/etc/rc.d/
 
 .include <bsd.port.mk>

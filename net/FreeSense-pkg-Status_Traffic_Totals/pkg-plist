@@ -1,8 +1,8 @@
-/etc/inc/priv/status_traffic_totals.priv.inc
-pkg/Status_Traffic_Totals.xml
-pkg/status_traffic_totals.inc
-pkg/shortcuts/status_traffic_totals.sc.inc
-www/status_traffic_totals.php
-www/vnstat_fetch_json.php
-%%DATADIR%%/info.xml
-@dir /etc/inc/priv
+FreeSense/lib/Packages/TrafficTotals/Collector.php
+FreeSense/lib/Packages/TrafficTotals/Database.php
+FreeSense/lib/Packages/TrafficTotals/History.php
+FreeSense/lib/Packages/TrafficTotals/Settings.php
+etc/rc.d/freesense_traffic_totals
+sbin/freesense-traffic-totals
+share/FreeSense/web-packages/traffic-totals.json
+www/assets/packages/traffic-totals/page.js

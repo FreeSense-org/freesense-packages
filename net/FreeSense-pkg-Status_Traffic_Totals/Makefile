@@ -1,51 +1,40 @@
-# $FreeBSD$
-
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-Status_Traffic_Totals
-PORTVERSION=	2.3.5
-PORTREVISION=	6
+DISTVERSION=	0
 CATEGORIES=	net
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	Traffic Totals using the vnStat database
-
+COMMENT=	Historical traffic reports on assigned FreeSense interfaces
+WWW=		https://humdi.net/vnstat/
 LICENSE=	APACHE20
 
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/FreeSense/lib/System/SupervisedDaemon.php:security/FreeSense-system@php86 \
+		vnstat>=2.14:net/vnstat
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
-
-.include <bsd.port.pre.mk>
-
-RUN_DEPENDS+=	${LOCALBASE}/bin/vnstat:net/vnstat
-
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${PREFIX}/www
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg/shortcuts
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/Status_Traffic_Totals.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/status_traffic_totals.inc \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/shortcuts/status_traffic_totals.sc.inc \
-		${STAGEDIR}${PREFIX}/pkg/shortcuts
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/status_traffic_totals.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/status_traffic_totals.php \
-		${STAGEDIR}${PREFIX}/www
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/vnstat_fetch_json.php \
-		${STAGEDIR}${PREFIX}/www
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}/info.xml
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml
+	${MKDIR} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/TrafficTotals ${STAGEDIR}${PREFIX}/www/assets/packages/traffic-totals \
+		${STAGEDIR}${PREFIX}/share/FreeSense/web-packages ${STAGEDIR}${PREFIX}/etc/rc.d ${STAGEDIR}${PREFIX}/sbin
+.for file in Collector.php Database.php History.php Settings.php
+	${INSTALL_DATA} ${FILESDIR}/usr/local/FreeSense/lib/Packages/TrafficTotals/${file} \
+		${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/TrafficTotals/
+.endfor
+	${INSTALL_DATA} ${FILESDIR}/usr/local/www/assets/packages/traffic-totals/page.js ${STAGEDIR}${PREFIX}/www/assets/packages/traffic-totals/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/traffic-totals.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-traffic-totals ${STAGEDIR}${PREFIX}/sbin/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_traffic_totals ${STAGEDIR}${PREFIX}/etc/rc.d/
 
-.include <bsd.port.post.mk>
+.include <bsd.port.mk>

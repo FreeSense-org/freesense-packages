@@ -1,0 +1,206 @@
+{
+  "id": "telegraf",
+  "title": "Telegraf",
+  "menu": "Services",
+  "pagePath": "/services/telegraf",
+  "module": "telegraf",
+  "provider": "FreeSense\\Packages\\Telegraf\\Settings",
+  "pageGrant": "page-services-telegraf",
+  "area": "packages.telegraf",
+  "serviceLabel": "System metrics exporter",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "label": "Enable",
+          "required": true
+        },
+        "interval": {
+          "type": "integer",
+          "label": "Update Interval",
+          "required": true,
+          "min": 1,
+          "max": 3600
+        },
+        "output": {
+          "type": "enum",
+          "label": "Telegraf Output",
+          "required": true,
+          "choices": [
+            "influxdb",
+            "graphite"
+          ]
+        },
+        "host": {
+          "type": "string",
+          "label": "Server hostname or address",
+          "required": false,
+          "format": "routedEndpoint",
+          "minBytes": 1,
+          "maxBytes": 253
+        },
+        "port": {
+          "type": "integer",
+          "label": "Server port",
+          "required": true,
+          "min": 1,
+          "max": 65535
+        },
+        "transport": {
+          "type": "enum",
+          "label": "InfluxDB transport",
+          "required": false,
+          "choices": [
+            "http",
+            "https"
+          ]
+        },
+        "database": {
+          "type": "string",
+          "label": "InfluxDB Database",
+          "required": false,
+          "format": "serviceIdentifier",
+          "minBytes": 1,
+          "maxBytes": 64
+        },
+        "username": {
+          "type": "string",
+          "label": "InfluxDB Username",
+          "required": false,
+          "format": "httpBasicUser",
+          "minBytes": 1,
+          "maxBytes": 64
+        },
+        "password": {
+          "type": "string",
+          "label": "InfluxDB Password",
+          "sensitive": true,
+          "required": false,
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 128
+        },
+        "shortHostname": {
+          "type": "boolean",
+          "label": "Short Hostname",
+          "required": true
+        },
+        "prefix": {
+          "type": "string",
+          "label": "Graphite Prefix",
+          "required": false,
+          "format": "serviceIdentifier",
+          "minBytes": 1,
+          "maxBytes": 64
+        },
+        "timeout": {
+          "type": "integer",
+          "label": "Graphite Timeout",
+          "required": false,
+          "min": 1,
+          "max": 60
+        },
+        "netstat": {
+          "type": "boolean",
+          "label": "Enable Netstat Monitor",
+          "required": true
+        }
+      },
+      "checks": [
+        {
+          "kind": "requiredWhen",
+          "field": "host",
+          "other": "enabled",
+          "equals": true
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "transport",
+          "other": "output",
+          "equals": "influxdb"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "database",
+          "other": "output",
+          "equals": "influxdb"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "transport",
+          "other": "output",
+          "equals": "influxdb"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "database",
+          "other": "output",
+          "equals": "influxdb"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "username",
+          "other": "output",
+          "equals": "influxdb"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "password",
+          "other": "output",
+          "equals": "influxdb"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "username",
+          "other": "transport",
+          "equals": "https"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "password",
+          "other": "transport",
+          "equals": "https"
+        },
+        {
+          "kind": "requiredWith",
+          "field": "username",
+          "other": "password"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "prefix",
+          "other": "output",
+          "equals": "graphite"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "timeout",
+          "other": "output",
+          "equals": "graphite"
+        }
+      ]
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      },
+      "confirmation": "Apply the saved monitoring inputs and collector destination?"
+    }
+  }
+}

@@ -1,46 +1,39 @@
-# $FreeBSD$
-
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-node_exporter
-PORTVERSION=	0.18.1
-PORTREVISION=	10
+DISTVERSION=	0
 CATEGORIES=	sysutils
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	FreeSense package node_exporter
-
+COMMENT=	Manage the Prometheus node exporter on the FreeSense loopback interface
+WWW=		https://prometheus.io/
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	node_exporter>0:sysutils/node_exporter
-
-USES=		python shebangfix
-
-SHEBANG_FILES=	${WRKSRC}${DATADIR}/interface-collector.py
-
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/libexec/freesense-daemon-exec:sysutils/FreeSense-native \
+		node_exporter>=1.11:sysutils/node_exporter
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-pre-deinstall pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
-
-do-extract:
-	${MKDIR} ${WRKSRC}${DATADIR}
-	${INSTALL_SCRIPT} ${FILESDIR}${DATADIR}/interface-collector.py \
-		${WRKSRC}${DATADIR}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/node_exporter.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/node_exporter.inc \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml ${STAGEDIR}${DATADIR}
-	${INSTALL_SCRIPT} ${WRKSRC}${DATADIR}/interface-collector.py \
-		${STAGEDIR}${DATADIR}
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml
+	${MKDIR} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/NodeExporter \
+		${STAGEDIR}${PREFIX}/share/FreeSense/web-packages ${STAGEDIR}${PREFIX}/etc/rc.d ${STAGEDIR}${PREFIX}/sbin
+.for file in Settings.php ExporterPolicy.php ExporterService.php
+	${INSTALL_DATA} ${FILESDIR}/usr/local/FreeSense/lib/Packages/NodeExporter/${file} \
+		${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/NodeExporter/
+.endfor
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/node-exporter.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-node-exporter ${STAGEDIR}${PREFIX}/sbin/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_node_exporter ${STAGEDIR}${PREFIX}/etc/rc.d/
 
 .include <bsd.port.mk>

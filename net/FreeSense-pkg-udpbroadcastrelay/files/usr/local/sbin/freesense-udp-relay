@@ -1,0 +1,29 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Packages\UdpRelay\Settings;
+use FreeSense\Packages\UdpRelay\RelayService;
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__) . '/FreeSense/autoload.php';
+if ($argc !== 2 || !in_array($argv[1], ['apply','stop','status'], true)) {
+	fwrite(STDERR, "Usage: freesense-udp-relay apply|stop|status\n");
+	exit(64);
+}
+try {
+	LocalAdministrator::requireFreeBsd();
+	$service = new RelayService();
+	if ($argv[1] === 'apply') {
+		(new Settings())->reconcile($service);
+	} elseif ($argv[1] === 'stop') {
+		$service->stop();
+	}
+	$active = $service->active();
+	echo json_encode(['running' => $active], JSON_THROW_ON_ERROR), "\n";
+	exit($argv[1] === 'status' && $active === [] ? 1 : 0);
+} catch (Throwable $failure) {
+	fwrite(STDERR, ($failure instanceof InvalidArgumentException || $failure::class === RuntimeException::class
+		? $failure->getMessage() : 'Could not reconcile UDP relay processes.') . "\n");
+	exit(1);
+}

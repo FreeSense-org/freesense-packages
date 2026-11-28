@@ -1,7 +1,18 @@
-pkg/syslogng.xml
-pkg/syslog-ng.inc
-/etc/inc/priv/syslog-ng.priv.inc
-pkg/syslog-ng_advanced.xml
-www/syslog-ng_log_viewer.php
-%%DATADIR%%/info.xml
-@dir /etc/inc/priv
+FreeSense/lib/Packages/SyslogNg/LogArchive.php
+FreeSense/lib/Packages/SyslogNg/LogCollection.php
+FreeSense/lib/Packages/SyslogNg/LogRows.php
+FreeSense/lib/Packages/SyslogNg/LogSnapshot.php
+FreeSense/lib/Packages/SyslogNg/LogViewer.php
+FreeSense/lib/Packages/SyslogNg/Settings.php
+FreeSense/lib/Packages/SyslogNg/SyslogConfiguration.php
+FreeSense/lib/Packages/SyslogNg/SyslogPolicy.php
+FreeSense/lib/Packages/SyslogNg/SyslogRuntime.php
+FreeSense/lib/Packages/SyslogNg/SyslogService.php
+FreeSense/lib/Packages/SyslogNg/SyslogStorage.php
+etc/cron.d/freesense-syslog-ng
+etc/rc.d/freesense_syslog_ng
+sbin/freesense-syslog-ng
+share/FreeSense/web-packages/syslog-ng-log.json
+share/FreeSense/web-packages/syslog-ng.json
+www/assets/packages/syslog-ng/log-viewer.js
+www/assets/packages/syslog-ng/page.js

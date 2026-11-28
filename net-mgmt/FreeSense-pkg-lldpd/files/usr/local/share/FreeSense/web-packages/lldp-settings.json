@@ -1,0 +1,125 @@
+{
+  "id": "lldp-settings",
+  "title": "LLDP Settings",
+  "provider": "FreeSense\\Packages\\Lldp\\Settings",
+  "pageGrant": "page-services-lldpd",
+  "area": "packages.lldp",
+  "pagePath": "/services/lldp/settings",
+  "module": "lldp",
+  "operations": {
+    "apply": {
+      "path": "apply",
+      "label": "Apply LLDP settings",
+      "encoding": "json",
+      "fields": {
+        "revision": { "type": "revision", "required": true }
+      }
+    },
+    "save": {
+      "path": "settings",
+      "label": "Save LLDP settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "enable": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable the LLDP daemon"
+        },
+        "receiveonly": {
+          "type": "boolean",
+          "required": true,
+          "label": "Receive Only Mode"
+        },
+        "agentx": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable AgentX"
+        },
+        "interfaces": {
+          "type": "list",
+          "required": true,
+          "label": "Interfaces",
+          "minItems": 1,
+          "maxItems": 64,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "assignedRole",
+            "maxBytes": 32
+          }
+        },
+        "chassis": {
+          "type": "string",
+          "format": "assignedRole",
+          "maxBytes": 32,
+          "required": true,
+          "label": "Chassis Interface"
+        },
+        "management": {
+          "type": "string",
+          "format": "assignedRole",
+          "maxBytes": 32,
+          "required": true,
+          "label": "IP Management Interface"
+        },
+        "lldp_proto": {
+          "type": "enum",
+          "label": "Link Layer Discovery Protocol (LLDP)",
+          "required": true,
+          "choices": [
+            "disabled",
+            "passive",
+            "active"
+          ]
+        },
+        "cdp_proto": {
+          "type": "enum",
+          "label": "Cisco Discovery Protocol (CDP)",
+          "required": true,
+          "choices": [
+            "disabled",
+            "passive",
+            "passive_v2_only",
+            "active_v1_passive_v2",
+            "active_v2_passive_v1",
+            "active_v2_only"
+          ]
+        },
+        "edp_proto": {
+          "type": "enum",
+          "label": "Extreme Discovery Protocol (EDP)",
+          "required": true,
+          "choices": [
+            "disabled",
+            "passive",
+            "active"
+          ]
+        },
+        "fdp_proto": {
+          "type": "enum",
+          "label": "Foundry Discovery Protocol (FDP)",
+          "required": true,
+          "choices": [
+            "disabled",
+            "passive",
+            "active"
+          ]
+        },
+        "ndp_proto": {
+          "type": "enum",
+          "label": "Nortel Discovery Protocol (NDP)",
+          "required": true,
+          "choices": [
+            "disabled",
+            "passive",
+            "active"
+          ]
+        }
+      }
+    }
+  }
+}

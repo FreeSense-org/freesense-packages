@@ -1,0 +1,12 @@
+{
+  "id": "wireguard-status",
+  "title": "WireGuard Status",
+  "provider": "FreeSense\\Packages\\WireGuard\\StatusPage",
+  "pageGrant": "page-status-wireguard",
+  "area": "packages.wireguard-status",
+  "pagePath": "/status/wireguard",
+  "module": "wireguard",
+  "menu": "Status",
+  "menuTitle": "WireGuard",
+  "operations": {}
+}

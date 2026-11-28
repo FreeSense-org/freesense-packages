@@ -1,53 +1,43 @@
-# $FreeBSD$
-
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-nut
-PORTVERSION=	2.8.2
-PORTREVISION=	14
+DISTVERSION=	0
 CATEGORIES=	sysutils
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	Network UPS Tools
-
+COMMENT=	Network UPS Tools management for FreeSense
+WWW=		https://networkupstools.org/
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	nut>=2.8.2:sysutils/nut
-
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/FreeSense/lib/System/SupervisedDaemon.php:security/FreeSense-system@php86 \
+		nut>=2.8.5:sysutils/nut
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
-
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg/nut
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/shortcuts
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/widgets
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/nut.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/nut/nut.inc \
-		${STAGEDIR}${PREFIX}/pkg/nut
-	${INSTALL_DATA} -m 0755 ${FILESDIR}${PREFIX}/pkg/nut/nut_email.php \
-		${STAGEDIR}${PREFIX}/pkg/nut
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/nut.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/shortcuts/pkg_nut.inc \
-		${STAGEDIR}${PREFIX}/www/shortcuts
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/nut_settings.php \
-		${STAGEDIR}${PREFIX}/www
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/nut_status.php \
-		${STAGEDIR}${PREFIX}/www
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/widgets/nut.widget.json ${FILESDIR}${PREFIX}/www/widgets/nut.js ${STAGEDIR}${PREFIX}/www/widgets
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml
+	${MKDIR} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Nut ${STAGEDIR}${PREFIX}/etc/rc.d ${STAGEDIR}${PREFIX}/sbin \
+		${STAGEDIR}${PREFIX}/www/assets/packages/nut ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages
+.for file in Settings.php StatusPage.php UpsConfig.php UpsService.php UpsStatus.php
+	${INSTALL_DATA} ${FILESDIR}/usr/local/FreeSense/lib/Packages/Nut/${file} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Nut/
+.endfor
+.for name in nut nut-settings
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/${name}.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
+.endfor
+.for name in freesense-ups freesense-ups-power
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/${name} ${STAGEDIR}${PREFIX}/sbin/
+.endfor
+	${INSTALL_DATA} ${FILESDIR}/usr/local/www/assets/packages/nut/page.js ${STAGEDIR}${PREFIX}/www/assets/packages/nut/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_ups ${STAGEDIR}${PREFIX}/etc/rc.d/
 
 .include <bsd.port.mk>

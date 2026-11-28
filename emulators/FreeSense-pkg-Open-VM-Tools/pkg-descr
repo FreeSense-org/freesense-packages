@@ -1,5 +1,2 @@
-VMware Tools is a suite of utilities that enhances the performance of the
-virtual machine's guest operating system and improves management of the virtual
-machine.
-
-WWW: https://docs.freesense.org/packages/
+Integrate the FreeBSD Open VM Tools guest daemon on standard FreeSense
+installations. The upstream dependency owns its daemon and service scripts.

@@ -1,47 +1,38 @@
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-udpbroadcastrelay
-PORTREVISION=	3
-PORTVERSION=	1.2.8
+DISTVERSION=	0
 CATEGORIES=	net
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	FreeSense package UDP Broadcast Relay
-
+COMMENT=	Relay selected IPv4 UDP broadcasts between internal FreeSense networks
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	udpbroadcastrelay>0:net/udpbroadcastrelay
-
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/FreeSense/lib/System/SupervisedDaemon.php:security/FreeSense-system@php86 \
+		udpbroadcastrelay>=1.1:net/udpbroadcastrelay
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
-
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg/udpbroadcastrelay
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/udpbroadcastrelay
-	${MKDIR} ${STAGEDIR}${DATADIR}
-
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/udpbroadcastrelay.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/udpbroadcastrelay.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/udpbroadcastrelay/udpbroadcastrelay.inc \
-		${STAGEDIR}${PREFIX}/pkg/udpbroadcastrelay
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/udpbroadcastrelay/udpbroadcastrelay.php \
-		${STAGEDIR}${PREFIX}/www/udpbroadcastrelay
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/udpbroadcastrelay/udpbroadcastrelay_edit.php \
-		${STAGEDIR}${PREFIX}/www/udpbroadcastrelay
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml
+	${MKDIR} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/UdpRelay \
+		${STAGEDIR}${PREFIX}/share/FreeSense/web-packages ${STAGEDIR}${PREFIX}/etc/rc.d ${STAGEDIR}${PREFIX}/sbin
+.for file in RelayCatalog.php RelayService.php RelaySlot.php Settings.php
+	${INSTALL_DATA} ${FILESDIR}/usr/local/FreeSense/lib/Packages/UdpRelay/${file} \
+		${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/UdpRelay/
+.endfor
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/udp-broadcast-relay.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-udp-relay ${STAGEDIR}${PREFIX}/sbin/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_udp_relay ${STAGEDIR}${PREFIX}/etc/rc.d/
 
 .include <bsd.port.mk>

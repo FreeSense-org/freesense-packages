@@ -1,0 +1,8 @@
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+# FreeBSD rc.subr sources this fragment when the dependency loads its config.
+if [ -c "%%GUEST_CHANNEL%%" ]; then
+	: "${qemu_guest_agent_enable:=YES}"
+else
+	qemu_guest_agent_enable=NO
+fi
+: "${qemu_guest_agent_flags:=-d -m virtio-serial -p %%GUEST_CHANNEL%%}"

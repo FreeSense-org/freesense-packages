@@ -1,0 +1,179 @@
+{
+  "id": "wireguard-peers",
+  "title": "WireGuard Peers",
+  "provider": "FreeSense\\Packages\\WireGuard\\ManagementPage",
+  "pageGrant": "page-vpn-wireguard",
+  "area": "packages.wireguard",
+  "pagePath": "/vpn/wireguard/peers",
+  "module": "wireguard",
+  "operations": {
+    "peer": {
+      "path": "peers/save",
+      "label": "Save peer",
+      "encoding": "json",
+      "fields": {
+        "enabled": {
+          "type": "boolean",
+          "required": false,
+          "label": "Enable peer"
+        },
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "required": false,
+          "label": "Peer ID",
+          "maxBytes": 32,
+          "format": "identifier128",
+          "minBytes": 32
+        },
+        "description": {
+          "type": "string",
+          "required": true,
+          "label": "Description",
+          "format": "printableLine",
+          "maxBytes": 64
+        },
+        "publicKey": {
+          "type": "string",
+          "required": true,
+          "label": "Public Key",
+          "maxBytes": 44,
+          "format": "key32",
+          "minBytes": 44
+        },
+        "dynamic": {
+          "type": "boolean",
+          "required": false,
+          "label": "Dynamic Endpoint"
+        },
+        "endpoint": {
+          "type": "string",
+          "required": false,
+          "label": "Endpoint address or hostname",
+          "maxBytes": 254,
+          "format": "routedEndpoint"
+        },
+        "endpointPort": {
+          "type": "integer",
+          "required": false,
+          "label": "Endpoint port",
+          "min": 1,
+          "max": 65535
+        },
+        "allowedIps": {
+          "type": "list",
+          "required": true,
+          "label": "Allowed IPs",
+          "minItems": 1,
+          "maxItems": 16,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "maxBytes": 43,
+            "format": "routedPeerPrefix"
+          }
+        },
+        "keepalive": {
+          "type": "integer",
+          "required": true,
+          "label": "Persistent Keepalive (seconds)",
+          "min": 0,
+          "max": 65535
+        },
+        "presharedKey": {
+          "type": "string",
+          "required": false,
+          "label": "Preshared Key",
+          "maxBytes": 44,
+          "format": "key32",
+          "minBytes": 44,
+          "sensitive": true
+        },
+        "clearPreshared": {
+          "type": "boolean",
+          "required": false,
+          "label": "Clear existing preshared key"
+        }
+      },
+      "checks": [
+        {
+          "kind": "forbiddenWhen",
+          "field": "presharedKey",
+          "other": "clearPreshared",
+          "equals": true
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "endpoint",
+          "other": "dynamic",
+          "equals": false
+        },
+        {
+          "kind": "forbiddenWhen",
+          "field": "endpoint",
+          "other": "dynamic",
+          "equals": true
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "endpointPort",
+          "other": "dynamic",
+          "equals": false
+        },
+        {
+          "kind": "forbiddenWhen",
+          "field": "endpointPort",
+          "other": "dynamic",
+          "equals": true
+        }
+      ]
+    },
+    "removePeer": {
+      "path": "peers/remove",
+      "label": "Remove peer",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "required": true,
+          "label": "Peer ID",
+          "maxBytes": 32,
+          "format": "identifier128",
+          "minBytes": 32
+        }
+      },
+      "confirmation": "Remove this peer from the saved tunnel?"
+    },
+    "setPeerEnabled": {
+      "path": "peers/enabled",
+      "label": "Change peer state",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "required": true,
+          "label": "Peer ID",
+          "maxBytes": 32,
+          "format": "identifier128",
+          "minBytes": 32
+        },
+        "enabled": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable peer"
+        }
+      }
+    }
+  }
+}

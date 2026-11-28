@@ -1,3 +1,2 @@
-ANDwatch is a daemon for monitoring ARP and Neighbor Discovery
-activity, keeping track of IP to Ethernet address mappings, and
-providing notifications when the mappings change.
+Configure ANDwatch on assigned internal interfaces and view current and
+historical address observations through FreeSense.

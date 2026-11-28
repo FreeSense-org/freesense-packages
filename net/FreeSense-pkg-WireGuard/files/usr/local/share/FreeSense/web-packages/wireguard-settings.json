@@ -1,0 +1,80 @@
+{
+  "id": "wireguard-settings",
+  "title": "WireGuard Settings",
+  "provider": "FreeSense\\Packages\\WireGuard\\ManagementPage",
+  "pageGrant": "page-vpn-wireguard",
+  "area": "packages.wireguard",
+  "pagePath": "/vpn/wireguard/settings",
+  "module": "wireguard",
+  "operations": {
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      },
+      "requiresActivePolicy": true
+    },
+    "rotate": {
+      "path": "identity/rotate",
+      "label": "Replace tunnel identity",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "publicKey": {
+          "type": "string",
+          "required": true,
+          "label": "Current Public Key",
+          "maxBytes": 44,
+          "format": "key32",
+          "minBytes": 44
+        }
+      },
+      "confirmation": "Replace the tunnel identity? Every peer will need the new public key."
+    },
+    "resolution": {
+      "path": "resolution",
+      "label": "Save resolve interval",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "trackSystem": {
+          "type": "boolean",
+          "label": "Track System Resolve Interval",
+          "required": false
+        },
+        "resolveInterval": {
+          "type": "integer",
+          "required": false,
+          "label": "Endpoint Hostname Resolve Interval (seconds)",
+          "min": 0,
+          "max": 86400
+        }
+      },
+      "checks": [
+        {
+          "kind": "forbiddenWhen",
+          "field": "resolveInterval",
+          "other": "trackSystem",
+          "equals": true
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "resolveInterval",
+          "other": "trackSystem",
+          "equals": false
+        }
+      ]
+    }
+  }
+}

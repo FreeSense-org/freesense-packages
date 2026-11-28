@@ -1,0 +1,40 @@
+{
+  "id": "udp-broadcast-relay",
+  "title": "UDP Broadcast Relay",
+  "provider": "FreeSense\\Packages\\UdpRelay\\Settings",
+  "pageGrant": "page-services-udpbroadcastrelay",
+  "area": "packages.udp-broadcast-relay",
+  "menu": "Services",
+  "operations": {
+    "settings": {
+      "path": "settings", "label": "Save general settings", "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "enabled": {"type": "boolean", "required": true, "label": "Enable UDP Broadcast Relay"}
+      }
+    },
+    "instance": {
+      "path": "instances/save", "label": "Save instance", "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "id": {"type": "integer", "required": true, "min": 0, "max": 63, "label": "Instance ID"},
+        "enabled": {"type": "boolean", "required": true, "label": "Enable this instance"},
+        "description": {"type": "string", "required": true, "maxBytes": 160, "label": "Description"},
+        "roles": {"type": "list", "required": true, "minItems": 2, "maxItems": 8, "unique": true,
+          "items": {"type": "string", "format": "internalRole", "maxBytes": 32}, "label": "Network Interfaces"},
+        "port": {"type": "integer", "required": true, "min": 1, "max": 65535, "label": "UDP Port"}
+      }
+    },
+    "remove": {
+      "path": "instances/remove", "label": "Delete instance", "encoding": "json", "confirmation": "Delete the selected relay instance?",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "id": {"type": "integer", "required": true, "min": 1, "max": 63, "label": "Instance ID"}
+      }
+    },
+    "apply": {
+      "path": "apply", "label": "Apply saved settings", "encoding": "json",
+      "fields": {"revision": {"type": "revision", "required": true}}
+    }
+  }
+}

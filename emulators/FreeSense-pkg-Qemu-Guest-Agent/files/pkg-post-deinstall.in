@@ -1,0 +1,9 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+# After the package fragment is gone, honor an independently enabled agent.
+[ "${PKG_ROOTDIR:-/}" = / ] || exit 0
+rc="%%LOCALBASE%%/etc/rc.d/qemu-guest-agent"
+[ -x "$rc" ] || exit 0
+"$rc" enabled >/dev/null && exit 0
+"$rc" onestatus >/dev/null 2>&1 || exit 0
+exec "$rc" onestop

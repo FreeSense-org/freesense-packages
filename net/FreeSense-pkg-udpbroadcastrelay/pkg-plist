@@ -1,8 +1,7 @@
-/etc/inc/priv/udpbroadcastrelay.priv.inc
-pkg/udpbroadcastrelay.xml
-pkg/udpbroadcastrelay/udpbroadcastrelay.inc
-%%DATADIR%%/info.xml
-www/udpbroadcastrelay/udpbroadcastrelay.php
-www/udpbroadcastrelay/udpbroadcastrelay_edit.php
-@dir /etc/inc/priv
-@dir /etc/inc
+FreeSense/lib/Packages/UdpRelay/RelayCatalog.php
+FreeSense/lib/Packages/UdpRelay/RelayService.php
+FreeSense/lib/Packages/UdpRelay/RelaySlot.php
+FreeSense/lib/Packages/UdpRelay/Settings.php
+share/FreeSense/web-packages/udp-broadcast-relay.json
+sbin/freesense-udp-relay
+etc/rc.d/freesense_udp_relay

@@ -1,0 +1,3 @@
+Install the FreeSense Zabbix Agent 7 configuration and managed service.
+This catalogue entry uses the same agent, settings and service as the
+Zabbix Agent 7.0 LTS package.

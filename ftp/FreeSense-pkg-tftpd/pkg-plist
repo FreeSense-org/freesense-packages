@@ -1,8 +1,14 @@
-/etc/inc/priv/tftpd.priv.inc
-pkg/tftpd.inc
-pkg/tftpd.xml
-%%DATADIR%%/info.xml
-www/shortcuts/pkg_tftpd.inc
-www/tftp_files.php
-@dir /etc/inc/priv
-@dir /etc/inc
+FreeSense/lib/Packages/Tftp/FileBackup.php
+FreeSense/lib/Packages/Tftp/FileManager.php
+FreeSense/lib/Packages/Tftp/ListenerPolicy.php
+FreeSense/lib/Packages/Tftp/ListenerProcess.php
+FreeSense/lib/Packages/Tftp/ListenerService.php
+FreeSense/lib/Packages/Tftp/PortableArchive.php
+FreeSense/lib/Packages/Tftp/Settings.php
+FreeSense/lib/Packages/Tftp/UploadBatch.php
+etc/rc.d/freesense_tftp
+sbin/freesense-tftp
+share/FreeSense/web-packages/tftp-settings.json
+share/FreeSense/web-packages/tftp.json
+www/assets/packages/tftp/page.js
+@dir(root,wheel,0755) /tftpboot

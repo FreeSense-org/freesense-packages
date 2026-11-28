@@ -1,48 +1,40 @@
-# $FreeBSD$
-
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-Avahi
-PORTVERSION=	2.2
-PORTREVISION=	11
+DISTVERSION=	0
 CATEGORIES=	net
-MASTER_SITES=	# empty
-DISTFILES=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	FreeSense package Avahi
-
+COMMENT=	Publish and reflect mDNS services on reviewed internal FreeSense networks
+WWW=		https://avahi.org/
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	avahi-app>=0:net/avahi-app \
-		nss_mdns>0:dns/nss_mdns
-
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/FreeSense/lib/System/SupervisedDaemon.php:security/FreeSense-system@php86 \
+		avahi-app>=0.8:net/avahi-app
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
-
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg/avahi
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/shortcuts
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/avahi.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/avahi/avahi.inc \
-		${STAGEDIR}${PREFIX}/pkg/avahi
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/avahi.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/shortcuts/pkg_avahi.inc \
-		${STAGEDIR}${PREFIX}/www/shortcuts
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/avahi_settings.php \
-		${STAGEDIR}${PREFIX}/www
-
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml
+	${MKDIR} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Avahi ${STAGEDIR}${PREFIX}/www/assets/packages/avahi \
+		${STAGEDIR}${PREFIX}/share/FreeSense/web-packages ${STAGEDIR}${PREFIX}/etc/rc.d ${STAGEDIR}${PREFIX}/sbin
+.for file in AvahiPolicy.php AvahiService.php Settings.php
+	${INSTALL_DATA} ${FILESDIR}/usr/local/FreeSense/lib/Packages/Avahi/${file} \
+		${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Avahi/
+.endfor
+	${INSTALL_DATA} ${FILESDIR}/usr/local/www/assets/packages/avahi/page.js ${STAGEDIR}${PREFIX}/www/assets/packages/avahi/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/avahi.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-avahi ${STAGEDIR}${PREFIX}/sbin/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_avahi ${STAGEDIR}${PREFIX}/etc/rc.d/
 
 .include <bsd.port.mk>

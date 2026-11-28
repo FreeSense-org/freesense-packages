@@ -1,0 +1,29 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Packages\NodeExporter\ExporterService;
+use FreeSense\Packages\NodeExporter\Settings;
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__) . '/FreeSense/autoload.php';
+if ($argc !== 2 || !in_array($argv[1], ['apply', 'stop', 'status'], true)) {
+	fwrite(STDERR, "Usage: freesense-node-exporter apply|stop|status\n");
+	exit(64);
+}
+try {
+	LocalAdministrator::requireFreeBsd();
+	$service = new ExporterService();
+	if ($argv[1] === 'apply') {
+		(new Settings())->reconcile($service);
+	} elseif ($argv[1] === 'stop') {
+		$service->stop();
+	}
+	$running = $service->running();
+	echo $running ? "Node exporter running.\n" : "Node exporter stopped.\n";
+	exit($argv[1] === 'status' && !$running ? 1 : 0);
+} catch (Throwable $failure) {
+	fwrite(STDERR, ($failure instanceof InvalidArgumentException || $failure::class === RuntimeException::class
+		? $failure->getMessage() : 'Could not manage the node exporter.') . "\n");
+	exit(1);
+}

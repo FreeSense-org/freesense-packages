@@ -1,8 +1,12 @@
-pkg/lldpd.xml
-pkg/lldpd/lldpd.inc
-/etc/inc/priv/lldpd.priv.inc
-www/lldpd_settings.php
-www/lldpd_status.php
-www/shortcuts/pkg_lldpd.inc
-%%DATADIR%%/info.xml
-@dir /etc/inc/priv
+FreeSense/lib/Packages/Lldp/LldpLinks.php
+FreeSense/lib/Packages/Lldp/LldpPolicy.php
+FreeSense/lib/Packages/Lldp/LldpProtocols.php
+FreeSense/lib/Packages/Lldp/LldpRuntime.php
+FreeSense/lib/Packages/Lldp/LldpService.php
+FreeSense/lib/Packages/Lldp/Settings.php
+FreeSense/lib/Packages/Lldp/Status.php
+share/FreeSense/web-packages/lldp-settings.json
+share/FreeSense/web-packages/lldp.json
+www/assets/packages/lldp/page.js
+@(root,wheel,0555) etc/rc.d/freesense_lldp
+@(root,wheel,0555) sbin/freesense-lldp

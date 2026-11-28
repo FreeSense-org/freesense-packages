@@ -1,15 +1,13 @@
-pkg/net-snmp.inc
-pkg/netsnmp.xml
-pkg/net-snmptrapd.xml
-pkg/net-snmptrapd_communities.xml
-pkg/net-snmptrapd_formats.xml
-pkg/net-snmptrapd_forwards.xml
-pkg/net-snmptrapd_traphandles.xml
-pkg/net-snmptrapd_users.xml
-pkg/net-snmp_communities.xml
-pkg/net-snmp_hostinfo.xml
-pkg/net-snmp_trapgen.xml
-pkg/net-snmp_users.xml
-/etc/inc/priv/net-snmp.priv.inc
-%%DATADIR%%/info.xml
-@dir /etc/inc/priv
+FreeSense/lib/Packages/NetSnmp/AgentBindings.php
+FreeSense/lib/Packages/NetSnmp/AgentConfiguration.php
+FreeSense/lib/Packages/NetSnmp/AgentEngine.php
+FreeSense/lib/Packages/NetSnmp/AgentListeners.php
+FreeSense/lib/Packages/NetSnmp/AgentPolicy.php
+FreeSense/lib/Packages/NetSnmp/AgentRuntime.php
+FreeSense/lib/Packages/NetSnmp/AgentSecrets.php
+FreeSense/lib/Packages/NetSnmp/AgentService.php
+FreeSense/lib/Packages/NetSnmp/Settings.php
+@(root,wheel,755) etc/rc.d/freesense_net_snmp
+@(root,wheel,755) sbin/freesense-net-snmp
+share/FreeSense/web-packages/net-snmp.json
+www/assets/packages/net-snmp/page.js

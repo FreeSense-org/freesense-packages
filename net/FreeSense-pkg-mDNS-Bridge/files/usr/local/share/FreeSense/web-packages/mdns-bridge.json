@@ -1,0 +1,41 @@
+{
+  "id": "mdns-bridge",
+  "title": "mDNS Bridge",
+  "provider": "FreeSense\\Packages\\MdnsBridge\\Settings",
+  "pageGrant": "page-services-mdns-bridge",
+  "area": "packages.mdns-bridge",
+  "menu": "Services",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save bridge settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "enabled": {"type": "boolean", "required": true, "label": "Enable mDNS Bridge"},
+        "roles": {
+          "type": "list", "required": true, "label": "Internal interfaces",
+          "maxItems": 8, "unique": true, "items": {"type": "string", "format": "internalRole", "maxBytes": 32}
+        },
+        "family": {"type": "enum", "required": true, "label": "Address family", "choices": ["both", "ipv4", "ipv6"]},
+        "filterMode": {"type": "enum", "required": true, "label": "Global inbound filter", "choices": ["none", "allow", "deny"]},
+        "filters": {
+          "type": "list", "required": true, "label": "mDNS filter names",
+          "maxItems": 32, "unique": true, "items": {"type": "string", "format": "mdnsFilter", "maxBytes": 253}
+        }
+      },
+      "checks": [
+        {"kind": "countWhen", "field": "roles", "other": "enabled", "equals": true, "min": 2, "max": 8},
+        {"kind": "countWhen", "field": "filters", "other": "filterMode", "equals": "none", "min": 0, "max": 0},
+        {"kind": "countWhen", "field": "filters", "other": "filterMode", "equals": "allow", "min": 1, "max": 32},
+        {"kind": "countWhen", "field": "filters", "other": "filterMode", "equals": "deny", "min": 1, "max": 32}
+      ]
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved bridge settings",
+      "encoding": "json",
+      "fields": {"revision": {"type": "revision", "required": true}}
+    }
+  }
+}

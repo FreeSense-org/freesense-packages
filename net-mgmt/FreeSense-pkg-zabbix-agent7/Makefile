@@ -1,17 +1,16 @@
-# $FreeBSD
-
-MASTERDIR=	${.CURDIR}/../FreeSense-pkg-zabbix-agent
-
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-zabbix-agent7
+DISTVERSION=	0
+CATEGORIES=	net-mgmt
+DISTFILES=
 
-CONFLICTS=	FreeSense-pkg-zabbix-agent
+MAINTAINER=	dev@freesense.org
+COMMENT=	Zabbix Agent 7 package catalogue entry for FreeSense
+WWW=		https://www.zabbix.com/
+LICENSE=	APACHE20
 
-RUN_DEPENDS=	zabbix_agentd:net-mgmt/zabbix7-agent
+USES=		metaport
+RUN_DEPENDS=	${LOCALBASE}/sbin/freesense-zabbix-agent:net-mgmt/FreeSense-pkg-zabbix-agent@php86
 
-ZABBIXINTERNALNAME=	zabbix-agent7
-ZABBIXTITLE=	Zabbix Agent 7
-ZABBIXVERSION=	7
-
-PORTREVISION=	2
-
-.include "${MASTERDIR}/Makefile"
+.include "../../Mk/bsd.freesense-package.mk"
+.include <bsd.port.mk>

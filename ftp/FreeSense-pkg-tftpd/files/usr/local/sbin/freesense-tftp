@@ -1,0 +1,29 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Packages\Tftp\ListenerService;
+use FreeSense\Packages\Tftp\Settings;
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__) . '/FreeSense/autoload.php';
+if ($argc !== 2 || !in_array($argv[1], ['apply', 'status', 'stop'], true)) {
+	fwrite(STDERR, "Usage: freesense-tftp apply|status|stop\n");
+	exit(64);
+}
+try {
+	LocalAdministrator::requireFreeBsd();
+	$service = new ListenerService();
+	if ($argv[1] === 'apply') {
+		(new Settings())->apply($service);
+	} elseif ($argv[1] === 'stop') {
+		$service->stop();
+	}
+	$listener = $service->active();
+	echo $listener === null ? "TFTP stopped.\n" : "TFTP serving downloads on " . $listener->endpoint() . ".\n";
+	exit($argv[1] === 'status' && $listener === null ? 1 : 0);
+} catch (Throwable $failure) {
+	fwrite(STDERR, ($failure instanceof RuntimeException || $failure instanceof InvalidArgumentException
+		? $failure->getMessage() : 'Could not manage the TFTP listener.') . "\n");
+	exit(1);
+}

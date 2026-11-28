@@ -1,62 +1,33 @@
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-WireGuard
-PORTVERSION=	0.2.13
-PORTREVISION=	15
+DISTVERSION=	0
 CATEGORIES=	net
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	FreeSense package WireGuard
-
+COMMENT=	Configure WireGuard peers and tunnels on FreeSense
 LICENSE=	APACHE20
 
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/FreeSense/lib/Http/Packages/ConfirmedPackagePage.php:security/FreeSense-system@php86
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
-
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg/wireguard/classes
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg/wireguard/includes
-
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/shortcuts
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/wg/js
-
-	${MKDIR} ${STAGEDIR}${DATADIR}
-
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/*.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/*.xml \
-		${STAGEDIR}${PREFIX}/pkg
-
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/wireguard/classes/*.class.php \
-		${STAGEDIR}${PREFIX}/pkg/wireguard/classes
-
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/wireguard/includes/*.inc \
-		${STAGEDIR}${PREFIX}/pkg/wireguard/includes
-
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/shortcuts/*.inc \
-		${STAGEDIR}${PREFIX}/www/shortcuts
-
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/wg/*.php \
-		${STAGEDIR}${PREFIX}/www/wg
-
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/wg/js/*.js \
-		${STAGEDIR}${PREFIX}/www/wg/js
-
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${PREFIX}/pkg/wireguard.xml
+	while IFS= read -r file; do \
+		${MKDIR} "${STAGEDIR}${PREFIX}/$${file%/*}" || exit 1; \
+		case "$$file" in etc/rc.d/*|sbin/*) install_cmd='${INSTALL_SCRIPT}';; *) install_cmd='${INSTALL_DATA}';; esac; \
+		$$install_cmd "${FILESDIR}/usr/local/$$file" "${STAGEDIR}${PREFIX}/$$file" || exit 1; \
+	done < "${PLIST}"
 
 .include <bsd.port.mk>

@@ -1,0 +1,12 @@
+{
+  "id": "lldp",
+  "title": "LLDP Status",
+  "menu": "Services",
+  "menuTitle": "LLDP",
+  "pagePath": "/services/lldp",
+  "module": "lldp",
+  "provider": "FreeSense\\Packages\\Lldp\\Status",
+  "pageGrant": "page-services-lldpd",
+  "area": "packages.lldp",
+  "operations": {}
+}

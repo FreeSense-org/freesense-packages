@@ -1,0 +1,215 @@
+{
+  "id": "softflowd",
+  "title": "softflowd",
+  "menu": "Services",
+  "pagePath": "/services/softflowd",
+  "module": "softflowd",
+  "provider": "FreeSense\\Packages\\Softflowd\\Settings",
+  "pageGrant": "page-services-softflowd",
+  "area": "packages.softflowd",
+  "serviceLabel": "NetFlow and IPFIX flow export",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "label": "Enable softflowd",
+          "required": true
+        },
+        "roles": {
+          "type": "list",
+          "label": "Interface",
+          "required": true,
+          "maxItems": 16,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "assignedRole",
+            "maxBytes": 32
+          }
+        },
+        "host": {
+          "type": "string",
+          "label": "Host",
+          "required": false,
+          "format": "ip",
+          "minBytes": 2,
+          "maxBytes": 45
+        },
+        "port": {
+          "type": "integer",
+          "label": "Port",
+          "required": false,
+          "min": 1,
+          "max": 65535
+        },
+        "sample": {
+          "type": "integer",
+          "label": "Sample",
+          "required": true,
+          "min": 0,
+          "max": 2147483647
+        },
+        "maxflows": {
+          "type": "integer",
+          "label": "Max Flows",
+          "required": false,
+          "min": 1,
+          "max": 65536
+        },
+        "hoplimit": {
+          "type": "integer",
+          "label": "Hop Limit",
+          "required": false,
+          "min": 1,
+          "max": 255
+        },
+        "version": {
+          "type": "enum",
+          "label": "NetFlow version",
+          "required": true,
+          "choices": [
+            "psamp",
+            "10",
+            "9",
+            "5",
+            "1"
+          ]
+        },
+        "biflows": {
+          "type": "boolean",
+          "label": "Bidirectional Flow",
+          "required": false
+        },
+        "flowtracking": {
+          "type": "enum",
+          "label": "Flow Tracking Level",
+          "required": true,
+          "choices": [
+            "ether",
+            "vlan",
+            "full",
+            "proto",
+            "ip"
+          ]
+        },
+        "flowtimestamp": {
+          "type": "enum",
+          "label": "Flow Timestamp Precision",
+          "required": true,
+          "choices": [
+            "sec",
+            "milli",
+            "micro",
+            "nano",
+            "omit"
+          ]
+        },
+        "timeout_general": {
+          "type": "integer",
+          "label": "General",
+          "required": false,
+          "min": 1,
+          "max": 2147483647
+        },
+        "timeout_maxlife": {
+          "type": "integer",
+          "label": "Maximum Lifetime",
+          "required": false,
+          "min": 0,
+          "max": 2147483647
+        },
+        "timeout_expint": {
+          "type": "integer",
+          "label": "Expire Interval",
+          "required": false,
+          "min": 0,
+          "max": 2147483647
+        },
+        "timeout_tcp": {
+          "type": "integer",
+          "label": "TCP",
+          "required": false,
+          "min": 1,
+          "max": 2147483647
+        },
+        "timeout_tcp_rst": {
+          "type": "integer",
+          "label": "TCP RST",
+          "required": false,
+          "min": 1,
+          "max": 2147483647
+        },
+        "timeout_tcp_fin": {
+          "type": "integer",
+          "label": "TCP FIN",
+          "required": false,
+          "min": 1,
+          "max": 2147483647
+        },
+        "timeout_udp": {
+          "type": "integer",
+          "label": "UDP",
+          "required": false,
+          "min": 1,
+          "max": 2147483647
+        }
+      },
+      "checks": [
+        {
+          "kind": "countWhen",
+          "field": "roles",
+          "other": "enabled",
+          "equals": true,
+          "min": 1,
+          "max": 16
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "host",
+          "other": "enabled",
+          "equals": true
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "port",
+          "other": "enabled",
+          "equals": true
+        },
+        {
+          "kind": "requiredWith",
+          "field": "host",
+          "other": "port"
+        },
+        {
+          "kind": "requiredWith",
+          "field": "port",
+          "other": "host"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "biflows",
+          "other": "version",
+          "equals": "10"
+        }
+      ]
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true}
+      },
+      "confirmation": "Apply the saved capture interfaces and collector destination?"
+    }
+  }
+}

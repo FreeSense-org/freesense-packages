@@ -1,4 +1,3 @@
-mDNS Bridge is a daemon for sharing Multicast DNS (mDNS) information across
-multiple network interfaces. This allows local DNS Service Discovery (DNS-SD)
-across multiple network segments, which is commonly used for sharing network
-print services, audio/video streaming, home automation, etc.
+Manage service discovery across explicitly selected internal networks.
+FreeSense validates the saved interface and service filters before starting
+the native mDNS bridge.

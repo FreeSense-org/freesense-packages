@@ -1,0 +1,122 @@
+{
+  "id": "traffic-totals",
+  "title": "Traffic Totals",
+  "menu": "Status",
+  "pagePath": "/status/traffic-totals",
+  "module": "traffic-totals",
+  "provider": "FreeSense\\Packages\\TrafficTotals\\Settings",
+  "pageGrant": "page-status-monitoring",
+  "area": "packages.traffic-totals",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save as Defaults",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "label": "Enable Graphing",
+          "required": true
+        },
+        "period": {
+          "type": "enum",
+          "label": "Time period",
+          "required": true,
+          "choices": [
+            "hour",
+            "day",
+            "month",
+            "top"
+          ]
+        },
+        "roles": {
+          "type": "list",
+          "label": "Interface(s)",
+          "required": true,
+          "maxItems": 128,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "assignedRole",
+            "maxBytes": 32
+          }
+        },
+        "graph": {
+          "type": "enum",
+          "label": "Type",
+          "required": true,
+          "choices": [
+            "line",
+            "bar",
+            "area",
+            "stacked"
+          ]
+        },
+        "inverse": {
+          "type": "boolean",
+          "label": "Inverse",
+          "required": true
+        },
+        "cumulative": {
+          "type": "boolean",
+          "label": "Cumulative",
+          "required": true
+        },
+        "startDay": {
+          "type": "integer",
+          "label": "Start Day",
+          "required": true,
+          "min": 1,
+          "max": 28
+        }
+      },
+      "checks": [
+        {
+          "kind": "countWhen",
+          "field": "roles",
+          "other": "period",
+          "equals": "top",
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply collector settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      }
+    },
+    "reset": {
+      "path": "reset",
+      "label": "Reset Graphing Data",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "confirmation": {
+          "type": "enum",
+          "label": "Type RESET to start a new history",
+          "required": true,
+          "choices": [
+            "RESET"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,41 +1,46 @@
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-Fleet
-PORTVERSION=	0.5.0
-PORTREVISION=	14
+DISTVERSION=	0
 CATEGORIES=	sysutils
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	FreeSense Fleet central management controller
+COMMENT=	Enroll a FreeSense monitor node from a Fleet Factory handoff
+WWW=		https://freesense.org/
 LICENSE=	APACHE20
 
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom filter sodium
+RUN_DEPENDS=	${LOCALBASE}/FreeSense/lib/Fleet/FactorySeed.php:security/FreeSense-system@php86 \
+		nginx-lite>0:www/nginx-lite
+NO_ARCH=	yes
+SUB_FILES=	pkg-pre-deinstall
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 NO_BUILD=	yes
-NO_MTREE=	yes
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
 
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg/fleet/enroll ${STAGEDIR}${PREFIX}/www/fleet/assets ${STAGEDIR}${PREFIX}/sbin ${STAGEDIR}${PREFIX}/www/widgets
-	${MKDIR} ${STAGEDIR}${PREFIX}/share/${PORTNAME} ${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/fleet.inc ${STAGEDIR}${PREFIX}/pkg/
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/fleet.xml ${STAGEDIR}${PREFIX}/pkg/
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/fleet/*.inc ${STAGEDIR}${PREFIX}/pkg/fleet/
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/fleet/enroll/index.php ${STAGEDIR}${PREFIX}/pkg/fleet/enroll/
-	${INSTALL_SCRIPT} ${FILESDIR}${PREFIX}/sbin/freesense-fleet-alerts ${STAGEDIR}${PREFIX}/sbin/
-	${INSTALL_SCRIPT} ${FILESDIR}${PREFIX}/sbin/freesense-fleet-backup ${STAGEDIR}${PREFIX}/sbin/
-	${INSTALL_SCRIPT} ${FILESDIR}${PREFIX}/sbin/freesense-fleet-poll ${STAGEDIR}${PREFIX}/sbin/
-	${INSTALL_SCRIPT} ${FILESDIR}${PREFIX}/sbin/freesense-fleet-rules ${STAGEDIR}${PREFIX}/sbin/
-	${INSTALL_SCRIPT} ${FILESDIR}${PREFIX}/sbin/freesense-fleet-run ${STAGEDIR}${PREFIX}/sbin/
-	${INSTALL_SCRIPT} ${FILESDIR}${PREFIX}/sbin/freesense-fleet-standby ${STAGEDIR}${PREFIX}/sbin/
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/fleet/*.php ${STAGEDIR}${PREFIX}/www/fleet/
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/fleet/assets/* ${STAGEDIR}${PREFIX}/www/fleet/assets/
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/widgets/fleet.widget.json ${FILESDIR}${PREFIX}/www/widgets/fleet.js ${STAGEDIR}${PREFIX}/www/widgets/
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/share/${PORTNAME}/info.xml ${STAGEDIR}${PREFIX}/share/${PORTNAME}/
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" ${STAGEDIR}${PREFIX}/share/${PORTNAME}/info.xml
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/fleet.priv.inc ${STAGEDIR}/etc/inc/priv/
+	${MKDIR} ${STAGEDIR}${PREFIX}/etc/rc.d ${STAGEDIR}${PREFIX}/libexec ${STAGEDIR}${PREFIX}/www/assets/packages/fleet-controller ${STAGEDIR}${PREFIX}/www/assets/packages/fleet-dashboard
+	${MKDIR} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Fleet \
+		${STAGEDIR}${PREFIX}/www/assets/packages/fleet ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages ${STAGEDIR}${PREFIX}/sbin
+.for file in ControllerCatalog.php ControllerDashboard.php ControllerEndpoint.php ControllerHttp.php ControllerKeys.php ControllerPage.php ControllerTransport.php ControllerVault.php EnrollmentReply.php EnrollmentServer.php JoinProof.php MonitorAccess.php NodeEnrollment.php NodeFiles.php NodeJoin.php PinnedController.php Status.php
+	${INSTALL_DATA} ${FILESDIR}/usr/local/FreeSense/lib/Packages/Fleet/${file} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Fleet/
+.endfor
+	${INSTALL_DATA} ${FILESDIR}/usr/local/www/assets/packages/fleet/page.js ${STAGEDIR}${PREFIX}/www/assets/packages/fleet/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/fleet.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-fleet ${STAGEDIR}${PREFIX}/sbin/
+
+.for page in fleet-controller fleet-dashboard
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/${page}.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/www/assets/packages/${page}/page.js ${STAGEDIR}${PREFIX}/www/assets/packages/${page}/
+.endfor
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/libexec/freesense-fleet-enrollment ${STAGEDIR}${PREFIX}/libexec/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-fleet-controller ${STAGEDIR}${PREFIX}/sbin/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_fleet_controller ${STAGEDIR}${PREFIX}/etc/rc.d/
 
 .include <bsd.port.mk>

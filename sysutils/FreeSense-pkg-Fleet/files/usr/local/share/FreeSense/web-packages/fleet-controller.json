@@ -1,0 +1,141 @@
+{
+  "id": "fleet-controller",
+  "title": "FreeSense Fleet",
+  "menu": "System",
+  "pagePath": "/system/fleet",
+  "module": "fleet-controller",
+  "provider": "FreeSense\\Packages\\Fleet\\ControllerPage",
+  "pageGrant": "page-system-fleet-controller",
+  "area": "packages.fleet-controller",
+  "operations": {
+    "settings": {
+      "path": "settings",
+      "label": "Save listener",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable enrollment listener"
+        },
+        "peer": {
+          "type": "string",
+          "format": "ipv4Unicast",
+          "maxBytes": 15,
+          "required": false,
+          "label": "Allowed LAN peer"
+        },
+        "port": {
+          "type": "integer",
+          "min": 1024,
+          "max": 65535,
+          "required": false,
+          "label": "Enrollment port"
+        }
+      },
+      "checks": [
+        {
+          "kind": "requiredWhen",
+          "field": "peer",
+          "other": "enabled",
+          "equals": true
+        }
+      ]
+    },
+    "start": {
+      "path": "start",
+      "label": "Apply listener",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      },
+      "requiresActivePolicy": true
+    },
+    "stop": {
+      "path": "stop",
+      "label": "Stop listener",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      }
+    },
+    "approve": {
+      "path": "approve",
+      "label": "Approve monitor",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "reference": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "label": "Request reference",
+          "required": true
+        },
+        "code": {
+          "type": "string",
+          "format": "comparisonCode",
+          "sensitive": true,
+          "minBytes": 6,
+          "maxBytes": 6,
+          "required": true,
+          "label": "Comparison number"
+        }
+      }
+    },
+    "reject": {
+      "path": "reject",
+      "label": "Reject enrollment",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "reference": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "label": "Request reference",
+          "required": true
+        }
+      },
+      "confirmation": "Reject this enrollment?"
+    },
+    "withdraw": {
+      "path": "withdraw",
+      "label": "Withdraw invitation",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "reference": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "label": "Request reference",
+          "required": true
+        }
+      },
+      "confirmation": "Withdraw this invitation?"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+# Image staging never starts a service on the machine that owns the target root.
+[ "${PKG_ROOTDIR:-/}" = / ] || exit 0
+rc="%%LOCALBASE%%/etc/rc.d/qemu-guest-agent"
+if [ ! -x "$rc" ]; then
+	echo 'The QEMU guest agent dependency is missing its FreeBSD rc script.' >&2
+	exit 1
+fi
+if [ ! -c "%%GUEST_CHANNEL%%" ]; then
+	echo 'QEMU guest agent installed. Waiting for the host virtio serial channel.'
+	exit 0
+fi
+"$rc" enabled >/dev/null || exit 0
+"$rc" onestatus >/dev/null 2>&1 || exec "$rc" start

@@ -12,17 +12,21 @@
 # lldpd_flags (str):	Flags passed to lldpd on startup.
 #			Default is "".
 
+# shellcheck source=/dev/null
 . /etc/rc.subr
 
 name=lldpd
+# shellcheck disable=SC2034
 rcvar=lldpd_enable
 
 load_rc_config $name
 
-: ${lldpd_enable:="NO"}
-: ${lldpd_flags=""}
+: "${lldpd_enable:=NO}"
+: "${lldpd_flags=}"
 
+# shellcheck disable=SC2034
 command=%%PREFIX%%/sbin/${name}
+# shellcheck disable=SC2034
 pidfile=/var/run/${name}.pid
 
 run_rc_command "$1"

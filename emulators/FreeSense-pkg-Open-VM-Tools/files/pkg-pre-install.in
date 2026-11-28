@@ -1,0 +1,9 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+root=${PKG_ROOTDIR:-/}
+prefix="${root%/}%%PREFIX%%"
+if [ -x "$prefix/sbin/freesense-cloud-init" ] &&
+	[ ! -f "$prefix/share/vmware-tools/tools.conf.freesense.sample" ]; then
+	echo 'This FreeSense cloud image already includes VMware guest tools.' >&2
+	exit 1
+fi

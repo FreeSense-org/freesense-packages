@@ -1,4 +1,2 @@
-Multicast Bridge is a daemon for forwarding UDP multicast data between
-network interfaces, supporting both IPv4 and IPv6. It supports statically
-configured forwarding, and dynamic interest-based forwarding using IGMP
-and MLD. 
+Forward selected IPv4 and IPv6 UDP multicast groups between approved internal
+FreeSense interfaces, with per-channel membership and IGMP/MLD querier settings.

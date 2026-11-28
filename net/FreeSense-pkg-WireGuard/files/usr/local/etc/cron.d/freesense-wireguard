@@ -1,0 +1,2 @@
+# Refresh approved endpoints, including configured sub-minute DNS intervals.
+* * * * * root /usr/local/sbin/freesense-wireguard schedule >/dev/null

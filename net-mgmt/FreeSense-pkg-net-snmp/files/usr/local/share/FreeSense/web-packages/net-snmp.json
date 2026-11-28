@@ -1,0 +1,326 @@
+{
+  "id": "net-snmp",
+  "title": "NET-SNMP",
+  "menu": "Services",
+  "pagePath": "/services/net-snmp",
+  "module": "net-snmp",
+  "provider": "FreeSense\\Packages\\NetSnmp\\Settings",
+  "pageGrant": "page-services-net-snmp",
+  "area": "packages.net-snmp",
+  "serviceLabel": "Read-only SNMP polling agent",
+  "operations": {
+    "saveGeneral": {
+      "path": "general",
+      "label": "Save General settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "label": "Enable snmpd",
+          "required": true
+        },
+        "bindings": {
+          "type": "list",
+          "label": "Interface Binding",
+          "required": true,
+          "maxItems": 16,
+          "items": {
+            "type": "record",
+            "fields": {
+              "role": {
+                "type": "string",
+                "label": "Interface",
+                "required": true,
+                "format": "internalRole",
+                "maxBytes": 32
+              },
+              "transport": {
+                "type": "enum",
+                "label": "Transport",
+                "required": true,
+                "choices": [
+                  "udp",
+                  "udp6"
+                ]
+              },
+              "address": {
+                "type": "string",
+                "label": "IP address",
+                "required": true,
+                "format": "routedHost",
+                "maxBytes": 45
+              },
+              "port": {
+                "type": "integer",
+                "label": "Port",
+                "required": true,
+                "min": 1,
+                "max": 65535
+              }
+            },
+            "checks": [
+              {
+                "kind": "ipSelectedFamily",
+                "field": "address",
+                "other": "transport"
+              }
+            ]
+          }
+        },
+        "maxGetbulkRepeats": {
+          "type": "integer",
+          "label": "Max Get Bulk Repeats",
+          "required": true,
+          "min": 0,
+          "max": 2147483647
+        },
+        "maxGetbulkResponses": {
+          "type": "integer",
+          "label": "Max Get Bulk Responses",
+          "required": true,
+          "min": 0,
+          "max": 2147483647
+        }
+      },
+      "checks": [
+        {
+          "kind": "countWhen",
+          "field": "bindings",
+          "other": "enabled",
+          "equals": true,
+          "min": 1,
+          "max": 16
+        }
+      ]
+    },
+    "saveHost": {
+      "path": "host",
+      "label": "Save Host Information",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "location": {
+          "type": "string",
+          "label": "Location",
+          "required": true,
+          "format": "printableLine",
+          "maxBytes": 128
+        },
+        "contact": {
+          "type": "string",
+          "label": "Contact",
+          "required": true,
+          "format": "printableLine",
+          "maxBytes": 128
+        },
+        "name": {
+          "type": "string",
+          "label": "Name",
+          "required": true,
+          "format": "printableLine",
+          "maxBytes": 128
+        },
+        "description": {
+          "type": "string",
+          "label": "Description",
+          "required": true,
+          "format": "printableLine",
+          "maxBytes": 128
+        }
+      }
+    },
+    "saveUser": {
+      "path": "users/save",
+      "label": "Save User",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "label": "ID",
+          "required": false,
+          "format": "identifier128",
+          "maxBytes": 32
+        },
+        "description": {
+          "type": "string",
+          "label": "Description",
+          "required": true,
+          "format": "printableLine",
+          "maxBytes": 128
+        },
+        "baseOid": {
+          "type": "string",
+          "label": "Base OID",
+          "required": true,
+          "format": "snmpOid",
+          "maxBytes": 256
+        },
+        "name": {
+          "type": "string",
+          "label": "User name",
+          "required": true,
+          "format": "serviceIdentifier",
+          "maxBytes": 32
+        },
+        "authSecret": {
+          "type": "string",
+          "label": "Password",
+          "required": false,
+          "format": "printableLine",
+          "maxBytes": 255,
+          "minBytes": 8,
+          "sensitive": true
+        },
+        "privSecret": {
+          "type": "string",
+          "label": "Passphrase",
+          "required": false,
+          "format": "printableLine",
+          "maxBytes": 255,
+          "minBytes": 8,
+          "sensitive": true
+        }
+      },
+      "checks": [
+        {
+          "kind": "requiredWith",
+          "field": "authSecret",
+          "other": "privSecret"
+        },
+        {
+          "kind": "requiredWith",
+          "field": "privSecret",
+          "other": "authSecret"
+        },
+        {
+          "kind": "atLeastOne",
+          "field": "authSecret",
+          "other": "id"
+        }
+      ]
+    },
+    "removeUser": {
+      "path": "users/remove",
+      "label": "Delete User",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "label": "ID",
+          "required": true,
+          "format": "identifier128",
+          "maxBytes": 32
+        }
+      },
+      "confirmation": "Remove this polling user from the draft?"
+    },
+    "saveCommunity": {
+      "path": "communities/save",
+      "label": "Save Community",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "label": "ID",
+          "required": false,
+          "format": "identifier128",
+          "maxBytes": 32
+        },
+        "description": {
+          "type": "string",
+          "label": "Description",
+          "required": true,
+          "format": "printableLine",
+          "maxBytes": 128
+        },
+        "baseOid": {
+          "type": "string",
+          "label": "Base OID",
+          "required": true,
+          "format": "snmpOid",
+          "maxBytes": 256
+        },
+        "source": {
+          "type": "string",
+          "label": "Source",
+          "required": true,
+          "format": "unicastSource",
+          "maxBytes": 49
+        },
+        "community": {
+          "type": "string",
+          "label": "Community name",
+          "required": false,
+          "format": "snmpCommunity",
+          "maxBytes": 64,
+          "minBytes": 1,
+          "sensitive": true
+        }
+      },
+      "checks": [
+        {
+          "kind": "atLeastOne",
+          "field": "community",
+          "other": "id"
+        }
+      ]
+    },
+    "removeCommunity": {
+      "path": "communities/remove",
+      "label": "Delete Community",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "label": "ID",
+          "required": true,
+          "format": "identifier128",
+          "maxBytes": 32
+        }
+      },
+      "confirmation": "Remove this community from the draft?"
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply Changes",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      }
+    }
+  },
+  "menuTitle": "SNMP (NET-SNMP)"
+}

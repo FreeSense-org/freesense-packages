@@ -1,0 +1,47 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Config\ConfigurationStore;
+use FreeSense\Packages\Fleet\NodeEnrollment;
+use FreeSense\Packages\Fleet\Status;
+use FreeSense\System\CommandOutput;
+
+require dirname(__DIR__) . '/FreeSense/autoload.php';
+$op = $argv[1] ?? '';
+if ($argc !== 2 || !in_array($op,['status','request','compare','resume','cancel','discard','leave'],true)) {
+	fwrite(STDERR,"Usage: freesense-fleet status|request|compare|resume|cancel|discard|leave\n");
+	exit(64);
+}
+try {
+	if (trim(CommandOutput::read(['/usr/bin/id','-u'],64)->stdout) !== '0') throw new RuntimeException('Use the local root console.');
+	umask(0077);
+	$store = new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR') ?: '/cf/conf/freesense');
+	$client = new NodeEnrollment($store);
+	$status = new Status($store);
+	if ($op === 'compare') {
+		echo $client->compare(), "\n";
+		exit;
+	}
+	if ($op === 'request') {
+		$values = $status->values();
+		$secret = null;
+		if (in_array($values['mode'] ?? null,['attended','pin'],true)) {
+			if (stream_isatty(STDIN)) throw new RuntimeException('Read the separate PIN or join key from protected standard input.');
+			$secret = trim((string)fgets(STDIN, 129));
+			if ($secret === '' || strlen($secret) > 100) throw new RuntimeException('The separate PIN or join key is invalid.');
+		}
+		$client->request($secret);
+	}
+	if ($op === 'resume') $client->resume();
+	if ($op === 'cancel') $client->cancel();
+	if ($op === 'discard') $client->discard();
+	if ($op === 'leave') $client->leave();
+	echo json_encode($status->values(),JSON_THROW_ON_ERROR), "\n";
+} catch (RuntimeException|InvalidArgumentException $e) {
+	fwrite(STDERR,$e->getMessage() . "\n");
+	exit(1);
+} catch (Throwable) {
+	fwrite(STDERR,"Fleet enrollment failed. Verify local files, PHP sodium support and the controller invitation.\n");
+	exit(1);
+}

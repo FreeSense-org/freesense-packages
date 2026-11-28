@@ -1,1 +1,2 @@
-tftpd installs and runs a TFTP server. We use the versatile tftp-hpa server.
+Manage local TFTP files and an explicitly bound, read-only IPv4 or IPv6 TFTP service.
+The management interface controls uploads, listener settings and local service activation.

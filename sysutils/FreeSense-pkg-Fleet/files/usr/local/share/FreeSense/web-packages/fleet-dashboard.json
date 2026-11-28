@@ -1,0 +1,11 @@
+{
+  "id": "fleet-dashboard",
+  "title": "FreeSense Fleet",
+  "menu": "Status",
+  "pagePath": "/status/fleet",
+  "module": "fleet-dashboard",
+  "provider": "FreeSense\\Packages\\Fleet\\ControllerDashboard",
+  "pageGrant": "page-status-fleet-dashboard",
+  "area": "packages.fleet-dashboard",
+  "operations": {}
+}

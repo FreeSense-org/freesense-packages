@@ -1,0 +1,53 @@
+{
+  "id": "andwatch",
+  "title": "ANDwatch",
+  "menu": "Services",
+  "pagePath": "/services/andwatch",
+  "module": "andwatch",
+  "provider": "FreeSense\\Packages\\Andwatch\\Settings",
+  "pageGrant": "page-services-andwatch",
+  "area": "packages.andwatch",
+  "serviceLabel": "IPv4 and IPv6 address monitoring",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "enabled": {"type": "boolean", "label": "Enable ANDwatch", "required": true},
+        "interfaces": {
+          "type": "list",
+          "label": "Monitored interfaces",
+          "required": true,
+          "maxItems": 32,
+          "items": {
+            "type": "record",
+            "fields": {
+              "role": {"type": "string", "format": "assignedRole", "maxBytes": 32, "label": "Interface", "required": true},
+              "notifications": {"type": "boolean", "label": "Notifications", "required": true},
+              "retentionDays": {"type": "enum", "choices": ["5", "10", "15", "20", "30", "60", "90"], "label": "Record Expiration", "required": true},
+              "filterMode": {"type": "enum", "choices": ["none", "link-local", "link-local-unique", "custom"], "label": "PCAP Filter", "required": true},
+              "customFilter": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 100, "label": "Custom Filter", "required": false}
+            },
+            "checks": [
+              {"kind": "requiredWhen", "field": "customFilter", "other": "filterMode", "equals": "custom"}
+            ]
+          }
+        }
+      },
+      "checks": [
+        {"kind": "countWhen", "field": "interfaces", "other": "enabled", "equals": true, "min": 1, "max": 32}
+      ]
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true}
+      },
+      "confirmation": "Apply the saved ANDwatch monitoring settings?"
+    }
+  }
+}

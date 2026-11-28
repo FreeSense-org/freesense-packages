@@ -1,0 +1,81 @@
+{
+  "id": "tftp",
+  "title": "TFTP files",
+  "provider": "FreeSense\\Packages\\Tftp\\FileManager",
+  "fileDownload": true,
+  "archiveName": "tftp.bak.tgz",
+  "pageGrant": "page-services-tftpd",
+  "area": "packages.tftp",
+  "operations": {
+    "remove": {
+      "path": "files/remove",
+      "label": "Remove file",
+      "confirmation": "Remove the selected TFTP file?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "filename": {
+          "type": "string",
+          "required": true,
+          "maxBytes": 128,
+          "format": "filename",
+          "label": "Filename"
+        }
+      },
+      "encoding": "json"
+    },
+    "upload": {
+      "path": "files/upload",
+      "label": "Upload file",
+      "encoding": "multipart",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "file": {
+          "type": "file",
+          "required": true,
+          "maxBytes": 67108864,
+          "format": "filename",
+          "label": "File",
+          "multiple": true,
+          "minFiles": 1,
+          "maxFiles": 8,
+          "maxTotalBytes": 67108864,
+          "maxNameBytes": 128,
+          "allowEmpty": true,
+          "uniqueNames": true
+        }
+      }
+    },
+    "backup": {
+      "path": "files/backup",
+      "label": "Back up files",
+      "confirmation": "Replace the local backup with the current managed TFTP files?",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      }
+    },
+    "restore": {
+      "path": "files/restore",
+      "label": "Restore files",
+      "confirmation": "Restore the saved TFTP files, overwriting matching names and keeping other files?",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      }
+    }
+  },
+  "pagePath": "/services/tftp/files",
+  "module": "tftp"
+}

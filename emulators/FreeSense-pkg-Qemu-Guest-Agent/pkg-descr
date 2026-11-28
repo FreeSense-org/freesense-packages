@@ -1,6 +1,3 @@
-The QEMU guest agent lets the host of a virtual machine (Proxmox, KVM, libvirt,
-QEMU) talk to the firewall: clean shutdown and reboot, IP addresses, file
-system freeze for snapshots and backups. For standard FreeSense installs; the
-cloud image already includes it.
-
-WWW: https://docs.freesense.org/packages/
+Start the FreeBSD QEMU guest agent on a FreeSense appliance when the host
+provides its named virtio serial channel. The stock rc service owns the
+process. Use qemu_guest_agent_enable=NO in rc.conf to disable it.

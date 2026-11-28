@@ -1,60 +1,42 @@
-# $FreeBSD$
-
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-bind
-PORTVERSION=	9.20
-PORTREVISION=	11
+DISTVERSION=	0
 CATEGORIES=	dns
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
-
-RUN_DEPENDS=	bind920>=9.20.2:dns/bind920
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	BIND DNS suite with updated DNSSEC and DNS64
-
+COMMENT=	Configure scoped authoritative BIND DNS on FreeSense
+WWW=		https://www.isc.org/bind/
 LICENSE=	APACHE20
 
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/libexec/freesense-daemon-exec:sysutils/FreeSense-native \
+		bind920>=9.20.2:dns/bind920
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/shortcuts
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/widgets
-
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/bind.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/bind_acls.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/bind_sync.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/bind_views.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/bind_zones.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/bind.inc \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/bind.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/shortcuts/pkg_bind.inc \
-		${STAGEDIR}${PREFIX}/www/shortcuts
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/widgets/bind.widget.json \
-		${FILESDIR}${PREFIX}/www/widgets/bind.js \
-		${STAGEDIR}${PREFIX}/www/widgets
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${PREFIX}/pkg/bind.xml \
-		${STAGEDIR}${PREFIX}/pkg/bind_acls.xml \
-		${STAGEDIR}${PREFIX}/pkg/bind_sync.xml \
-		${STAGEDIR}${PREFIX}/pkg/bind_views.xml \
-		${STAGEDIR}${PREFIX}/pkg/bind_zones.xml \
+.for file in FreeSense/lib/Packages/Bind/BindConfiguration.php FreeSense/lib/Packages/Bind/BindPolicy.php \
+		FreeSense/lib/Packages/Bind/BindRecords.php FreeSense/lib/Packages/Bind/BindRuntime.php \
+		FreeSense/lib/Packages/Bind/BindService.php FreeSense/lib/Packages/Bind/BindSockets.php \
+		FreeSense/lib/Packages/Bind/BindWorkspace.php FreeSense/lib/Packages/Bind/BindZone.php FreeSense/lib/Packages/Bind/Settings.php \
+		share/FreeSense/web-packages/bind.json www/assets/packages/bind/page.js
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
+.for file in sbin/freesense-bind etc/rc.d/freesense_bind
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_SCRIPT} -m 0555 ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
 
 .include <bsd.port.mk>

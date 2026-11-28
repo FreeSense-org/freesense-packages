@@ -1,0 +1,158 @@
+{
+  "id": "avahi",
+  "title": "Avahi",
+  "menu": "Services",
+  "pagePath": "/services/avahi",
+  "module": "avahi",
+  "provider": "FreeSense\\Packages\\Avahi\\Settings",
+  "pageGrant": "page-services-avahi",
+  "area": "packages.avahi",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "enabled": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable"
+        },
+        "carp": {
+          "type": "enum",
+          "required": true,
+          "label": "CARP Status VIP",
+          "choices": [
+            "none"
+          ]
+        },
+        "action": {
+          "type": "enum",
+          "required": true,
+          "label": "Interface Action",
+          "choices": [
+            "allow",
+            "deny"
+          ]
+        },
+        "roles": {
+          "type": "list",
+          "required": true,
+          "label": "Interfaces",
+          "maxItems": 128,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "internalRole",
+            "maxBytes": 32
+          }
+        },
+        "disable_ipv4": {
+          "type": "boolean",
+          "required": true,
+          "label": "Disable IPv4"
+        },
+        "disable_ipv6": {
+          "type": "boolean",
+          "required": true,
+          "label": "Disable IPv6"
+        },
+        "reflection": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable reflection"
+        },
+        "filters": {
+          "type": "list",
+          "required": true,
+          "label": "Services",
+          "maxItems": 99,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "mdnsFilter",
+            "maxBytes": 239
+          },
+          "maxCsvBytes": 239
+        },
+        "publishing": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable publishing"
+        },
+        "publish_addresses": {
+          "type": "boolean",
+          "required": true,
+          "label": "Publish addresses"
+        },
+        "publish_hinfo": {
+          "type": "boolean",
+          "required": true,
+          "label": "Publish host info"
+        },
+        "publish_workstation": {
+          "type": "boolean",
+          "required": true,
+          "label": "Publish workstation"
+        },
+        "publish_domain": {
+          "type": "boolean",
+          "required": true,
+          "label": "Publish domain"
+        },
+        "hostname": {
+          "type": "string",
+          "required": false,
+          "label": "Override host name",
+          "format": "dnsLabel",
+          "maxBytes": 63
+        },
+        "domain": {
+          "type": "string",
+          "required": false,
+          "label": "Override domain",
+          "format": "hostname",
+          "maxBytes": 243
+        },
+        "publish_ipv4_aaaa": {
+          "type": "boolean",
+          "required": true,
+          "label": "IPv4 AAAA records"
+        },
+        "publish_ipv6_a": {
+          "type": "boolean",
+          "required": true,
+          "label": "IPv6 A records"
+        }
+      },
+      "checks": [
+        {
+          "kind": "notBothEnabled",
+          "field": "disable_ipv6",
+          "other": "disable_ipv4"
+        },
+        {
+          "kind": "dnsHostDomain",
+          "field": "domain",
+          "other": "hostname"
+        }
+      ]
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      }
+    }
+  }
+}

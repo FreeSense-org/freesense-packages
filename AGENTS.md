@@ -1,17 +1,14 @@
-# freesense-packages agent rules
+# FreeSense 2.0 branch
 
-Optional FreeSense package integrations. Release rules are in
-`FreeSense-org/freesense-os-base` `docs/release-policy.md` (R1–R9).
+This is one repository of the experimental FreeSense 2.0 line. It builds and checks; it publishes nothing.
 
-- `main` is Development (1.2). Changes land here first.
-- `RELENG_1_1` is the Stable 1.1 maintenance branch. Only fixes reach it, as
-  `git cherry-pick -x` of a `main` commit through a pull request against
-  `RELENG_1_1`. Never push to it directly, never force-push it.
-- `v1.1.N` tags mark released commits; they are created by the Stable seal
-  and never moved or deleted.
-- A package change needs a PORTVERSION or PORTREVISION bump to reach installed systems.
-- An Optional-Packages-only change does not justify a Stable patch on its own unless it is a security fix (R8); it ships with the next patch.
-- Merge with `gh pr merge --rebase` (keeps the `dev@freesense.org` author).
-- Coding style: follow `freesense/docs/coding-standards.md` in the `freesense`
-  repository; a package uses the same rules (it may namespace inside its own
-  directory).
+- The checks and the build need all repositories laid out as one workspace. Put checkouts of `freesense`,
+  `freesense-os-base`, `freesense-system-ports` and `freesense-packages` (branch `2.0`) in one folder and run
+  `python3 freesense-os-base/scripts/assemble-workspace.py --repos . --dest ../ws`.
+- The workspace guidance is `workspace/AGENTS.md` on the `2.0` branch of `freesense-os-base`
+  (in the assembled workspace: `AGENTS.md` at the top).
+- Never open a pull request from `2.0` to `main` and never merge one line into the other. A fix both need is
+  cherry-picked.
+- First line of every commit: `Area: what changed`.
+- No workflow here may publish, deploy or use a credential; `scripts/ci/workflow_lint.py` of `freesense-os-base`
+  enforces it.

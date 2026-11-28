@@ -1,1 +1,2 @@
-A GUI for the NET-SNMP Daemon.
+Configure explicit IPv4 and IPv6 polling listeners and scoped read-only
+SNMP access through the FreeSense management interface.

@@ -1,9 +1,8 @@
-/etc/inc/priv/mcast_bridge.priv.inc
-pkg/mcast_bridge.xml
-pkg/mcast_bridge.inc
-%%DATADIR%%/info.xml
-www/mcast_bridge.php
-www/mcast_bridge_edit.php
-www/shortcuts/pkg_mcast_bridge.inc
-@dir /etc/inc/priv
-@dir /etc/inc
+FreeSense/lib/Packages/MulticastBridge/BridgeChannel.php
+FreeSense/lib/Packages/MulticastBridge/BridgePolicy.php
+FreeSense/lib/Packages/MulticastBridge/BridgeService.php
+FreeSense/lib/Packages/MulticastBridge/ChannelCatalog.php
+FreeSense/lib/Packages/MulticastBridge/Settings.php
+etc/rc.d/freesense_mcast_bridge
+sbin/freesense-mcast-bridge
+share/FreeSense/web-packages/mcast-bridge.json

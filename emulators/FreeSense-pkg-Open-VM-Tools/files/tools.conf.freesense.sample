@@ -1,0 +1,5 @@
+[powerops]
+poweron-script=
+resume-script=
+suspend-script=
+poweroff-script=

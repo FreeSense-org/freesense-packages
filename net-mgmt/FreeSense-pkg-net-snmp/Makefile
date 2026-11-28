@@ -1,63 +1,43 @@
-# $FreeBSD$
-
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-net-snmp
-PORTVERSION=	0.1.5
-PORTREVISION=	17
+DISTVERSION=	0
 CATEGORIES=	net-mgmt
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	Net-SNMP package for FreeSense
-
+COMMENT=	Configure scoped Net-SNMP polling on assigned internal interfaces
+WWW=		https://www.net-snmp.org/
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	${LOCALBASE}/sbin/snmpd:net-mgmt/net-snmp
-
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/libexec/freesense-daemon-exec:sysutils/FreeSense-native \
+		${LOCALBASE}/sbin/snmpd:net-mgmt/net-snmp
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
-
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${DATADIR}
-
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/net-snmp.inc \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/netsnmp.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/net-snmp_communities.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/net-snmp_hostinfo.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/net-snmp_trapgen.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/net-snmp_users.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/net-snmptrapd.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/net-snmptrapd_communities.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/net-snmptrapd_formats.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/net-snmptrapd_forwards.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/net-snmptrapd_traphandles.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/net-snmptrapd_users.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/net-snmp.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml
+.for file in FreeSense/lib/Packages/NetSnmp/AgentBindings.php FreeSense/lib/Packages/NetSnmp/AgentConfiguration.php \
+		FreeSense/lib/Packages/NetSnmp/AgentEngine.php FreeSense/lib/Packages/NetSnmp/AgentListeners.php \
+		FreeSense/lib/Packages/NetSnmp/AgentPolicy.php \
+		FreeSense/lib/Packages/NetSnmp/AgentRuntime.php FreeSense/lib/Packages/NetSnmp/AgentSecrets.php \
+		FreeSense/lib/Packages/NetSnmp/AgentService.php FreeSense/lib/Packages/NetSnmp/Settings.php \
+		share/FreeSense/web-packages/net-snmp.json www/assets/packages/net-snmp/page.js
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
+.for file in sbin/freesense-net-snmp etc/rc.d/freesense_net_snmp
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
 
 .include <bsd.port.mk>

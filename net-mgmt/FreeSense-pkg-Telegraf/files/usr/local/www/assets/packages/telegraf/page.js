@@ -1,0 +1,129 @@
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+import {registerForm} from '/assets/shared/commands.js';
+import {choices, el, errorOutput, labeled} from '/assets/shared/settings-form.js';
+
+const labels = {
+	output: {influxdb: 'InfluxDB', graphite: 'Graphite'},
+	transport: {http: 'HTTP', https: 'HTTPS'}
+};
+const defaults = {influxdb: 8086, graphite: 2003};
+const statusLabels = {running: 'Running', stopped: 'Stopped', disabled: 'Disabled', degraded: 'Degraded', unavailable: 'Unavailable'};
+
+function group(form, title) {
+	const fieldset = el('fieldset');
+	fieldset.append(el('legend', title));
+	form.append(fieldset);
+	return fieldset;
+}
+
+function editor(target, values, descriptor, api, signal, saved) {
+	const form = el('form');
+	const general = group(form, 'Agent Settings');
+	const destination = group(form, 'Output');
+	const influx = group(form, 'InfluxDB');
+	const graphite = group(form, 'Graphite');
+	const controls = {};
+	const computed = {revision: () => values.revision};
+	const fields = {
+		enabled: general, interval: general, shortHostname: general, netstat: general,
+		output: destination, host: destination, port: destination,
+		transport: influx, database: influx, username: influx, password: influx,
+		prefix: graphite, timeout: graphite
+	};
+	for (const [name, spec] of Object.entries(descriptor.fields)) {
+		if (name === 'revision') continue;
+		const current = values[name];
+		const input = spec.type === 'enum' ? choices(spec, current, labels[name]) : el('input');
+		if (spec.type === 'boolean') {
+			input.type = 'checkbox';
+			input.checked = current === true;
+		} else if (spec.sensitive) {
+			input.type = 'password';
+			input.autocomplete = 'new-password';
+			input.spellcheck = false;
+		} else if (spec.type !== 'enum') {
+			input.type = spec.type === 'integer' ? 'number' : 'text';
+			input.value = current ?? '';
+			if (spec.min !== undefined) input.min = spec.min;
+			if (spec.max !== undefined) input.max = spec.max;
+			if (spec.maxChars !== undefined) input.maxLength = spec.maxChars;
+		}
+		const error = errorOutput(name);
+		error.id = 'telegraf-' + name + '-error';
+		input.setAttribute('aria-describedby', error.id);
+		input.dataset.computed = name;
+		controls[name] = labeled(fields[name], spec.label, input);
+		fields[name].append(error);
+		computed[name] = () => {
+			if (input.matches(':disabled') || (!spec.required && spec.type !== 'boolean' && input.value === '')) return undefined;
+			if (spec.type === 'integer') return input.valueAsNumber;
+			if (spec.type === 'boolean') return input.checked;
+			return input.value;
+		};
+	}
+	const credential = el('p', 'InfluxDB credentials require HTTPS with certificate verification.');
+	influx.append(credential);
+	if (values.hasPassword) influx.append(el('p', 'Leave Password blank to retain it for the same collector and user.'));
+	let output = controls.output.value;
+	const sync = () => {
+		const selected = controls.output.value;
+		if (selected !== output && (controls.port.value === '' || controls.port.valueAsNumber === defaults[output])) {
+			controls.port.value = defaults[selected];
+		}
+		output = selected;
+		if (selected === 'influxdb') {
+			controls.transport.value ||= 'http';
+			controls.database.value ||= 'telegraf';
+		}
+		influx.disabled = influx.hidden = selected !== 'influxdb';
+		graphite.disabled = graphite.hidden = selected !== 'graphite';
+		const tls = selected === 'influxdb' && controls.transport.value === 'https';
+		for (const name of ['username', 'password']) {
+			controls[name].disabled = !tls;
+			controls[name].parentElement.hidden = !tls;
+		}
+		if (!tls) controls.password.value = '';
+	};
+	controls.output.addEventListener('change', sync);
+	controls.transport.addEventListener('change', sync);
+	sync();
+	const submit = el('button', 'Save');
+	submit.type = 'submit';
+	submit.disabled = true;
+	form.append(errorOutput(), submit);
+	target.append(form);
+	registerForm(form, {descriptor, computed, signal, async execute(body) {
+		await api.request(descriptor.path, {method: descriptor.method, command: 'package.telegraf.save', body, signal});
+		if (!signal.aborted) await saved('Telegraf draft saved.');
+	}});
+}
+
+export function renderPage({target, detail, operations, api, signal, settingsForm, facts, saved}) {
+	const values = detail.values;
+	const status = values.status ?? {};
+	const rows = [['State', statusLabels[status.state] ?? 'Unavailable']];
+	if (status.output) {
+		const host = status.output.host.includes(':') ? '[' + status.output.host + ']' : status.output.host;
+		rows.push(['Approved collector', host + ':' + status.output.port], ['Transport', status.output.transport.toUpperCase()]);
+	}
+	if (status.inputs?.length) rows.push(['Active inputs', status.inputs.join(', ')]);
+	target.append(el('h2', 'Telegraf status'), facts(rows));
+	if (status.state !== 'unavailable' && (status.revision || values.enabled) && status.revision !== values.revision) {
+		target.append(el('p', 'Saved settings are awaiting approval.'));
+	}
+	const command = operations['package.telegraf.save'];
+	if (command) editor(target, values, command, api, signal, saved);
+	else target.append(el('h2', 'Saved settings'), facts([
+		['Agent', values.enabled ? 'Enabled' : 'Disabled'],
+		['Update interval', values.interval + ' seconds'],
+		['Short hostname', values.shortHostname ? 'Enabled' : 'Disabled'],
+		['Netstat monitor', values.netstat ? 'Enabled' : 'Disabled'],
+		['Output', labels.output[values.output] ?? values.output],
+		['Collector', values.host || 'Unconfigured'], ['Port', values.port],
+		...(values.output === 'influxdb' ? [['Database', values.database], ['Transport', labels.transport[values.transport]]]
+			: [['Prefix', values.prefix], ['Timeout', values.timeout + ' seconds']])
+	]));
+	const apply = operations['package.telegraf.apply'];
+	if (apply) settingsForm(target, {operation: 'package.telegraf.apply', descriptor: apply, values,
+		title: 'Apply saved settings', submit: 'Apply', api, signal, saved: () => saved('Telegraf settings applied.')});
+}

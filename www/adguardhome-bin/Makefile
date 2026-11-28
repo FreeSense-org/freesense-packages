@@ -1,34 +1,29 @@
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+
 PORTNAME=	adguardhome-bin
-PORTVERSION=	0.107.79
+DISTVERSION=	0.107.79
+PORTREVISION=	1
 CATEGORIES=	www dns
-MASTER_SITES=	https://github.com/AdguardTeam/AdGuardHome/releases/download/v${PORTVERSION}/
+MASTER_SITES=	https://github.com/AdguardTeam/AdGuardHome/releases/download/v${DISTVERSION}/
+DISTNAME=	AdGuardHome_freebsd_${ARCH:S/aarch64/arm64/}
+DIST_SUBDIR=	${PORTNAME}/${DISTVERSION}
 
 MAINTAINER=	coreteam@freesense.org
-COMMENT=	Pinned official AdGuard Home binary for FreeBSD
-WWW=		https://adguard.com/adguard-home/overview.html
-
+COMMENT=	AdGuard Home DNS server from the official FreeBSD binary release
+WWW=		https://github.com/AdguardTeam/AdGuardHome
 LICENSE=	GPLv3
 LICENSE_FILE=	${WRKSRC}/LICENSE.txt
 
-ONLY_FOR_ARCHS=	amd64 aarch64
+ONLY_FOR_ARCHS=		aarch64 amd64
 CONFLICTS_INSTALL=	adguardhome
-
-.include <bsd.port.pre.mk>
-
-.if ${ARCH} == "aarch64"
-DISTNAME=	AdGuardHome_freebsd_arm64
-.else
-DISTNAME=	AdGuardHome_freebsd_amd64
-.endif
-
-WRKSRC=		${WRKDIR}/AdGuardHome
-NO_BUILD=	yes
-NO_MTREE=	yes
-
-PLIST_FILES=	bin/AdGuardHome
+NO_BUILD=		yes
+NO_MTREE=		yes
+WRKSRC=			${WRKDIR}/AdGuardHome
+PLIST_FILES=		bin/AdGuardHome
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/bin
-	${INSTALL_PROGRAM} ${WRKSRC}/AdGuardHome ${STAGEDIR}${PREFIX}/bin/AdGuardHome
+	@${SH} "${FILESDIR}/check-abi.sh" "${ARCH}" "${WRKSRC}/AdGuardHome"
+	@${MKDIR} "${STAGEDIR}${PREFIX}/bin"
+	${INSTALL_SCRIPT} "${WRKSRC}/AdGuardHome" "${STAGEDIR}${PREFIX}/bin/AdGuardHome"
 
-.include <bsd.port.post.mk>
+.include <bsd.port.mk>

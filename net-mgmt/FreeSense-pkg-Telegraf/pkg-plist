@@ -1,6 +1,12 @@
-pkg/telegraf.xml
-pkg/telegraf.inc
-/etc/inc/priv/telegraf.priv.inc
-%%DATADIR%%/info.xml
-@dir /etc/inc
-@dir /etc/inc/priv
+FreeSense/lib/Packages/Telegraf/Settings.php
+FreeSense/lib/Packages/Telegraf/TelegrafConfiguration.php
+FreeSense/lib/Packages/Telegraf/TelegrafCredentials.php
+FreeSense/lib/Packages/Telegraf/TelegrafPolicy.php
+FreeSense/lib/Packages/Telegraf/TelegrafRuntime.php
+FreeSense/lib/Packages/Telegraf/TelegrafService.php
+FreeSense/lib/Packages/Telegraf/TelegrafWriter.php
+@(root,wheel,0555) etc/rc.d/freesense_telegraf
+@(root,wheel,0555) sbin/freesense-telegraf
+@(root,wheel,0555) libexec/freesense-telegraf-write
+share/FreeSense/web-packages/telegraf.json
+www/assets/packages/telegraf/page.js

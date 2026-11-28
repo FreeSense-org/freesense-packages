@@ -1,0 +1,77 @@
+{
+  "id": "wireguard",
+  "title": "WireGuard",
+  "provider": "FreeSense\\Packages\\WireGuard\\ManagementPage",
+  "pageGrant": "page-vpn-wireguard",
+  "area": "packages.wireguard",
+  "pagePath": "/vpn/wireguard",
+  "module": "wireguard",
+  "menu": "VPN",
+  "menuTitle": "WireGuard",
+  "operations": {
+    "tunnel": {
+      "path": "tunnel",
+      "label": "Save tunnel",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable tunnel"
+        },
+        "description": {
+          "type": "string",
+          "required": true,
+          "label": "Description",
+          "format": "printableLine",
+          "maxBytes": 64
+        },
+        "role": {
+          "type": "string",
+          "required": true,
+          "label": "Assigned interface",
+          "maxBytes": 32,
+          "format": "internalRole"
+        },
+        "listenPort": {
+          "type": "integer",
+          "required": true,
+          "label": "Listen Port",
+          "min": 1,
+          "max": 65535
+        },
+        "address": {
+          "type": "string",
+          "required": true,
+          "label": "Tunnel Address",
+          "maxBytes": 43,
+          "format": "connectedHost"
+        },
+        "additionalAddress": {
+          "type": "string",
+          "required": false,
+          "label": "Additional tunnel address",
+          "maxBytes": 43,
+          "format": "connectedHost"
+        },
+        "clearAdditional": {
+          "type": "boolean",
+          "required": false,
+          "label": "Clear additional tunnel address"
+        }
+      },
+      "checks": [
+        {
+          "kind": "forbiddenWhen",
+          "field": "additionalAddress",
+          "other": "clearAdditional",
+          "equals": true
+        }
+      ]
+    }
+  }
+}

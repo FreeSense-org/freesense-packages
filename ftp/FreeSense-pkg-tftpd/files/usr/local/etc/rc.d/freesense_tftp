@@ -1,0 +1,24 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+# PROVIDE: freesense_tftp
+# REQUIRE: freesense_config LOGIN
+# KEYWORD: shutdown
+
+# shellcheck source=/dev/null
+. /etc/rc.subr
+name=freesense_tftp
+# shellcheck disable=SC2034
+rcvar=freesense_tftp_enable
+# shellcheck disable=SC2034
+freesense_tftp_svcj=NO
+# shellcheck disable=SC2034
+start_cmd='/usr/local/sbin/freesense-tftp apply'
+# shellcheck disable=SC2034
+restart_cmd='/usr/local/sbin/freesense-tftp apply'
+# shellcheck disable=SC2034
+stop_cmd='/usr/local/sbin/freesense-tftp stop'
+# shellcheck disable=SC2034
+status_cmd='/usr/local/sbin/freesense-tftp status'
+load_rc_config "$name"
+: "${freesense_tftp_enable:=YES}"
+run_rc_command "$1"

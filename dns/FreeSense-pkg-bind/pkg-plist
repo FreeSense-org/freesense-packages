@@ -1,13 +1,13 @@
-/etc/inc/priv/bind.priv.inc
-pkg/bind.inc
-pkg/bind.xml
-pkg/bind_acls.xml
-pkg/bind_sync.xml
-pkg/bind_views.xml
-pkg/bind_zones.xml
-%%DATADIR%%/info.xml
-www/shortcuts/pkg_bind.inc
-www/widgets/bind.js
-www/widgets/bind.widget.json
-@dir /etc/inc/priv
-@dir /etc/inc
+FreeSense/lib/Packages/Bind/BindConfiguration.php
+FreeSense/lib/Packages/Bind/BindPolicy.php
+FreeSense/lib/Packages/Bind/BindRecords.php
+FreeSense/lib/Packages/Bind/BindRuntime.php
+FreeSense/lib/Packages/Bind/BindService.php
+FreeSense/lib/Packages/Bind/BindSockets.php
+FreeSense/lib/Packages/Bind/BindWorkspace.php
+FreeSense/lib/Packages/Bind/BindZone.php
+FreeSense/lib/Packages/Bind/Settings.php
+@(root,wheel,0555) etc/rc.d/freesense_bind
+@(root,wheel,0555) sbin/freesense-bind
+share/FreeSense/web-packages/bind.json
+www/assets/packages/bind/page.js

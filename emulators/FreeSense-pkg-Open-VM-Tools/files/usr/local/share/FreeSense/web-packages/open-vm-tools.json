@@ -1,0 +1,26 @@
+{
+  "id": "open-vm-tools",
+  "title": "VMware Guest Tools",
+  "provider": "FreeSense\\Packages\\OpenVmTools\\Status",
+  "pageGrant": "page-status-services",
+  "area": "packages.open-vm-tools",
+  "menu": "Status",
+  "pagePath": "/status/open-vm-tools",
+  "module": "open-vm-tools",
+  "operations": {
+    "start": {
+      "path": "start", "label": "Start", "encoding": "json",
+      "fields": {"revision": {"type": "revision", "required": true}}
+    },
+    "stop": {
+      "path": "stop", "label": "Stop", "encoding": "json",
+      "confirmation": "Stop VMware Guest Tools?",
+      "fields": {"revision": {"type": "revision", "required": true}}
+    },
+    "restart": {
+      "path": "restart", "label": "Restart", "encoding": "json",
+      "confirmation": "Restart VMware Guest Tools?",
+      "fields": {"revision": {"type": "revision", "required": true}}
+    }
+  }
+}

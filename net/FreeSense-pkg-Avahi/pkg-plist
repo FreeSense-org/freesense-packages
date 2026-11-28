@@ -1,8 +1,7 @@
-/etc/inc/priv/avahi.priv.inc
-pkg/avahi.xml
-pkg/avahi/avahi.inc
-%%DATADIR%%/info.xml
-www/avahi_settings.php
-www/shortcuts/pkg_avahi.inc
-@dir /etc/inc/priv
-@dir /etc/inc
+FreeSense/lib/Packages/Avahi/AvahiPolicy.php
+FreeSense/lib/Packages/Avahi/AvahiService.php
+FreeSense/lib/Packages/Avahi/Settings.php
+etc/rc.d/freesense_avahi
+sbin/freesense-avahi
+share/FreeSense/web-packages/avahi.json
+www/assets/packages/avahi/page.js

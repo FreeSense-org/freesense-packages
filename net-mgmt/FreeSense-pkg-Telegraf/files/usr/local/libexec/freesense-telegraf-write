@@ -1,0 +1,12 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Packages\Telegraf\TelegrafWriter;
+
+require dirname(__DIR__) . '/FreeSense/autoload.php';
+try {
+	exit($argc === 2 && TelegrafWriter::send($argv[1],STDIN) ? 0 : 1);
+} catch (Throwable) {
+	exit(1);
+}

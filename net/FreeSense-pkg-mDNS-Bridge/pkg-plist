@@ -1,8 +1,6 @@
-/etc/inc/priv/mdns-bridge.priv.inc
-pkg/mdns_bridge.xml
-pkg/mdns-bridge.inc
-%%DATADIR%%/info.xml
-www/mdns-bridge.php
-www/shortcuts/pkg_mdns-bridge.inc
-@dir /etc/inc/priv
-@dir /etc/inc
+FreeSense/lib/Packages/MdnsBridge/BridgePolicy.php
+FreeSense/lib/Packages/MdnsBridge/BridgeService.php
+FreeSense/lib/Packages/MdnsBridge/Settings.php
+share/FreeSense/web-packages/mdns-bridge.json
+sbin/freesense-mdns-bridge
+etc/rc.d/freesense_mdns_bridge

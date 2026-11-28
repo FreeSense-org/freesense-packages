@@ -1,3 +1,1 @@
-pkg/qemu-guest-agent.xml
-pkg/qemu-guest-agent.inc
-%%DATADIR%%/info.xml
+etc/rc.conf.d/qemu_guest_agent/50-freesense.conf

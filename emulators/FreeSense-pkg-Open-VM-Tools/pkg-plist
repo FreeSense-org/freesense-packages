@@ -1,5 +1,4 @@
-pkg/open-vm-tools.xml
-pkg/open-vm-tools.inc
-%%DATADIR%%/info.xml
-%%DATADIR%%/vmware-guestd
-%%DATADIR%%/vmware-kmod
+@sample share/vmware-tools/tools.conf.freesense.sample share/vmware-tools/tools.conf
+FreeSense/lib/Packages/OpenVmTools/Status.php
+share/FreeSense/web-packages/open-vm-tools.json
+www/assets/packages/open-vm-tools/page.js

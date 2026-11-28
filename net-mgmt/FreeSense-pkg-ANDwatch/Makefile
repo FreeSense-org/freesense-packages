@@ -1,52 +1,43 @@
-
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-ANDwatch
-PORTVERSION=	2.1
-PORTREVISION=	6
+DISTVERSION=	0
 CATEGORIES=	net-mgmt
-MASTER_SITES=	# empty
-DISTFILES=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	FreeSense package ANDwatch
-WWW=		https://github.com/dennypage/andwatch
-
+COMMENT=	Monitor address changes on assigned internal interfaces
+WWW=		https://www.freesense.org/
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	andwatch>=2.1.0:net-mgmt/andwatch
-
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/FreeSense/lib/Http/Packages/PackageQueryPage.php:security/FreeSense-system@php86 \
+		andwatch>=2.1.0:net-mgmt/andwatch
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
-
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/shortcuts
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/andwatch.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/andwatch.inc \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/andwatch-notify.php \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/andwatch.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/shortcuts/pkg_andwatch.inc \
-		${STAGEDIR}${PREFIX}/www/shortcuts
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/andwatch.php \
-		${STAGEDIR}${PREFIX}/www
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/status_andwatch.php \
-		${STAGEDIR}${PREFIX}/www
-	${CHMOD} 555 ${STAGEDIR}${PREFIX}/pkg/andwatch-notify.php
-
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml
+.for file in FreeSense/lib/Packages/Andwatch/CaptureOptions.php FreeSense/lib/Packages/Andwatch/MonitorPolicy.php \
+		FreeSense/lib/Packages/Andwatch/MonitorApproval.php FreeSense/lib/Packages/Andwatch/MonitorRuntime.php \
+		FreeSense/lib/Packages/Andwatch/MonitorService.php FreeSense/lib/Packages/Andwatch/MonitorWorker.php \
+		FreeSense/lib/Packages/Andwatch/MonitorStorage.php \
+		FreeSense/lib/Packages/Andwatch/Records.php FreeSense/lib/Packages/Andwatch/Settings.php FreeSense/lib/Packages/Andwatch/Status.php \
+		share/FreeSense/web-packages/andwatch.json share/FreeSense/web-packages/andwatch-status.json www/assets/packages/andwatch/page.js
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
+.for file in sbin/freesense-andwatch etc/rc.d/freesense_andwatch
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
 
 .include <bsd.port.mk>

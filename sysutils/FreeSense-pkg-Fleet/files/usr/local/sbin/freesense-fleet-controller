@@ -1,0 +1,51 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Config\ConfigurationStore;
+use FreeSense\Firewall\Activation\PolicyActivation;
+use FreeSense\Management\ServerCertificate;
+use FreeSense\Packages\Fleet\{ControllerCatalog,ControllerEndpoint,ControllerPage,ControllerTransport,ControllerVault};
+use FreeSense\System\{CommandOutput,PrivateServiceState};
+require dirname(__DIR__).'/FreeSense/autoload.php';
+$op=$argv[1] ?? '';
+$counts=['status'=>[2],'configure'=>[4],'disable'=>[2],'start'=>[2],'stop'=>[2],'invite'=>[4,5,6]];
+if (!in_array($argc,$counts[$op] ?? [],true)) {
+	fwrite(STDERR,"Usage: freesense-fleet-controller status|configure PEER PORT|disable|start|stop|invite LABEL HOURS [SERIAL [INSTANCE]]\n");exit(64);
+}
+try {
+	umask(0077);
+	if (trim(CommandOutput::read(['/usr/bin/id','-u'],64)->stdout)!=='0') throw new RuntimeException('Use the local administrator console.');
+	$store=new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR') ?: '/cf/conf/freesense');
+	$vault=new ControllerVault($store->directory);
+	$transport=static fn()=>ControllerTransport::forStore($store);
+	$result=match($op) {
+		'status'=>(new ControllerPage($store))->values(),
+		'configure','disable'=>$store->editDocument(static function($doc) use($op,$argv):array {
+			$port=$argv[3] ?? '9443';
+			if (!preg_match('/\A[1-9][0-9]{0,4}\z/',$port)) throw new InvalidArgumentException('Invalid Fleet port.');
+			ControllerEndpoint::save($doc,ControllerEndpoint::revision($doc),$op==='configure',$argv[2] ?? '',(int)$port);
+			return ['configured'=>$op==='configure'];
+		}),
+		'start'=>ControllerEndpoint::read($store->document())===null ? ['enabled'=>false]
+			: PolicyActivation::forStore($store)->withActive(static function($doc,$active) use($transport):array {
+			$ep=ControllerEndpoint::read($doc);
+			if ($ep===null) return ['enabled'=>false];
+			$transport()->start($ep,$active);return ['listening'=>$ep->authority()];
+		}),
+		'stop'=>(static function() use($transport):array { $transport()->stop();return ['stopped'=>true]; })(),
+		'invite'=>$store->withLockedDocument(static function($doc) use($vault,$argv):array {
+			$ep=ControllerEndpoint::read($doc) ?? throw new DomainException('Configure the controller listener first.');
+			if (!preg_match('/\A[1-9][0-9]{0,2}\z/',$argv[3])) throw new InvalidArgumentException('Invalid invitation lifetime.');
+			new PrivateServiceState($vault->directory);
+			$cert=ServerCertificate::forAddress($vault->directory.'/tls',$ep->address,true);
+			return (new ControllerCatalog($vault))->invite($ep,$cert->fingerprint,$argv[2],(int)$argv[3],$argv[4] ?? '',$argv[5] ?? '');
+		})
+	};
+	if ($op==='disable') $transport()->stop();
+	echo json_encode($result,JSON_THROW_ON_ERROR),"\n";
+} catch (RuntimeException|InvalidArgumentException|DomainException $e) {
+	fwrite(STDERR,$e->getMessage()."\n");exit(1);
+} catch (Throwable) {
+	fwrite(STDERR,"Fleet controller operation unavailable.\n");exit(1);
+}

@@ -1,42 +1,44 @@
-# $FreeBSD$
-
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-Telegraf
-PORTVERSION=	0.9.3
-PORTREVISION=	1
+DISTVERSION=	0
 CATEGORIES=	net-mgmt
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	FreeSense package Telegraf
-
+COMMENT=	Configure a scoped Telegraf metrics exporter on FreeSense
+WWW=		https://www.influxdata.com/time-series-platform/telegraf/
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	telegraf:net-mgmt/telegraf
-
+USES=		php:cli,flavors
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+USE_PHP=	dom
+RUN_DEPENDS=	${LOCALBASE}/libexec/freesense-daemon-exec:sysutils/FreeSense-native \
+		${LOCALBASE}/bin/telegraf:net-mgmt/telegraf \
+		${LOCALBASE}/sbin/lsof:sysutils/lsof \
+		${LOCALBASE}/bin/curl:ftp/curl
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
-
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/telegraf.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/telegraf.inc \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/telegraf.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml
+.for file in FreeSense/lib/Packages/Telegraf/Settings.php FreeSense/lib/Packages/Telegraf/TelegrafConfiguration.php \
+		FreeSense/lib/Packages/Telegraf/TelegrafCredentials.php FreeSense/lib/Packages/Telegraf/TelegrafPolicy.php \
+		FreeSense/lib/Packages/Telegraf/TelegrafRuntime.php FreeSense/lib/Packages/Telegraf/TelegrafService.php \
+		FreeSense/lib/Packages/Telegraf/TelegrafWriter.php \
+		share/FreeSense/web-packages/telegraf.json www/assets/packages/telegraf/page.js
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
+.for file in sbin/freesense-telegraf etc/rc.d/freesense_telegraf libexec/freesense-telegraf-write
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_SCRIPT} -m 0555 ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
 
 .include <bsd.port.mk>

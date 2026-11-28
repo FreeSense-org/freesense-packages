@@ -1,0 +1,18 @@
+{
+  "id": "andwatch-status",
+  "title": "ANDwatch Database",
+  "menu": "Status",
+  "pagePath": "/status/andwatch",
+  "module": "andwatch",
+  "provider": "FreeSense\\Packages\\Andwatch\\Status",
+  "pageGrant": "page-status-andwatch",
+  "area": "packages.andwatch.status",
+  "operations": {},
+  "queryFields": {
+    "role": {"type": "string", "format": "assignedRole", "maxBytes": 32, "label": "Interface", "required": false},
+    "history": {"type": "enum", "choices": ["current", "historical"], "label": "Record history", "required": false},
+    "field": {"type": "enum", "choices": ["any", "datetime", "age", "hostname", "ipAddress", "macAddress", "organization"], "label": "Search field", "required": false},
+    "mode": {"type": "enum", "choices": ["text", "regex"], "label": "Search method", "required": false},
+    "search": {"type": "string", "format": "printableLine", "maxBytes": 100, "label": "Search term", "required": false}
+  }
+}

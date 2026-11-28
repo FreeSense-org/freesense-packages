@@ -1,1 +1,2 @@
-Prometheus exporter for machine metrics
+Configure an unprivileged Prometheus metrics listener on IPv4 loopback and
+select its FreeBSD collectors through the shared FreeSense management router.

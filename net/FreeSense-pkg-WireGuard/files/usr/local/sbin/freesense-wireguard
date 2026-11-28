@@ -1,0 +1,82 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Config\ConfigurationStore;
+use FreeSense\Firewall\Activation\PolicyActivation;
+use FreeSense\Firewall\Activation\SavedCandidate;
+use FreeSense\Packages\WireGuard\Settings;
+use FreeSense\Packages\WireGuard\WireGuardService;
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__) . '/FreeSense/autoload.php';
+$verb = $argv[1] ?? '';
+if (!(($argc === 2 && in_array($verb, ['prepare','start','stop','status','revision','backup','refresh','schedule'], true))
+	|| ($argc === 3 && in_array($verb, ['apply','restore'], true) && preg_match('/\A[a-f0-9]{64}\z/', $argv[2])))) {
+	fwrite(STDERR, "Usage: freesense-wireguard prepare|start|apply REVISION|status|revision|stop|backup|refresh|schedule|restore REVISION\n");
+	exit(64);
+}
+set_error_handler(static function (int $level): bool {
+	if (error_reporting() & $level) {
+		throw new RuntimeException('WireGuard system operation failed.');
+	}
+	return true;
+}, E_WARNING);
+try {
+	LocalAdministrator::requireFreeBsd();
+	$store = new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR') ?: '/cf/conf/freesense');
+	$settings = new Settings($store);
+	$service = new WireGuardService($store);
+	switch ($verb) {
+		case 'revision':
+			$output = ['revision' => $store->withLockedDocument(static fn(DOMDocument $doc): string => $settings->snapshot($doc)['revision'])];
+			break;
+		case 'prepare':
+			$store->withLockedDocument($service->prepare(...));
+			$output = ['prepared' => true];
+			break;
+		case 'stop':
+			$service->stop();
+			$output = ['running' => false];
+			break;
+		case 'backup':
+			$settings->backup();
+			$output = ['saved' => true];
+			break;
+		case 'restore':
+			$settings->restore($argv[2]);
+			$output = ['restored' => true];
+			break;
+		case 'schedule':
+			\FreeSense\Dns\ResolutionSchedule::minute(static function () use ($service): ?int {
+				$next = null;
+				$service->refresh($next);
+				return $next;
+			});
+			$output = ['scheduled'=>true];
+			break;
+		case 'refresh':
+			$output = $service->refresh();
+			break;
+		case 'status':
+			$output = $service->status();
+			break;
+		default:
+			if ($verb === 'start') {
+				$enabled = $store->withLockedDocument(static fn(DOMDocument $doc): bool => $settings->snapshot($doc)['tunnel']['enabled'] ?? false);
+				if (!$enabled) {
+					$service->stop();
+					$output = ['running' => false];
+					break;
+				}
+			}
+			$output = PolicyActivation::forStore($store)->withActive(static fn(DOMDocument $doc, SavedCandidate $active): array =>
+				$service->applyConfirmed($doc, $argv[2] ?? $settings->snapshot($doc)['revision'], $active));
+			break;
+	}
+	echo json_encode($output, JSON_THROW_ON_ERROR), "\n";
+} catch (Throwable $failure) {
+	fwrite(STDERR, ($failure instanceof DomainException || $failure::class === RuntimeException::class
+		? $failure->getMessage() : 'WireGuard operation failed.') . "\n");
+	exit(1);
+}

@@ -1,0 +1,19 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Packages\Nut\Settings;
+use FreeSense\Packages\Nut\UpsService;
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__) . '/FreeSense/autoload.php';
+if ($argc!==2 || !in_array($argv[1],['apply','stop','status'],true)) { fwrite(STDERR,"Usage: freesense-ups apply|stop|status\n"); exit(64); }
+try {
+	LocalAdministrator::requireFreeBsd();
+	if ($argv[1]==='stop') { (new UpsService())->stop(); exit; }
+	$settings=new Settings();
+	if ($argv[1]==='apply') { $settings->reconcile(new UpsService()); }
+	$status=$settings->status();
+	echo json_encode($status,JSON_THROW_ON_ERROR),"\n";
+	exit($argv[1]==='status' && in_array($status['state'],['unavailable','stopped','pending'],true) ? 1 : 0);
+} catch (Throwable) { fwrite(STDERR,"UPS service operation failed. Check the saved settings and device availability.\n"); exit(1); }

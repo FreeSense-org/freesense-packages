@@ -1,50 +1,40 @@
-# $FreeBSD$
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 
 PORTNAME=	FreeSense-pkg-lldpd
-PORTVERSION=	0.9.13
-PORTREVISION=	2
+DISTVERSION=	1.0.0
 CATEGORIES=	net-mgmt
-MASTER_SITES=	# empty
-DISTFILES=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	802.1ab Link Layer Discovery Protocol (LLDP) daemon
-
+COMMENT=	Manage LLDP discovery and inspect link neighbors on FreeSense
+WWW=		https://lldpd.github.io/
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	lldpd>=0:net-mgmt/lldpd
-
+USES=		php:cli,flavors
+USE_PHP=	dom
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+RUN_DEPENDS=	${LOCALBASE}/sbin/lldpd:net-mgmt/lldpd \
+		${LOCALBASE}/FreeSense/lib/Http/Packages/PackagePage.php:security/FreeSense-system@php86
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
+SUB_FILES=	pkg-pre-deinstall pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
 
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg/lldpd
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/shortcuts
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/lldpd.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/lldpd.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/lldpd/lldpd.inc \
-		${STAGEDIR}${PREFIX}/pkg/lldpd
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/lldpd.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/shortcuts/pkg_lldpd.inc \
-		${STAGEDIR}${PREFIX}/www/shortcuts
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/lldpd_settings.php \
-		${STAGEDIR}${PREFIX}/www
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/lldpd_status.php \
-		${STAGEDIR}${PREFIX}/www
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml
+.for file in FreeSense/lib/Packages/Lldp/LldpLinks.php FreeSense/lib/Packages/Lldp/LldpPolicy.php FreeSense/lib/Packages/Lldp/LldpProtocols.php FreeSense/lib/Packages/Lldp/LldpRuntime.php FreeSense/lib/Packages/Lldp/LldpService.php FreeSense/lib/Packages/Lldp/Settings.php FreeSense/lib/Packages/Lldp/Status.php share/FreeSense/web-packages/lldp.json share/FreeSense/web-packages/lldp-settings.json www/assets/packages/lldp/page.js
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_DATA} ${FILESDIR}${PREFIX}/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
+.for file in etc/rc.d/freesense_lldp sbin/freesense-lldp
+	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
+	${INSTALL_SCRIPT} ${FILESDIR}${PREFIX}/${file} ${STAGEDIR}${PREFIX}/${file}
+.endfor
 
 .include <bsd.port.mk>

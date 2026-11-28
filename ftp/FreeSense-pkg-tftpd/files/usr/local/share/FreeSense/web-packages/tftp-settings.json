@@ -1,0 +1,57 @@
+{
+  "id": "tftp-settings",
+  "title": "TFTP listener",
+  "provider": "FreeSense\\Packages\\Tftp\\Settings",
+  "pageGrant": "page-services-tftpd",
+  "area": "packages.tftp",
+  "menu": "Services",
+  "menuTitle": "TFTP Server",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save listener settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable read-only TFTP"
+        },
+        "address": {
+          "type": "string",
+          "format": "ipBind",
+          "required": true,
+          "maxBytes": 45,
+          "label": "Local listening address"
+        },
+        "blockSize": {
+          "type": "integer",
+          "min": 512,
+          "max": 65464,
+          "required": true,
+          "label": "Maximum block size (bytes)"
+        },
+        "logging": {
+          "type": "boolean",
+          "required": true,
+          "label": "Log transfer requests"
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved listener settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      }
+    }
+  }
+}

@@ -1,2 +1,1 @@
-Syslog-ng syslog server. This service is not intended to replace the default
-FreeSense syslog server but rather acts as an independent syslog server.
+Receive remote syslog messages on selected interfaces, rotate and compress the retained log, and browse current and archived records on FreeSense.

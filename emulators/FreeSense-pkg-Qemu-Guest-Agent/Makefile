@@ -1,37 +1,32 @@
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 
 PORTNAME=	FreeSense-pkg-Qemu-Guest-Agent
-PORTVERSION=	1.0.0
+DISTVERSION=	1.0.0
+PORTREVISION=	1
 CATEGORIES=	emulators
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	FreeSense package QEMU Guest Agent
-
+COMMENT=	Run the FreeBSD QEMU guest agent on its host-provided virtio channel
+WWW=		https://www.qemu.org/docs/master/interop/qemu-ga.html
 LICENSE=	APACHE20
 
 RUN_DEPENDS=	qemu-guest-agent>=0:emulators/qemu@guestagent
-
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
+SUB_FILES=	freesense.conf pkg-pre-install pkg-post-install pkg-post-deinstall
+SUB_LIST=	GUEST_CHANNEL=/dev/vtcon/org.qemu.guest_agent.0
+PKGPREINSTALL=	${WRKDIR}/pkg-pre-install
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPOSTDEINSTALL=	${WRKDIR}/pkg-post-deinstall
 
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/qemu-guest-agent.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/qemu-guest-agent.inc \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${DATADIR}/info.xml
+	${MKDIR} ${STAGEDIR}${PREFIX}/etc/rc.conf.d/qemu_guest_agent
+	${INSTALL_DATA} ${WRKDIR}/freesense.conf ${STAGEDIR}${PREFIX}/etc/rc.conf.d/qemu_guest_agent/50-freesense.conf
 
 .include <bsd.port.mk>

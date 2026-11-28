@@ -1,0 +1,20 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+# PROVIDE: freesense_wireguard
+# REQUIRE: freesense_wireguard_prepare freesense_routing freesense_ipv6
+# BEFORE: freesense_static_routes LOGIN
+# KEYWORD: shutdown
+# shellcheck source=/dev/null
+. /etc/rc.subr
+name=freesense_wireguard
+# shellcheck disable=SC2034
+rcvar=freesense_wireguard_enable
+# shellcheck disable=SC2034
+start_cmd='/usr/local/sbin/freesense-wireguard start'
+# shellcheck disable=SC2034
+stop_cmd='/usr/local/sbin/freesense-wireguard stop'
+# shellcheck disable=SC2034
+status_cmd='/usr/local/sbin/freesense-wireguard status'
+load_rc_config "$name"
+: "${freesense_wireguard_enable:=YES}"
+run_rc_command "$1"

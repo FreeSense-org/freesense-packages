@@ -1,0 +1,3 @@
+An IPv4 and IPv6 multicast UDP relay for the FreeSense Multicast Bridge
+package. Its interface activation respects the configured inbound and
+outbound roles for static channels and dynamic IGMP and MLD subscriptions.

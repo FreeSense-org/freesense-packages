@@ -1,0 +1,134 @@
+{
+  "id": "zabbix-agent",
+  "title": "Zabbix Agent 7.0 LTS",
+  "menu": "Services",
+  "pagePath": "/services/zabbix-agent",
+  "module": "zabbix-agent",
+  "provider": "FreeSense\\Packages\\ZabbixAgent\\Settings",
+  "pageGrant": "page-services-zabbix-agent",
+  "area": "packages.zabbix-agent",
+  "serviceLabel": "Zabbix Agent Host Monitor Daemon",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "label": "Enable",
+          "required": true
+        },
+        "servers": {
+          "type": "list",
+          "label": "Server",
+          "required": true,
+          "maxItems": 16,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "routedHost",
+            "maxBytes": 45
+          }
+        },
+        "hostname": {
+          "type": "string",
+          "label": "Hostname",
+          "required": false,
+          "format": "dnsDomain",
+          "minBytes": 1,
+          "maxBytes": 128
+        },
+        "bindings": {
+          "type": "list",
+          "label": "Listen IP",
+          "required": true,
+          "maxItems": 16,
+          "unique": true,
+          "items": {
+            "type": "record",
+            "fields": {
+              "role": {
+                "type": "string",
+                "label": "Interface",
+                "required": true,
+                "format": "internalRole",
+                "maxBytes": 32
+              },
+              "address": {
+                "type": "string",
+                "label": "IP address",
+                "required": true,
+                "format": "routedHost",
+                "maxBytes": 45
+              }
+            }
+          }
+        },
+        "listenPort": {
+          "type": "integer",
+          "label": "Listen Port",
+          "required": true,
+          "min": 1,
+          "max": 65535
+        },
+        "timeout": {
+          "type": "integer",
+          "label": "Timeout",
+          "required": true,
+          "min": 1,
+          "max": 30
+        },
+        "startAgents": {
+          "type": "integer",
+          "label": "Start Agents",
+          "required": true,
+          "min": 1,
+          "max": 100
+        }
+      },
+      "checks": [
+        {
+          "kind": "countWhen",
+          "field": "servers",
+          "other": "enabled",
+          "equals": true,
+          "min": 1,
+          "max": 16
+        },
+        {
+          "kind": "countWhen",
+          "field": "bindings",
+          "other": "enabled",
+          "equals": true,
+          "min": 1,
+          "max": 16
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "hostname",
+          "other": "enabled",
+          "equals": true
+        }
+      ]
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      },
+      "confirmation": "Apply the reviewed passive monitoring servers and listener addresses?"
+    }
+  }
+}

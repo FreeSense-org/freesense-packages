@@ -1,48 +1,43 @@
-# $FreeBSD$
-
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 PORTNAME=	FreeSense-pkg-tftpd
-PORTVERSION=	0.1.3
-PORTREVISION=	15
+DISTVERSION=	0
 CATEGORIES=	ftp
-MASTER_SITES=	# empty
-DISTFILES=	# empty
-EXTRACT_ONLY=	# empty
+DISTFILES=
 
 MAINTAINER=	dev@freesense.org
-COMMENT=	FreeSense package for tftp server
-
+COMMENT=	Serve read-only TFTP downloads with managed files and an explicit listener
+WWW=		https://freesense.org/
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	${LOCALBASE}/libexec/in.tftpd:ftp/tftp-hpa
-
+USES=		php:cli,flavors
+USE_PHP=	dom sqlite3
+FLAVORS=	php86
+IGNORE_WITH_PHP=	82 83 84 85
+RUN_DEPENDS=	${LOCALBASE}/libexec/freesense-daemon-exec:sysutils/FreeSense-native \
+		${LOCALBASE}/libexec/in.tftpd:ftp/tftp-hpa
+NO_ARCH=	yes
 NO_BUILD=	yes
-NO_MTREE=	yes
+NO_CONFIGURE=	yes
+WRKSRC=		${WRKDIR}
 
-SUB_FILES=	pkg-install pkg-deinstall
-SUB_LIST=	PORTNAME=${PORTNAME}
+SUB_FILES=	pkg-pre-deinstall pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
+PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
 
-do-extract:
-	${MKDIR} ${WRKSRC}
+.include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-	${MKDIR} ${STAGEDIR}${PREFIX}/pkg
-	${MKDIR} ${STAGEDIR}${PREFIX}/www/shortcuts
-	${MKDIR} ${STAGEDIR}/etc/inc/priv
-	${MKDIR} ${STAGEDIR}${DATADIR}
-	${INSTALL_DATA} -m 0644 ${FILESDIR}${PREFIX}/pkg/tftpd.xml \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/pkg/tftpd.inc \
-		${STAGEDIR}${PREFIX}/pkg
-	${INSTALL_DATA} -m 0755 ${FILESDIR}${PREFIX}/www/tftp_files.php \
-		${STAGEDIR}${PREFIX}/www
-	${INSTALL_DATA} ${FILESDIR}${PREFIX}/www/shortcuts/pkg_tftpd.inc \
-		${STAGEDIR}${PREFIX}/www/shortcuts
-	${INSTALL_DATA} ${FILESDIR}/etc/inc/priv/tftpd.priv.inc \
-		${STAGEDIR}/etc/inc/priv
-	${INSTALL_DATA} ${FILESDIR}${DATADIR}/info.xml \
-		${STAGEDIR}${DATADIR}
-	@${REINPLACE_CMD} -i '' -e "s|%%PKGVERSION%%|${PKGVERSION}|" \
-		${STAGEDIR}${PREFIX}/pkg/tftpd.xml \
-		${STAGEDIR}${DATADIR}/info.xml
+	${MKDIR} ${STAGEDIR}/tftpboot ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Tftp \
+		${STAGEDIR}${PREFIX}/share/FreeSense/web-packages ${STAGEDIR}${PREFIX}/sbin ${STAGEDIR}${PREFIX}/etc/rc.d
+.for file in FileManager.php FileBackup.php PortableArchive.php UploadBatch.php ListenerPolicy.php ListenerProcess.php ListenerService.php Settings.php
+	${INSTALL_DATA} ${FILESDIR}/usr/local/FreeSense/lib/Packages/Tftp/${file} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Tftp/
+.endfor
+	${MKDIR} ${STAGEDIR}${PREFIX}/www/assets/packages/tftp
+	${INSTALL_DATA} ${FILESDIR}/usr/local/www/assets/packages/tftp/page.js ${STAGEDIR}${PREFIX}/www/assets/packages/tftp/
+.for file in tftp.json tftp-settings.json
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/${file} ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
+.endfor
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-tftp ${STAGEDIR}${PREFIX}/sbin/
+	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_tftp ${STAGEDIR}${PREFIX}/etc/rc.d/
 
 .include <bsd.port.mk>

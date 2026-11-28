@@ -1,0 +1,198 @@
+{
+  "id": "mcast-bridge",
+  "title": "Multicast Bridge",
+  "provider": "FreeSense\\Packages\\MulticastBridge\\Settings",
+  "pageGrant": "page-services-mcast-bridge",
+  "area": "packages.mcast-bridge",
+  "menu": "Services",
+  "operations": {
+    "settings": {
+      "path": "settings",
+      "label": "Save general settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enabled"
+        },
+        "igmp": {
+          "type": "enum",
+          "required": true,
+          "choices": [
+            "quick",
+            "never",
+            "delay",
+            "defer"
+          ],
+          "label": "IGMP querier"
+        },
+        "mld": {
+          "type": "enum",
+          "required": true,
+          "choices": [
+            "quick",
+            "never",
+            "delay",
+            "defer"
+          ],
+          "label": "MLD querier"
+        }
+      }
+    },
+    "channel": {
+      "path": "channels/save",
+      "label": "Save multicast channel",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 65535,
+          "label": "Original UDP port (0 to add)"
+        },
+        "port": {
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 65535,
+          "label": "UDP port"
+        },
+        "enabled": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enabled"
+        },
+        "description": {
+          "type": "string",
+          "required": true,
+          "maxBytes": 160,
+          "format": "printableLine",
+          "label": "Description"
+        },
+        "ipv4": {
+          "type": "string",
+          "format": "ipv4ForwardableMulticast",
+          "maxBytes": 15,
+          "label": "IPv4 multicast group",
+          "required": false
+        },
+        "ipv6": {
+          "type": "string",
+          "format": "ipv6ForwardableMulticast",
+          "maxBytes": 39,
+          "label": "IPv6 multicast group",
+          "required": false
+        },
+        "inbound": {
+          "type": "list",
+          "required": true,
+          "minItems": 0,
+          "maxItems": 128,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "maxBytes": 32,
+            "format": "internalRole"
+          },
+          "label": "Inbound interfaces"
+        },
+        "outbound": {
+          "type": "list",
+          "required": true,
+          "minItems": 0,
+          "maxItems": 128,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "maxBytes": 32,
+            "format": "internalRole"
+          },
+          "label": "Outbound interfaces"
+        },
+        "static_inbound": {
+          "type": "list",
+          "required": true,
+          "minItems": 0,
+          "maxItems": 128,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "maxBytes": 32,
+            "format": "internalRole"
+          },
+          "label": "Static inbound interfaces"
+        },
+        "static_outbound": {
+          "type": "list",
+          "required": true,
+          "minItems": 0,
+          "maxItems": 128,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "maxBytes": 32,
+            "format": "internalRole"
+          },
+          "label": "Static outbound interfaces"
+        }
+      },
+      "checks": [
+        {
+          "kind": "atLeastOne",
+          "field": "ipv4",
+          "other": "ipv6"
+        },
+        {
+          "kind": "atLeastOne",
+          "field": "inbound",
+          "other": "static_inbound"
+        },
+        {
+          "kind": "atLeastOne",
+          "field": "outbound",
+          "other": "static_outbound"
+        }
+      ]
+    },
+    "remove": {
+      "path": "channels/remove",
+      "label": "Remove multicast channel",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 65535,
+          "label": "Original UDP port"
+        }
+      },
+      "confirmation": "Remove this multicast channel?"
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      }
+    }
+  }
+}

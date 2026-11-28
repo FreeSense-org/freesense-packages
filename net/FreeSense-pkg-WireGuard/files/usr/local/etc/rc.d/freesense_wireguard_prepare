@@ -1,0 +1,17 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+# PROVIDE: freesense_wireguard_prepare
+# REQUIRE: freesense_config
+# BEFORE: freesense_routing
+# shellcheck source=/dev/null
+. /etc/rc.subr
+name=freesense_wireguard_prepare
+# shellcheck disable=SC2034
+rcvar=freesense_wireguard_enable
+# shellcheck disable=SC2034
+start_cmd='/usr/local/sbin/freesense-wireguard prepare'
+# shellcheck disable=SC2034
+stop_cmd=:
+load_rc_config "$name"
+: "${freesense_wireguard_enable:=YES}"
+run_rc_command "$1"

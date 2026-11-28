@@ -1,0 +1,24 @@
+{
+  "id": "nut",
+  "title": "UPS Status",
+  "menu": "Services",
+  "menuTitle": "UPS",
+  "pagePath": "/services/ups",
+  "module": "nut",
+  "provider": "FreeSense\\Packages\\Nut\\StatusPage",
+  "pageGrant": "page-services-nut",
+  "area": "packages.nut",
+  "operations": {},
+  "dashboardWidget": {
+    "title": "UPS",
+    "description": "UPS state, runtime, load and battery.",
+    "category": "System",
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "size": "sm",
+    "every": 10
+  }
+}

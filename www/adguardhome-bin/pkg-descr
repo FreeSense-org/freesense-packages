@@ -1,3 +1,4 @@
-AdGuard Home is a network-wide DNS server that blocks advertisements and
-trackers.  This port packages the official, checksum-pinned FreeBSD binaries
-so aarch64 repositories do not need to execute the Go toolchain under QEMU.
+AdGuard Home provides a DNS server with filtering support. This port installs
+the upstream FreeBSD executable at bin/AdGuardHome for other integrations
+and administrators. Service startup, DNS listeners and filtering policy are
+configured separately.

@@ -1,10 +1,15 @@
-/etc/inc/priv/andwatch.priv.inc
-pkg/andwatch.xml
-pkg/andwatch.inc
-pkg/andwatch-notify.php
-%%DATADIR%%/info.xml
-www/andwatch.php
-www/status_andwatch.php
-www/shortcuts/pkg_andwatch.inc
-@dir /etc/inc/priv
-@dir /etc/inc
+FreeSense/lib/Packages/Andwatch/CaptureOptions.php
+FreeSense/lib/Packages/Andwatch/MonitorApproval.php
+FreeSense/lib/Packages/Andwatch/MonitorPolicy.php
+FreeSense/lib/Packages/Andwatch/MonitorRuntime.php
+FreeSense/lib/Packages/Andwatch/MonitorService.php
+FreeSense/lib/Packages/Andwatch/MonitorStorage.php
+FreeSense/lib/Packages/Andwatch/MonitorWorker.php
+FreeSense/lib/Packages/Andwatch/Records.php
+FreeSense/lib/Packages/Andwatch/Settings.php
+FreeSense/lib/Packages/Andwatch/Status.php
+@(root,wheel,755) etc/rc.d/freesense_andwatch
+@(root,wheel,755) sbin/freesense-andwatch
+share/FreeSense/web-packages/andwatch-status.json
+share/FreeSense/web-packages/andwatch.json
+www/assets/packages/andwatch/page.js

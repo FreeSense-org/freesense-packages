@@ -1,0 +1,263 @@
+{
+  "id": "nut-settings",
+  "title": "UPS Settings",
+  "provider": "FreeSense\\Packages\\Nut\\Settings",
+  "pageGrant": "page-services-nut",
+  "area": "packages.nut",
+  "pagePath": "/services/ups/settings",
+  "module": "nut",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save UPS settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "mode": {
+          "type": "enum",
+          "required": true,
+          "label": "UPS type",
+          "choices": [
+            "disabled",
+            "local_usb",
+            "local_serial",
+            "local_generic",
+            "remote_nut",
+            "remote_apcupsd",
+            "remote_netxml",
+            "remote_snmp",
+            "dummy"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "label": "UPS name",
+          "format": "serviceIdentifier",
+          "minBytes": 1,
+          "maxBytes": 64
+        },
+        "usbDriver": {
+          "type": "enum",
+          "required": false,
+          "label": "USB driver",
+          "choices": [
+            "usbhid-ups",
+            "apc_modbus",
+            "bcmxcp_usb",
+            "blazer_usb",
+            "nutdrv_atcl_usb",
+            "nutdrv_qx",
+            "richcomm_usb",
+            "riello_usb",
+            "tripplite_usb"
+          ]
+        },
+        "serialDriver": {
+          "type": "enum",
+          "required": false,
+          "label": "Serial driver",
+          "choices": [
+            "adelsystem_cbi",
+            "al175",
+            "apc_modbus",
+            "apcsmart",
+            "bcmxcp",
+            "belkin",
+            "belkinunv",
+            "bestfcom",
+            "bestfortress",
+            "bestuferrups",
+            "bestups",
+            "blazer_ser",
+            "etapro",
+            "everups",
+            "gamatronic",
+            "generic_modbus",
+            "huawei-ups2000",
+            "isbmex",
+            "ivtscd",
+            "liebert",
+            "liebert-esp2",
+            "masterguard",
+            "metasys",
+            "mge-shut",
+            "mge-utalk",
+            "microdowell",
+            "microsol-apc",
+            "nutdrv_siemens-sitop",
+            "nutdrv_qx",
+            "oneac",
+            "optiups",
+            "phoenixcontact_modbus",
+            "powercom",
+            "powerpanel",
+            "rhino",
+            "riello_ser",
+            "safenet",
+            "sms_ser",
+            "socomec_jbus",
+            "solis",
+            "tripplite",
+            "tripplitesu",
+            "upscode2",
+            "victronups"
+          ]
+        },
+        "serialPort": {
+          "type": "string",
+          "required": false,
+          "label": "Serial port",
+          "format": "serialCallout",
+          "minBytes": 1,
+          "maxBytes": 13
+        },
+        "genericType": {
+          "type": "integer",
+          "required": false,
+          "min": 0,
+          "max": 22,
+          "label": "Generic UPS type"
+        },
+        "host": {
+          "type": "string",
+          "required": false,
+          "label": "Remote IP address or host",
+          "format": "networkHost",
+          "minBytes": 1,
+          "maxBytes": 253
+        },
+        "port": {
+          "type": "integer",
+          "required": false,
+          "min": 1,
+          "max": 65535,
+          "label": "Remote port"
+        },
+        "protocol": {
+          "type": "enum",
+          "required": false,
+          "label": "Remote protocol",
+          "choices": [
+            "https",
+            "http"
+          ]
+        },
+        "username": {
+          "type": "string",
+          "required": false,
+          "label": "Remote username",
+          "format": "serviceIdentifier",
+          "minBytes": 1,
+          "maxBytes": 64
+        },
+        "password": {
+          "type": "string",
+          "required": false,
+          "label": "Remote password or SNMP community",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 128,
+          "sensitive": true
+        },
+        "shutdown": {
+          "type": "enum",
+          "required": true,
+          "label": "On critical battery",
+          "choices": [
+            "monitor",
+            "poweroff"
+          ]
+        },
+        "alerts": {
+          "type": "boolean",
+          "required": true,
+          "label": "Log UPS notification events"
+        }
+      },
+      "checks": [
+        {
+          "kind": "requiredWhen",
+          "field": "usbDriver",
+          "other": "mode",
+          "equals": "local_usb"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "serialDriver",
+          "other": "mode",
+          "equals": "local_serial"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "serialPort",
+          "other": "mode",
+          "equals": "local_serial"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "serialPort",
+          "other": "mode",
+          "equals": "local_generic"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "genericType",
+          "other": "mode",
+          "equals": "local_generic"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "host",
+          "other": "mode",
+          "equals": "remote_nut"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "host",
+          "other": "mode",
+          "equals": "remote_netxml"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "host",
+          "other": "mode",
+          "equals": "remote_apcupsd"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "host",
+          "other": "mode",
+          "equals": "remote_snmp"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "protocol",
+          "other": "mode",
+          "equals": "remote_netxml"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "username",
+          "other": "mode",
+          "equals": "remote_nut"
+        }
+      ]
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply UPS settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      },
+      "confirmation": "Apply the reviewed UPS connection and battery policy?"
+    }
+  }
+}

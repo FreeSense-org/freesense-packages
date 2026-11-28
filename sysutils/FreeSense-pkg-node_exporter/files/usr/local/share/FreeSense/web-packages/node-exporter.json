@@ -1,0 +1,26 @@
+{
+  "id": "node-exporter",
+  "title": "Prometheus node exporter",
+  "provider": "FreeSense\\Packages\\NodeExporter\\Settings",
+  "pageGrant": "page-services-node-exporter",
+  "area": "packages.node-exporter",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "enabled": {"type": "boolean", "required": true, "label": "Enable loopback metrics"},
+        "port": {"type": "integer", "required": true, "min": 1024, "max": 65535, "label": "Listen port"},
+        "collectors": {"type": "list", "required": true, "minItems": 1, "maxItems": 5, "unique": true, "label": "Collectors", "items": {"type": "enum", "choices": ["boottime", "cpu", "loadavg", "meminfo", "time"]}}
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {"revision": {"type": "revision", "required": true}}
+    }
+  }
+}

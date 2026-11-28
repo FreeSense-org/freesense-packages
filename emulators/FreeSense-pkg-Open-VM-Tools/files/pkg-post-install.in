@@ -1,0 +1,12 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+[ "${PKG_ROOTDIR:-/}" = / ] || exit 0
+check="%%LOCALBASE%%/bin/vmware-checkvm"
+guest="%%LOCALBASE%%/etc/rc.d/vmware-guestd"
+if [ ! -x "$check" ] || [ ! -x "$guest" ]; then
+	echo 'The Open VM Tools dependency is missing its FreeBSD guest service.' >&2
+	exit 1
+fi
+"$check" >/dev/null 2>&1 || exit 0
+"$guest" enabled >/dev/null || exit 0
+"$guest" onestatus >/dev/null 2>&1 || exec "$guest" start
