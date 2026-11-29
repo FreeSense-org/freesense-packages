@@ -21,17 +21,16 @@ cleanup() {
     rm -f "$entry"
     sysrc -f "$operator" -x qemu_guest_agent_enable >/dev/null 2>&1 || true
     if "$rc" onestatus >/dev/null 2>&1; then "$rc" onestop; fi
-    rm -f "$work"/freesense.conf "$work"/pkg-pre-install "$work"/pkg-post-install "$work"/pkg-post-deinstall
+    rm -f "$work"/freesense.conf "$work"/pkg-post-install "$work"/pkg-post-deinstall
     rmdir "$work"
 }
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
-for path in freesense.conf pkg-pre-install pkg-post-install pkg-post-deinstall; do
+for path in freesense.conf pkg-post-install pkg-post-deinstall; do
     sed -e 's|%%LOCALBASE%%|/usr/local|g' -e 's|%%PREFIX%%|/usr/local|g' \
         -e "s|%%GUEST_CHANNEL%%|$channel|g" "$port/files/$path.in" >"$work/$path"
 done
 install_fragment() {
-    sh "$work/pkg-pre-install"
     install -d -m 0755 "$(dirname "$entry")"
     install -m 0644 "$work/freesense.conf" "$entry"
     sh "$work/pkg-post-install"

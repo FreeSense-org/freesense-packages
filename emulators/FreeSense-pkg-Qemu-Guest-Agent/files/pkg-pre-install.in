@@ -1,9 +1,0 @@
-#!/bin/sh
-# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
-# The cloud image owns its guest agents. An existing wrapper may be reinstalled.
-root=${PKG_ROOTDIR:-/}
-if [ -x "${root%/}%%LOCALBASE%%/sbin/freesense-cloud-init" ] &&
-    [ ! -f "${root%/}%%PREFIX%%/etc/rc.conf.d/qemu_guest_agent/50-freesense.conf" ]; then
-	echo 'The FreeSense cloud image already provides the QEMU guest agent.' >&2
-	exit 1
-fi

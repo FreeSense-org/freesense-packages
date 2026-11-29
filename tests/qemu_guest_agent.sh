@@ -24,19 +24,6 @@ post_remove() { sh "$root/post-remove"; }
 render pkg-post-install "$root/post-install"
 render pkg-post-deinstall "$root/post-remove"
 install_fragment
-target="$root/offline"
-mkdir -p "$target/usr/local/sbin" "$target/usr/local/etc/rc.conf.d/qemu_guest_agent"
-sed -e 's|%%LOCALBASE%%|/usr/local|g' -e 's|%%PREFIX%%|/usr/local|g' "$port/files/pkg-pre-install.in" > "$root/pre-install"
-PKG_ROOTDIR="$target" sh "$root/pre-install"
-touch "$target/usr/local/sbin/freesense-cloud-init"
-chmod 0755 "$target/usr/local/sbin/freesense-cloud-init"
-if PKG_ROOTDIR="$target" sh "$root/pre-install" 2>"$root/cloud-message"; then
-	echo 'New wrapper accepted on a cloud image' >&2
-	exit 1
-fi
-grep -q 'cloud image' "$root/cloud-message"
-cp "$fragment" "$target/usr/local/etc/rc.conf.d/qemu_guest_agent/50-freesense.conf"
-PKG_ROOTDIR="$target" sh "$root/pre-install"
 PKG_ROOTDIR="$root/offline" post_install
 PKG_ROOTDIR="$root/offline" post_remove
 if post_install 2>/dev/null; then echo 'Missing dependency accepted' >&2; exit 1; fi

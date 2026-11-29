@@ -2,7 +2,7 @@
 
 PORTNAME=	FreeSense-pkg-Qemu-Guest-Agent
 DISTVERSION=	1.0.0
-PORTREVISION=	1
+PORTREVISION=	2
 CATEGORIES=	emulators
 DISTFILES=
 
@@ -17,9 +17,8 @@ NO_BUILD=	yes
 NO_CONFIGURE=	yes
 WRKSRC=		${WRKDIR}
 
-SUB_FILES=	freesense.conf pkg-pre-install pkg-post-install pkg-post-deinstall
+SUB_FILES=	freesense.conf pkg-post-install pkg-post-deinstall
 SUB_LIST=	GUEST_CHANNEL=/dev/vtcon/org.qemu.guest_agent.0
-PKGPREINSTALL=	${WRKDIR}/pkg-pre-install
 PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
 PKGPOSTDEINSTALL=	${WRKDIR}/pkg-post-deinstall
 

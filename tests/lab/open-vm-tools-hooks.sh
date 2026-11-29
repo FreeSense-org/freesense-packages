@@ -7,19 +7,8 @@ scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 prefix="$scratch/local"
 image="$scratch/image"
-mkdir -p "$prefix/bin" "$prefix/etc/rc.d" "$image/usr/local/sbin" "$image/usr/local/share/vmware-tools"
-sed 's|%%PREFIX%%|/usr/local|g' "$source/pkg-pre-install.in" > "$scratch/pre"
+mkdir -p "$prefix/bin" "$prefix/etc/rc.d" "$image"
 sed "s|%%LOCALBASE%%|$prefix|g" "$source/pkg-post-install.in" > "$scratch/post"
-
-PKG_ROOTDIR="$image" sh "$scratch/pre"
-touch "$image/usr/local/sbin/freesense-cloud-init"
-chmod 0555 "$image/usr/local/sbin/freesense-cloud-init"
-if PKG_ROOTDIR="$image" sh "$scratch/pre"; then
-	echo 'Accepted fresh installation on an image that provides these tools.' >&2
-	exit 1
-fi
-touch "$image/usr/local/share/vmware-tools/tools.conf.freesense.sample"
-PKG_ROOTDIR="$image" sh "$scratch/pre"
 
 cat > "$prefix/bin/vmware-checkvm" <<'EOF'
 #!/bin/sh
@@ -48,4 +37,4 @@ PKG_ROOTDIR=/ IN_VMWARE=1 GUEST_ENABLED=0 sh "$scratch/post"
 PKG_ROOTDIR=/ IN_VMWARE=1 GUEST_ENABLED=1 sh "$scratch/post"
 PKG_ROOTDIR=/ IN_VMWARE=1 GUEST_ENABLED=1 sh "$scratch/post"
 [ "$(grep -c '^start$' "$SERVICE_CALLS")" = 1 ]
-printf '%s\n' 'Open VM Tools hook guards and idempotent start passed.'
+printf '%s\n' 'Open VM Tools hooks and idempotent start passed.'

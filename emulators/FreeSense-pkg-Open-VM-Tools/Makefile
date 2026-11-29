@@ -2,6 +2,7 @@
 
 PORTNAME=	FreeSense-pkg-Open-VM-Tools
 DISTVERSION=	1.0.0
+PORTREVISION=	1
 CATEGORIES=	emulators
 DISTFILES=
 
@@ -22,8 +23,7 @@ NO_BUILD=	yes
 NO_CONFIGURE=	yes
 WRKSRC=		${WRKDIR}
 
-SUB_FILES=	pkg-pre-install pkg-post-install pkg-pre-deinstall
-PKGPREINSTALL=	${WRKDIR}/pkg-pre-install
+SUB_FILES=	pkg-post-install pkg-pre-deinstall
 PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
 PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
