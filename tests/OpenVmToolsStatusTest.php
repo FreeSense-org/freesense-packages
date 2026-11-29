@@ -38,4 +38,7 @@ if ($stopped['state'] !== 'stopped' || $restarted['state'] !== 'running' || coun
 	static fn(array $argv): bool => ($argv[1] ?? '') === '-f')) !== 3) {
 	throw new LogicException('Unexpected VMware lifecycle result.');
 }
+if ($status->serviceState() !== 'running') {
+	throw new LogicException('Status > Services lost the VMware daemon state.');
+}
 echo "VMware service state, stale refusal and three fixed native actions passed.\n";

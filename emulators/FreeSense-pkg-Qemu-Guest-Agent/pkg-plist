@@ -1,1 +1,2 @@
 etc/rc.conf.d/qemu_guest_agent/50-freesense.conf
+share/FreeSense/package-services/FreeSense-pkg-Qemu-Guest-Agent

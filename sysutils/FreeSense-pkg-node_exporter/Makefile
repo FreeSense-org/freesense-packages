@@ -13,7 +13,8 @@ USES=		php:cli,flavors
 FLAVORS=	php86
 IGNORE_WITH_PHP=	82 83 84 85
 USE_PHP=	dom
-RUN_DEPENDS=	${LOCALBASE}/libexec/freesense-daemon-exec:sysutils/FreeSense-native \
+RUN_DEPENDS=	FreeSense-system>=0:security/FreeSense-system@php86 \
+		FreeSense-native>=0:sysutils/FreeSense-native \
 		node_exporter>=1.11:sysutils/node_exporter
 NO_ARCH=	yes
 NO_BUILD=	yes
@@ -35,5 +36,7 @@ do-install:
 	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/node-exporter.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-node-exporter ${STAGEDIR}${PREFIX}/sbin/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_node_exporter ${STAGEDIR}${PREFIX}/etc/rc.d/
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/package-services
+	${ECHO_CMD} freesense_node_exporter > ${STAGEDIR}${PREFIX}/share/FreeSense/package-services/${PORTNAME}
 
 .include <bsd.port.mk>

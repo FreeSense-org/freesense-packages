@@ -1,22 +1,12 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm} from '/assets/shared/commands.js';
-import {choices, el, errorOutput, labeled} from '/assets/shared/settings-form.js';
+import {choices, el, errorOutput, labeled, linkTabs} from '/assets/shared/settings-form.js';
 
 function tabs(active) {
-	const nav = el('nav');
-	nav.className = 'page-tabs';
-	nav.setAttribute('aria-label', 'Syslog-ng');
-	for (const [id, path, label] of [
-		['syslog-ng', '/services/syslog-ng', 'General'],
-		['syslog-ng-log', '/services/syslog-ng/log-viewer', 'Log Viewer'],
-	]) {
-		const link = el('a', label);
-		link.href = path;
-		link.dataset.page = '';
-		if (id === active) link.setAttribute('aria-current', 'page');
-		nav.append(link);
-	}
-	return nav;
+	return linkTabs('Syslog-ng', [
+		{title: 'General', href: '/services/syslog-ng', current: active === 'syslog-ng', icon: 'sliders'},
+		{title: 'Log Viewer', href: '/services/syslog-ng/log-viewer', current: active === 'syslog-ng-log', icon: 'table'},
+	]);
 }
 
 export function renderPage({target, detail, operations, api, signal, settingsForm, facts, table, saved}) {

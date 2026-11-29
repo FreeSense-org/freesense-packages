@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm} from '/assets/shared/commands.js';
-import {choices, el, errorOutput, labeled} from '/assets/shared/settings-form.js';
+import {card, choices, el, errorOutput, formActions, hint, labeled, panel} from '/assets/shared/settings-form.js';
 
 const labels = {
 	output: {influxdb: 'InfluxDB', graphite: 'Graphite'},
@@ -10,8 +10,7 @@ const defaults = {influxdb: 8086, graphite: 2003};
 const statusLabels = {running: 'Running', stopped: 'Stopped', disabled: 'Disabled', degraded: 'Degraded', unavailable: 'Unavailable'};
 
 function group(form, title) {
-	const fieldset = el('fieldset');
-	fieldset.append(el('legend', title));
+	const fieldset = panel(title);
 	form.append(fieldset);
 	return fieldset;
 }
@@ -61,9 +60,9 @@ function editor(target, values, descriptor, api, signal, saved) {
 			return input.value;
 		};
 	}
-	const credential = el('p', 'InfluxDB credentials require HTTPS with certificate verification.');
+	const credential = hint('InfluxDB credentials require HTTPS with certificate verification.');
 	influx.append(credential);
-	if (values.hasPassword) influx.append(el('p', 'Leave Password blank to retain it for the same collector and user.'));
+	if (values.hasPassword) influx.append(hint('Leave Password blank to retain it for the same collector and user.'));
 	let output = controls.output.value;
 	const sync = () => {
 		const selected = controls.output.value;
@@ -90,7 +89,7 @@ function editor(target, values, descriptor, api, signal, saved) {
 	const submit = el('button', 'Save');
 	submit.type = 'submit';
 	submit.disabled = true;
-	form.append(errorOutput(), submit);
+	form.append(formActions(submit));
 	target.append(form);
 	registerForm(form, {descriptor, computed, signal, async execute(body) {
 		await api.request(descriptor.path, {method: descriptor.method, command: 'package.telegraf.save', body, signal});
@@ -107,9 +106,11 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 		rows.push(['Approved collector', host + ':' + status.output.port], ['Transport', status.output.transport.toUpperCase()]);
 	}
 	if (status.inputs?.length) rows.push(['Active inputs', status.inputs.join(', ')]);
-	target.append(el('h2', 'Telegraf status'), facts(rows));
+	const overview = card('Telegraf status');
+	overview.append(facts(rows));
+	target.append(overview);
 	if (status.state !== 'unavailable' && (status.revision || values.enabled) && status.revision !== values.revision) {
-		target.append(el('p', 'Saved settings are awaiting approval.'));
+		overview.append(el('p', 'Saved settings are awaiting approval.'));
 	}
 	const command = operations['package.telegraf.save'];
 	if (command) editor(target, values, command, api, signal, saved);

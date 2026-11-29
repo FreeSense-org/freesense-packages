@@ -28,5 +28,7 @@ PKGPOSTDEINSTALL=	${WRKDIR}/pkg-post-deinstall
 do-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/etc/rc.conf.d/qemu_guest_agent
 	${INSTALL_DATA} ${WRKDIR}/freesense.conf ${STAGEDIR}${PREFIX}/etc/rc.conf.d/qemu_guest_agent/50-freesense.conf
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/package-services
+	${ECHO_CMD} qemu-guest-agent > ${STAGEDIR}${PREFIX}/share/FreeSense/package-services/${PORTNAME}
 
 .include <bsd.port.mk>

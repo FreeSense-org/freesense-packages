@@ -4,3 +4,4 @@ FreeSense/lib/Packages/NodeExporter/ExporterService.php
 share/FreeSense/web-packages/node-exporter.json
 etc/rc.d/freesense_node_exporter
 sbin/freesense-node-exporter
+share/FreeSense/package-services/FreeSense-pkg-node_exporter

@@ -6,7 +6,7 @@ root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 port=emulators/FreeSense-pkg-Qemu-Guest-Agent
 rc="$root/etc/rc.d/qemu-guest-agent"
-fragment="$root/$(cat "$port/pkg-plist")"
+fragment="$root/$(head -n 1 "$port/pkg-plist")"
 channel="$root/channel"
 mkdir -p "$(dirname "$rc")" "$(dirname "$fragment")"
 export QEMU_TEST_ROOT="$root"

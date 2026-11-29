@@ -1,6 +1,7 @@
 {
   "id": "open-vm-tools",
   "title": "VMware Guest Tools",
+  "serviceLabel": "VMware Guest Daemon",
   "provider": "FreeSense\\Packages\\OpenVmTools\\Status",
   "pageGrant": "page-status-services",
   "area": "packages.open-vm-tools",

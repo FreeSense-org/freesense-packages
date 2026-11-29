@@ -1,0 +1,9 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+# The daemon's program leaves with this package. An administrator who enabled it in rc.conf keeps it running.
+[ "${PKG_ROOTDIR:-/}" = / ] || exit 0
+guest="%%LOCALBASE%%/etc/rc.d/vmware-guestd"
+[ -x "$guest" ] || exit 0
+[ "$(/usr/sbin/sysrc -qn vmware_guestd_enable 2>/dev/null)" = YES ] && exit 0
+"$guest" onestatus >/dev/null 2>&1 || exit 0
+exec "$guest" onestop

@@ -1,6 +1,9 @@
 {
   "id": "node-exporter",
   "title": "Prometheus node exporter",
+  "menu": "Services",
+  "menuTitle": "Prometheus node_exporter",
+  "menuGroup": "monitoring",
   "provider": "FreeSense\\Packages\\NodeExporter\\Settings",
   "pageGrant": "page-services-node-exporter",
   "area": "packages.node-exporter",

@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm} from '/assets/shared/commands.js';
-import {el, labeled, button, errorOutput} from '/assets/shared/settings-form.js';
+import {el, labeled, button, errorOutput, multiselect, panel, style} from '/assets/shared/settings-form.js';
 
 const periods = {hour: 'Hourly', day: 'Daily', month: 'Monthly', top: 'Top 10 Days'};
 const graphTypes = {line: 'Line', bar: 'Bar', area: 'Line (Stacked)', stacked: 'Bar (Stacked)'};
@@ -78,14 +78,14 @@ function drawChart(container, rows, names, graph, inverse) {
 	}
 	const x = i => 66 + (i + .5) * 816 / rows.length;
 	const y = v => 222 - (v - low) * 195 / (high - low || 1);
-	ctx.font = '12px system-ui'; ctx.fillStyle = getComputedStyle(container).color;
+	ctx.font = '14px system-ui'; ctx.fillStyle = getComputedStyle(document.body).color;
 	ctx.strokeStyle = '#8a99aa'; ctx.beginPath(); ctx.moveTo(59, y(0)); ctx.lineTo(887, y(0)); ctx.stroke();
 	ctx.fillText(bytes(BigInt(Math.round(high))), 2, 20);
 	if (low < 0) ctx.fillText('−' + bytes(BigInt(Math.round(-low))), 2, 229);
 	ctx.fillText(rows[0].label, 65, 248); ctx.textAlign = 'right'; ctx.fillText(rows.at(-1).label, 887, 248);
 	for (const [index, line] of series.entries()) {
 		const item = el('span', line.name + '  '); item.style.color = line.color; legend.append(item);
-		ctx.strokeStyle = ctx.fillStyle = line.color; ctx.lineWidth = 2;
+		ctx.strokeStyle = ctx.fillStyle = line.color; ctx.lineWidth = 3;
 		if (bars) {
 			const cell = 816 / rows.length * .75, width = stacked ? cell : cell / series.length;
 			line.end.forEach((v, i) => ctx.fillRect(x(i) - cell / 2 + (stacked ? 0 : index * width), y(line.base[i]), width, y(v) - y(line.base[i])));
@@ -95,7 +95,7 @@ function drawChart(container, rows, names, graph, inverse) {
 				for (let i = rows.length - 1; i >= 0; i--) ctx.lineTo(x(i), y(line.base[i]));
 				ctx.closePath(); ctx.globalAlpha = .32; ctx.fill(); ctx.globalAlpha = 1;
 			}
-			if (rows.length === 1) ctx.fillRect(x(0) - 2, y(line.end[0]) - 2, 4, 4);
+			if (rows.length === 1) ctx.fillRect(x(0) - 5, y(line.end[0]) - 5, 10, 10);
 		}
 	}
 	const detail = el('output'); container.append(detail);
@@ -127,18 +127,15 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 	const values = detail.values, valuesByRole = values.roleLabels;
 	const saveOp = operations['package.traffic-totals.save'];
 	let period = values.period;
-	const tabs = el('nav'); tabs.setAttribute('aria-label', 'Reporting period'); target.append(tabs);
-	const group = el('section'); target.append(group); group.append(el('h2', 'Settings'));
-	const form = el(saveOp ? 'form' : 'div'); group.append(form);
-	const selector = el('select'); selector.multiple = true; selector.setAttribute('aria-label', 'Interface(s)');
-	for (const role of values.availableRoles) {
-		const option = new Option(valuesByRole[role] + ' (' + values.roleDevices[role] + ')', role);
-		option.selected = !values.roles.length || values.roles.includes(role); selector.add(option);
-	}
-	labeled(form, 'Interface(s)', selector);
-	const graph = dropdown(form, 'Type', graphTypes, values.graph);
-	const inverse = dropdown(form, 'Inverse', {on:'On',off:'Off'}, values.inverse ? 'on' : 'off');
-	const cumulative = dropdown(form, 'Cumulative', {on:'On',off:'Off'}, values.cumulative ? 'on' : 'off');
+	const tabs = style(el('div'), 'actions'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Reporting period'); target.append(tabs);
+	const form = el(saveOp ? 'form' : 'div'); target.append(form);
+	const group = panel('Settings'); form.append(group);
+	const picker = multiselect('Interface(s)', values.availableRoles.map(role => [role, valuesByRole[role] + ' (' + values.roleDevices[role] + ')']),
+		values.roles.length ? values.roles : values.availableRoles);
+	group.append(picker.group);
+	const graph = dropdown(group, 'Type', graphTypes, values.graph);
+	const inverse = dropdown(group, 'Inverse', {on:'On',off:'Off'}, values.inverse ? 'on' : 'off');
+	const cumulative = dropdown(group, 'Cumulative', {on:'On',off:'Off'}, values.cumulative ? 'on' : 'off');
 	const chart = el('section'); target.append(chart);
 	const exportButton = button('Export As CSV', () => exportRows(csvRows));
 	const refresh = button('Update Graphs', async () => {
@@ -152,7 +149,7 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 	const actions = el('details'); actions.append(el('summary', 'Display Advanced')); form.append(actions);
 	actions.append(exportButton, refresh);
 	let history = values.history, csvRows = [];
-	const selected = () => [...selector.selectedOptions].map(option => option.value);
+	const selected = () => picker.read();
 	function draw() {
 		chart.replaceChildren(el('h2', periods[period]));
 		for (const tab of tabs.children) tab.setAttribute('aria-pressed', String(tab.dataset.period === period));
@@ -184,6 +181,8 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 		const tab = button(title, () => { period = id; draw(); }); tab.dataset.period = id; tabs.append(tab);
 	}
 	form.addEventListener('change', draw);
+	// Select all and Clear of the picker change the boxes without a change event.
+	picker.group.addEventListener('click', event => { if (event.target.closest('button')) queueMicrotask(draw); });
 	if (saveOp) {
 		const enabled = el('input'); enabled.type = 'checkbox'; enabled.checked = values.enabled;
 		labeled(actions, 'Enable Graphing', enabled);
@@ -193,8 +192,8 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 		const fields = {revision: () => values.revision, enabled: () => enabled.checked, period: () => period,
 			roles: selected, graph: () => graph.value, inverse: () => inverse.value === 'on', cumulative: () => cumulative.value === 'on',
 			startDay: () => start.valueAsNumber};
-		for (const [name, control] of Object.entries({enabled, roles: selector, graph, inverse, cumulative, startDay: start})) {
-			control.dataset.computed = name; control.parentElement.after(errorOutput(name));
+		for (const [name, control] of Object.entries({enabled, roles: picker.group, graph, inverse, cumulative, startDay: start})) {
+			control.dataset.computed = name; (name === 'roles' ? control : control.closest('[data-field]')).after(errorOutput(name));
 		}
 		actions.append(errorOutput('period'), errorOutput());
 		registerForm(form, {descriptor: saveOp, signal, computed: fields, async execute(body) {

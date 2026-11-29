@@ -1,29 +1,27 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm, runRegisteredForm} from '/assets/shared/commands.js';
-import {button, choices, el, errorOutput, labeled} from '/assets/shared/settings-form.js';
+import {button, card, choices, el, errorOutput, formActions, hint, labeled, linkTabs, multiselect, panel, pillTabs, style} from '/assets/shared/settings-form.js';
 import {sortableHeaders} from '/assets/shared/diagnostic-filters.js';
 
 const modes = {none:'None', 'link-local':'Ignore link-local addresses (169.254.0.0/16, fe80::/10)',
 	'link-local-unique':'Ignore link-local and unique local addresses (169.254.0.0/16, fe80::/10, fc00::/7)', custom:'Custom filter'};
 
 function section(title) {
-	const fields = el('fieldset');
-	fields.append(el('legend',title));
-	return fields;
+	return panel(title);
 }
 
 function interfaceSettings(row, label, fields) {
 	const panel = section(label + ' Settings');
 	const notifications = el('input'); notifications.type = 'checkbox'; notifications.checked = row.notifications === true;
 	labeled(panel,fields.notifications.label,notifications);
-	panel.append(el('p','Notifications require the System notification service. Leave this off to apply the monitor while that service is unavailable.'));
+	panel.append(hint('Notifications require the System notification service. Leave this off to apply the monitor while that service is unavailable.'));
 	const days = choices(fields.retentionDays,row.retentionDays ?? '30',Object.fromEntries(fields.retentionDays.choices.map(day =>
 		[day,day + (day === '30' ? ' days (default)' : ' days')])));
 	labeled(panel,fields.retentionDays.label,days);
-	panel.append(el('p','Records expire after this many days without an update.'));
+	panel.append(hint('Records expire after this many days without an update.'));
 	const mode = choices(fields.filterMode,row.filterMode ?? 'link-local-unique',modes);
 	labeled(panel,fields.filterMode.label,mode);
-	panel.append(el('p','Apply this additional capture filter to ARP and IPv6 Neighbor Discovery packets.'));
+	panel.append(hint('Apply this additional capture filter to ARP and IPv6 Neighbor Discovery packets.'));
 	const custom = el('input'); custom.type = 'text'; custom.value = row.customFilter ?? '';
 	custom.maxLength = fields.customFilter.maxBytes; custom.spellcheck = false;
 	custom.placeholder = 'not net 169.254.0.0/16 and not net fe80::/10 and not net fc00::/7';
@@ -45,9 +43,11 @@ function settings({target, detail, operations, api, signal, settingsForm, facts,
 	const runtime = values.runtime;
 	if (runtime) {
 		const states = {running:'Running',stopped:'Stopped',disabled:'Disabled',unavailable:'Unavailable'};
-		target.append(facts([['Monitor status',states[runtime.state] ?? 'Unavailable']]));
+		const overview = card('Monitor status');
+		overview.append(facts([['Monitor status',states[runtime.state] ?? 'Unavailable']]));
+		target.append(overview);
 		if (runtime.state !== 'unavailable' && (values.enabled || runtime.revision !== null) && runtime.revision !== values.revision) {
-			target.append(el('p','The saved settings are awaiting application.'));
+			overview.append(el('p','The saved settings are awaiting application.'));
 		}
 	}
 	if (!descriptor) {
@@ -65,31 +65,35 @@ function settings({target, detail, operations, api, signal, settingsForm, facts,
 	const form = el('form'), general = section('General Settings'), panels = el('div');
 	const enabled = el('input'); enabled.type = 'checkbox'; enabled.checked = values.enabled;
 	enabled.dataset.computed = 'enabled'; labeled(general,'Enable the ANDwatch daemon(s)',enabled);
-	const selected = el('select'); selected.multiple = true; selected.dataset.computed = 'interfaces';
-	labeled(general,'Interfaces',selected); general.append(el('p','Select the interfaces that ANDwatch will monitor.'),errorOutput('interfaces'));
+	const choicesList = [];
 	const editors = new Map();
 	const savedRows = new Map(values.interfaces.map(row => [row.role,row]));
 	const previousRows = new Map(values.inactiveInterfaces.map(row => [row.role,row]));
 	for (const row of values.interfaces) if (!available.has(row.role)) available.set(row.role,{role:row.role,label:row.role,device:null});
 	for (const [role, item] of available) {
 		const row = savedRows.get(role), label = item.label || role.toUpperCase();
-		selected.add(new Option(item.device ? label + ' (' + item.device + ')' : label + ' (unavailable)',role,false,Boolean(row)));
+		choicesList.push([role,item.device ? label + ' (' + item.device + ')' : label + ' (unavailable)']);
 		const editor = interfaceSettings(row ?? previousRows.get(role) ?? {role},label,descriptor.fields.interfaces.items.fields);
 		if (row?.current === false) editor.panel.append(el('p',item.device
 			? 'Previously saved on ' + row.device + '. Saving this selection approves ' + item.device + '.'
 			: 'This interface is unavailable. Remove it from the selection before saving.'));
 		editors.set(role,editor); panels.append(editor.panel);
 	}
-	selected.size = Math.max(2,Math.min(6,selected.options.length));
+	// The shared picker; the order in which interfaces were chosen is the order they are saved in.
+	const selected = multiselect('Interfaces',choicesList,[...savedRows.keys()],{help:'Select the interfaces that ANDwatch will monitor.'});
+	selected.group.dataset.computed = 'interfaces';
+	general.append(selected.group,errorOutput('interfaces'));
 	let ordered = [...savedRows.keys()];
 	const reveal = () => {
-		for (const option of selected.options) editors.get(option.value).panel.hidden = !option.selected;
-		const chosen = [...selected.selectedOptions].map(option => option.value);
+		const chosen = selected.read();
+		for (const [role, editor] of editors) editor.panel.hidden = !chosen.includes(role);
 		ordered = [...ordered.filter(role => chosen.includes(role)), ...chosen.filter(role => !ordered.includes(role))];
 	};
-	selected.addEventListener('change',reveal); reveal();
+	selected.group.addEventListener('change',reveal);
+	selected.group.addEventListener('click',() => queueMicrotask(reveal));
+	reveal();
 	const submit = el('button','Save'); submit.type = 'submit'; submit.disabled = true;
-	form.append(general,panels,errorOutput(),submit); target.append(form);
+	form.append(general,panels,formActions(submit)); target.append(form);
 	registerForm(form,{descriptor,signal,computed:{
 		revision:() => values.revision, enabled:() => enabled.checked,
 		interfaces:() => ordered.map(role => editors.get(role).read())
@@ -129,7 +133,7 @@ function database({target,detail,api,signal,table}) {
 	let result = detail.values, role = result.role, history = result.historical ? 'historical' : 'current';
 	const fields = detail.queryFields;
 	if (!result.availableInterfaces.length) { target.append(el('p','No monitored interfaces are available.')); return; }
-	const nav = el('nav'); nav.className = 'page-tabs'; nav.setAttribute('aria-label','Monitored interfaces');
+	const nav = style(el('div'),'actions'); nav.setAttribute('role','group'); nav.setAttribute('aria-label','Monitored interfaces');
 	const records = el('section'), form = el('form'), filters = section('Search');
 	form.dataset.diagnosticFilters = 'andwatch';
 	const term = el('input'); term.type = 'search'; term.maxLength = fields.search.maxBytes; term.dataset.computed = 'search';
@@ -148,9 +152,8 @@ function database({target,detail,api,signal,table}) {
 	const draw = () => {
 		role = result.role; history = result.historical ? 'historical' : 'current'; nav.replaceChildren();
 		for (const link of result.availableInterfaces) {
-			const tab = button(link.label || link.role,() => { role = link.role; go(); });
+			const tab = button(link.label || link.role,() => { role = link.role; go(); },result.role === link.role ? '' : 'secondary');
 			tab.setAttribute('aria-pressed',String(result.role === link.role)); nav.append(tab);
-			if (result.role === link.role) tab.classList.remove('secondary');
 		}
 		toggle.textContent = result.historical ? 'Show Current Records Only' : 'Show Historical Records';
 		recordTable(records,result,table);
@@ -176,16 +179,8 @@ function database({target,detail,api,signal,table}) {
 
 export function renderPage(context) {
 	const {target, detail, pages} = context;
-	if (pages.length > 1) {
-		const tabs = el('nav'); tabs.className = 'page-tabs'; tabs.setAttribute('aria-label','ANDwatch pages');
-		for (const page of pages) {
-			const link = el('a',page.id === 'andwatch' ? 'Settings' : 'ANDwatch Database');
-			link.href = page.path; link.dataset.page = '';
-			if (page.id === detail.id) link.setAttribute('aria-current','page');
-			tabs.append(link);
-		}
-		target.append(tabs);
-	}
+	if (pages.length > 1) target.append(linkTabs('ANDwatch pages', pages.map(page => ({title: page.id === 'andwatch' ? 'Settings' : 'ANDwatch Database',
+		href: page.path, current: page.id === detail.id, icon: page.id === 'andwatch' ? 'sliders' : 'table'}))));
 	if (detail.id === 'andwatch') settings(context);
 	else if (detail.id === 'andwatch-status') database(context);
 }

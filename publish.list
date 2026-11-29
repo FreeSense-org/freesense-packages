@@ -1,0 +1,6 @@
+# Optional Packages the build publishes (build/optional in freesense-os-base): one port origin per line.
+# A port is listed once it works end to end on an installed system. Copyright (c) 2026 The FreeSense Project. Apache-2.0
+emulators/FreeSense-pkg-Open-VM-Tools
+emulators/FreeSense-pkg-Qemu-Guest-Agent
+net/FreeSense-pkg-Status_Traffic_Totals
+sysutils/FreeSense-pkg-node_exporter

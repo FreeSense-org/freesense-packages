@@ -6,11 +6,11 @@ namespace FreeSense\Packages\OpenVmTools;
 use Closure;
 use DOMDocument;
 use FreeSense\Http\FormError;
-use FreeSense\Http\Packages\PackagePage;
+use FreeSense\Http\Packages\PackageServiceStatus;
 use FreeSense\System\CommandOutput;
 use RuntimeException;
 
-final readonly class Status implements PackagePage {
+final readonly class Status implements PackageServiceStatus {
 	private const string CHECK = '/usr/local/bin/vmware-checkvm';
 	private const string SERVICE = '/usr/local/etc/rc.d/vmware-guestd';
 
@@ -19,6 +19,12 @@ final readonly class Status implements PackagePage {
 	public function values(): array {
 		$state = $this->observed();
 		return ['state'=>$state,'revision'=>hash('sha256','open-vm-tools:'.$state)];
+	}
+
+	/** The 1.2 service entry in Status > Services. */
+	public function serviceState(): string {
+		$state = $this->observed();
+		return in_array($state, ['running', 'stopped', 'disabled'], true) ? $state : 'unavailable';
 	}
 
 	private function observed(): string {

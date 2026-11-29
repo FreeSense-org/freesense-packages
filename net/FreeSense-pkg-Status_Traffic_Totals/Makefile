@@ -13,7 +13,7 @@ USES=		php:cli,flavors
 FLAVORS=	php86
 IGNORE_WITH_PHP=	82 83 84 85
 USE_PHP=	dom
-RUN_DEPENDS=	${LOCALBASE}/FreeSense/lib/System/SupervisedDaemon.php:security/FreeSense-system@php86 \
+RUN_DEPENDS=	FreeSense-system>=0:security/FreeSense-system@php86 \
 		vnstat>=2.14:net/vnstat
 NO_ARCH=	yes
 NO_BUILD=	yes
@@ -36,5 +36,7 @@ do-install:
 	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/traffic-totals.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-traffic-totals ${STAGEDIR}${PREFIX}/sbin/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_traffic_totals ${STAGEDIR}${PREFIX}/etc/rc.d/
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/package-services
+	${ECHO_CMD} freesense_traffic_totals > ${STAGEDIR}${PREFIX}/share/FreeSense/package-services/${PORTNAME}
 
 .include <bsd.port.mk>

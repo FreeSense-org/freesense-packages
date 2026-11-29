@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm} from '/assets/shared/commands.js';
-import {choices, el, errorOutput, labeled, listEditor} from '/assets/shared/settings-form.js';
+import {card, choices, el, errorOutput, formActions, hint, labeled, listEditor, panel} from '/assets/shared/settings-form.js';
 
 const names = {
 	version: {psamp: 'PSAMP', '10': '10 (IPFIX)'},
@@ -11,22 +11,22 @@ const timeoutLabels = {general: 'General', maxlife: 'Maximum Lifetime', expint: 
 	tcp_rst: 'TCP RST', tcp_fin: 'TCP FIN', udp: 'UDP'};
 
 function group(form, title) {
-	const box = el('fieldset');
-	box.append(el('legend', title)); form.append(box);
+	const box = panel(title);
+	form.append(box);
 	return box;
 }
 
 function settings(target, descriptor, values, api, signal, saved) {
 	const form = el('form'), computed = {}, controls = {};
 	const main = group(form, 'General Settings'), timeouts = group(form, 'Timeout Values');
-	timeouts.append(el('p', 'Enter seconds, or leave a timeout empty to use the daemon default. Zero disables Maximum Lifetime or Expire Interval.'));
+	timeouts.append(hint('Enter seconds, or leave a timeout empty to use the daemon default. Zero disables Maximum Lifetime or Expire Interval.'));
 	for (const [name, spec] of Object.entries(descriptor.fields)) {
 		if (name === 'revision') { computed.revision = () => values.revision; continue; }
 		const parent = name.startsWith('timeout_') ? timeouts : main;
 		const output = errorOutput(name); output.id = 'softflowd-error-' + name;
 		if (name === 'roles') {
 			const editor = listEditor(name, spec, values.roles, values.availableRoles, values.roleDevices, values.roleLabels);
-			parent.append(editor.group, el('p', 'Each selected interface gets its own capture index, starting at 1 in the order shown.'), output);
+			parent.append(editor.group, hint('Each selected interface gets its own capture index, starting at 1 in the order shown.'), output);
 			computed.roles = editor.read;
 			continue;
 		}
@@ -47,7 +47,7 @@ function settings(target, descriptor, values, api, signal, saved) {
 			return spec.type === 'integer' ? control.valueAsNumber : control.value;
 		};
 		parent.append(output);
-		if (name === 'version') parent.append(el('p', 'PSAMP exports packet samples to the selected collector.'));
+		if (name === 'version') parent.append(hint('PSAMP exports packet samples to the selected collector.'));
 	}
 	const sync = () => {
 		controls.biflows.disabled = controls.version.value !== '10';
@@ -55,7 +55,7 @@ function settings(target, descriptor, values, api, signal, saved) {
 	};
 	controls.version.addEventListener('change', sync); sync();
 	const submit = el('button', 'Save'); submit.type = 'submit'; submit.disabled = true;
-	form.append(errorOutput(), submit); target.append(form);
+	form.append(formActions(submit)); target.append(form);
 	registerForm(form, {descriptor, computed, signal, async execute(body) {
 		await api.request(descriptor.path, {method: descriptor.method, command: 'package.softflowd.save', body, signal});
 		if (!signal.aborted) await saved('softflowd settings saved.');
@@ -65,16 +65,19 @@ function settings(target, descriptor, values, api, signal, saved) {
 export function renderPage({target, detail, operations, api, signal, settingsForm, facts, saved}) {
 	const values = detail.values;
 	const status = values.status;
-	target.append(el('h2', 'Service status'), facts([['Exporter', {
+	const overview = card('Service status');
+	overview.append(facts([['Exporter', {
 		running:'Running',stopped:'Stopped',disabled:'Disabled',unavailable:'Unavailable'}[status.state] ?? 'Unavailable']]));
+	target.append(overview);
 	if (values.configured && status.state !== 'unavailable' && status.revision !== values.revision) {
-		target.append(el('p', 'Saved settings are awaiting approval. Review the collector and capture indices before applying.'));
+		overview.append(el('p', 'Saved settings are awaiting approval. Review the collector and capture indices before applying.'));
 	}
-	if (status.workers.length) target.append(facts(status.workers.map(worker => ['Active index ' + worker.index, worker.role + ' (' + worker.device + ')'])));
+	if (status.workers.length) overview.append(facts(status.workers.map(worker => ['Active index ' + worker.index, worker.role + ' (' + worker.device + ')'])));
 	if (values.indices.length) {
-		target.append(el('h2', 'Configured interface indices'));
-		target.append(facts(values.indices.map(row => [String(row.index),
+		const indices = card('Configured interface indices');
+		indices.append(facts(values.indices.map(row => [String(row.index),
 			(values.roleLabels[row.role] ?? row.role) + ' (' + row.device + ')' + (row.current ? '' : ' — assignment changed')])));
+		target.append(indices);
 	}
 	if (operations['package.softflowd.save']) settings(target, operations['package.softflowd.save'], values, api, signal, saved);
 	else {

@@ -16,15 +16,16 @@ USE_PHP=	dom
 FLAVORS=	php86
 IGNORE_WITH_PHP=	82 83 84 85
 RUN_DEPENDS=	open-vm-tools-nox11>=0:emulators/open-vm-tools@nox11 \
-		${LOCALBASE}/FreeSense/lib/Http/Packages/PackagePage.php:security/FreeSense-system@php86
+		FreeSense-system>=0:security/FreeSense-system@php86
 NO_ARCH=	yes
 NO_BUILD=	yes
 NO_CONFIGURE=	yes
 WRKSRC=		${WRKDIR}
 
-SUB_FILES=	pkg-pre-install pkg-post-install
+SUB_FILES=	pkg-pre-install pkg-post-install pkg-pre-deinstall
 PKGPREINSTALL=	${WRKDIR}/pkg-pre-install
 PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
+PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
 .include "../../Mk/bsd.freesense-package.mk"
 
@@ -35,5 +36,7 @@ do-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
 	${INSTALL_DATA} ${FILESDIR}${PREFIX}/${file} ${STAGEDIR}${PREFIX}/${file}
 .endfor
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/package-services
+	{ ${ECHO_CMD} vmware-kmod; ${ECHO_CMD} vmware-guestd; } > ${STAGEDIR}${PREFIX}/share/FreeSense/package-services/${PORTNAME}
 
 .include <bsd.port.mk>

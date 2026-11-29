@@ -47,6 +47,13 @@ try {
 	$reset = $change('reset', ['revision' => $after['revision'], 'confirmation' => 'RESET']);
 	checkTotals($reset['generation'] !== $after['generation'] && $reset['graph'] === $after['graph'], 'Reset changed defaults or reused history.');
 	rejectsTotals(fn() => $change('reset',['revision' => $after['revision'],'confirmation' => 'RESET']), DomainException::class);
+	$old = new DOMDocument();
+	$old->loadXML('<freesense><interfaces><lan><enable/><if>em1</if></lan><wan><enable/><if>em0</if></wan></interfaces><installedpackages>'
+		. '<traffictotals><config><enabled>1</enabled><timeperiod>month</timeperiod><interfaces>["em0","enc0"]</interfaces><graphtype>bar</graphtype>'
+		. '<invert>false</invert><cumulative>true</cumulative><startday>5</startday></config></traffictotals></installedpackages></freesense>');
+	$read = Settings::snapshot($old);
+	checkTotals($read['enabled'] && $read['period'] === 'month' && $read['roles'] === ['wan'] && $read['graph'] === 'bar' && !$read['inverse']
+		&& $read['cumulative'] && $read['startDay'] === 5, '1.2 Traffic Totals defaults are read.');
 	$store->update(fn(string $xml): string => str_replace('<if>em0</if>', '<if>em4</if>', $xml));
 	rejectsTotals(fn() => $change('save',['revision' => $reset['revision']] + $fields), DomainException::class);
 	$json =

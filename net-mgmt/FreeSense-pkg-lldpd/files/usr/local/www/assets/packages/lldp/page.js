@@ -1,19 +1,10 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
-import {el} from '../../shared/settings-form.js';
+import {el, linkTabs} from '../../shared/settings-form.js';
 
 export function renderPage(context) {
 	const {target, detail, pages} = context;
-	const tabs = el('nav');
-	tabs.className = 'page-tabs';
-	tabs.setAttribute('aria-label', 'LLDP pages');
-	for (const registration of pages) {
-		const link = el('a', registration.id === 'lldp' ? 'LLDP Status' : 'LLDP Settings');
-		link.href = registration.path;
-		link.dataset.page = '';
-		if (registration.id === detail.id) link.setAttribute('aria-current', 'page');
-		tabs.append(link);
-	}
-	target.append(tabs);
+	target.append(linkTabs('LLDP pages', pages.map(registration => ({title: registration.id === 'lldp' ? 'LLDP Status' : 'LLDP Settings',
+		href: registration.path, current: registration.id === detail.id, icon: registration.id === 'lldp' ? 'status' : 'sliders'}))));
 	if (detail.id === 'lldp-settings') {
 		settings(context);
 		return;

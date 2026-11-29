@@ -1,4 +1,5 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+import {linkTabs} from '/assets/shared/settings-form.js';
 import {registerForm} from '/assets/shared/commands.js';
 
 const tabs = new Map([['wireguard', 'Tunnels'], ['wireguard-peers', 'Peers'],
@@ -129,7 +130,7 @@ function peers(context, values) {
 		editor.append(
 			element(
 			'p',
-			'For a routed site, add its network and the peer?s connected address for that family. Approve a System static route through that peer and a firewall rule from the site to a LAN service on the assigned OPT interface.'));
+			'For a routed site, add its network and the peer’s connected address for that family. Approve a System static route through that peer and a firewall rule from the site to a LAN service on the assigned OPT interface.'));
 		if (removable && peer) form(context, editor, 'removePeer', {revision, id: peer.id}, 'Remove peer', undefined, ['id']);
 		editor.append(button('Cancel', () => editor.replaceChildren()));
 		editor.querySelector('input[name="description"]').focus();
@@ -197,18 +198,11 @@ function status(context, values) {
 
 export function renderPage(context) {
 	const {target, detail, pages} = context;
-	const navigation = element('nav');
-	navigation.setAttribute('aria-label', 'WireGuard');
-	for (const [id, label] of tabs) {
+	const glyphs = {wireguard: 'vpn', 'wireguard-peers': 'users', 'wireguard-settings': 'sliders', 'wireguard-status': 'status'};
+	target.append(linkTabs('WireGuard', [...tabs].flatMap(([id, title]) => {
 		const page = pages.find(page => page.id === id);
-		if (!page) continue;
-		const link = element('a', label);
-		link.href = page.path;
-		link.dataset.page = '';
-		if (id === detail.id) link.setAttribute('aria-current', 'page');
-		navigation.append(link);
-	}
-	target.append(navigation);
+		return page ? [{title, href: page.path, current: id === detail.id, icon: glyphs[id]}] : [];
+	})));
 	const render = {wireguard: tunnels, 'wireguard-peers': peers, 'wireguard-settings': settings, 'wireguard-status': status}[detail.id];
 	render(context, detail.values);
 }

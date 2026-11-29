@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
-import {button, el, labeled, settingsPanels} from '/assets/shared/settings-form.js';
+import {button, el, emptyState, iconButton, labeled, repeater, repeatRow, rowActions, settingsPanels} from '/assets/shared/settings-form.js';
 
 const prefix = 'package.bind.';
 const stateLabels = {running: 'Running', stopped: 'Stopped', disabled: 'Disabled', degraded: 'Degraded'};
@@ -7,12 +7,12 @@ const panels = {settings: 'Settings', acls: 'ACLs', views: 'Views', zones: 'Zone
 const zoneDefaults = {enabled: true, ttl: 3600, refresh: 86400, retry: 7200, expire: 2419200, minimum: 3600, records: []};
 let selectedPanel = 'settings';
 
+// The shared repeatable rows: one choice per row (or, for an order list, the fixed name), move up/down where order matters.
 function referenceList(current, spec, options, {reorder = false, locked = false} = {}) {
-	const group = el('fieldset');
-	group.append(el('legend', spec.label));
-	const list = el('div');
 	const rows = new Map();
-	const add = button('Add item', () => append(''));
+	const repeat = repeater(spec.label, {actionSlots: reorder ? 3 : 1, activate: () => append('')});
+	const {group, list, add} = repeat;
+	add.hidden = locked;
 	const update = () => {
 		add.disabled = rows.size >= spec.maxItems || options.length === 0;
 		const ordered = [...list.children];
@@ -26,35 +26,38 @@ function referenceList(current, spec, options, {reorder = false, locked = false}
 		});
 	};
 	function append(id) {
-		const row = el('div');
-		row.className = 'list-item';
 		const select = el('select');
 		select.append(new Option('Choose an item', ''));
 		for (const item of options) select.append(new Option(item.name, item.id));
 		if (id && !options.some(item => item.id === id)) select.append(new Option(id + ' (unavailable)', id));
 		select.value = id;
 		const title = el('span');
+		const cell = el('div');
 		if (locked) {
-			row.append(title, el('span', options.find(item => item.id === id)?.name ?? id));
+			title.className = 'visually-hidden';
+			cell.append(title, el('span', options.find(item => item.id === id)?.name ?? id));
 		} else {
-			labeled(row, '', select);
+			labeled(cell, '', select);
 			// The numbered title is the select's label text, so the control is named "match-clients 1" and so on.
-			select.parentElement.querySelector('label').append(title);
+			const label = cell.querySelector('label');
+			label.classList.add('visually-hidden');
+			label.append(title);
 		}
 		const entry = {title, select};
+		const buttons = [];
+		let row;
 		if (reorder) {
-			entry.up = button('Move up', () => { list.insertBefore(row, row.previousElementSibling); update(); });
-			entry.down = button('Move down', () => { list.insertBefore(row.nextElementSibling, row); update(); });
-			row.append(entry.up, entry.down);
+			entry.up = iconButton('arrow-up', 'Move up', () => { list.insertBefore(row, row.previousElementSibling); update(); });
+			entry.down = iconButton('arrow-down', 'Move down', () => { list.insertBefore(row.nextElementSibling, row); update(); });
+			buttons.push(entry.up, entry.down);
 		}
-		if (!locked) row.append(button('Remove', () => { rows.delete(row); row.remove(); update(); }));
+		if (!locked) buttons.push(iconButton('delete', 'Remove', () => { rows.delete(row); row.remove(); update(); }, 'danger'));
+		row = repeatRow([locked ? cell : cell.firstElementChild], ...buttons);
 		rows.set(row, entry);
 		list.append(row);
 		update();
 	}
 	for (const id of current) append(id);
-	group.append(list);
-	if (!locked) group.append(add);
 	update();
 	return {group, read: () => [...list.children].map(row => rows.get(row).select.value)};
 }
@@ -80,17 +83,17 @@ function showCatalog(panel, spec, rows, table, commands, form, values, defaults,
 	if (rows.length) panel.append(table(columns, rows.map(row => {
 		const cells = spec.columns.map(([key]) => row[key] ?? '—');
 		if (writable) {
-			const actions = el('span');
-			if (commands[save]) actions.append(button('Edit', () => edit(row)));
-			if (commands[remove]) actions.append(button('Remove', () => {
+			const actions = rowActions();
+			if (commands[save]) actions.append(iconButton('edit', 'Edit', () => edit(row)));
+			if (commands[remove]) actions.append(iconButton('delete', 'Remove', () => {
 				detail.replaceChildren();
 				form(remove, detail, 'Remove ' + spec.label, 'Remove', {id: row.id, revision: values.revision});
-			}));
+			}, 'danger'));
 			cells.push(actions);
 		}
 		return cells;
 	})));
-	else panel.append(el('p', 'No ' + (spec.label === 'ACL' ? 'ACLs' : spec.label + 's') + ' configured.'));
+	else panel.append(emptyState('No ' + (spec.label === 'ACL' ? 'ACLs' : spec.label + 's') + ' configured.'));
 	if (commands[save]) panel.append(button('Add ' + spec.label, () => edit(null)));
 	panel.append(detail);
 	const order = 'order' + spec.action + 's';

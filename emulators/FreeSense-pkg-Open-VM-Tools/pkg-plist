@@ -2,3 +2,4 @@
 FreeSense/lib/Packages/OpenVmTools/Status.php
 share/FreeSense/web-packages/open-vm-tools.json
 www/assets/packages/open-vm-tools/page.js
+share/FreeSense/package-services/FreeSense-pkg-Open-VM-Tools

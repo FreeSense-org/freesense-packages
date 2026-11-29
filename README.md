@@ -1,5 +1,30 @@
 # FreeSense Optional Packages
 
+## Build, repository and installation
+
+`publish.list` names the origins that are delivered. `freesense-os-base/build/optional --work DIR` (Linux with KVM,
+or the pinned FreeBSD host) builds them with the pinned ports tree against freshly built System packages and writes
+`DIR/out/optional`: the packages, the third-party programs they run with that no System has, and the catalogue.
+`--sign-key KEY --public-key PUB` signs it with the repository signing step. The System build reads nothing here.
+
+An installed system finds the repository through a file in `/usr/local/etc/pkg/repos/` whose repository name starts
+with `FreeSense` (a custom repository may not supply `FreeSense-pkg-*`). Nothing is published yet, so a test copies
+`out/optional` to the appliance, copies the public key and writes `FreeSense-optional.conf`:
+
+```
+FreeSense-optional: {
+	url: "file:///var/db/freesense/optional-repo",
+	signature_type: "pubkey",
+	pubkey: "/usr/local/etc/pkg/keys/freesense-optional.pub",
+	enabled: yes
+}
+```
+
+Install and remove under System > Package Manager. pkg ends every process a package's install scripts leave running,
+so a package names its services in `share/FreeSense/package-services/<package>` and the Package Manager starts them
+after the operation; after `pkg install` in a shell they start at the next boot or with `service NAME start`. Removal
+in the Package Manager also removes the dependencies nothing else needs; settings stay in `config.xml`.
+
 ## BIND authoritative DNS
 
 Open **Services → BIND DNS Server** to select internal IPv4 and IPv6
@@ -67,8 +92,10 @@ state permits them. The wrapper uses the FreeBSD nox11 dependency and
 preserves an administrator's existing tools configuration.
 Browser and native port metadata (local evidence)
 
-Actual install, lifecycle and reboot with the daemon installed still need
-verification on a VMware guest.
+Install through the Package Manager, the daemon and both kernel modules, reboot, guest shutdown and reboot
+requested by VMware, and removal were verified on VMware Workstation 2026-11-28 (open-vm-tools 13.1.0). Removal
+stops the daemon; loaded kernel modules stay until the next reboot. Pinned 1.2 had no page or settings, only the
+"VMware Guest Daemon" service entry, which is kept.
 
 ## WireGuard
 

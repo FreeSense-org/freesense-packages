@@ -47,8 +47,24 @@ final readonly class Settings implements PackagePage {
 		return $node;
 	}
 
+	/** The 1.2 page defaults (`config` with enabled, timeperiod, interfaces as a JSON list of devices, graphtype ...) read as settings. */
+	private static function from12(DOMElement $config, array $roleDevices): array {
+		$text = static fn(string $name, string $default): string => XmlFields::optionalText($config, $name) ?? $default;
+		$chosen = json_decode($text('interfaces', ''), true);
+		$roles = is_array($chosen) ? array_keys(array_intersect($roleDevices, array_filter($chosen, is_string(...)))) : array_keys($roleDevices);
+		$period = $text('timeperiod', 'day');
+		return ['enabled' => XmlFields::child($config, 'enabled') !== null, 'period' => $period,
+			'roles' => $period === 'top' ? array_slice($roles ?: array_keys($roleDevices), 0, 1) : $roles, 'graph' => $text('graphtype', 'line'),
+			'inverse' => $text('invert', 'true') === 'true', 'cumulative' => $text('cumulative', 'false') === 'true', 'startDay' => (int)$text('startday', '1')];
+	}
+
 	public static function snapshot(DOMDocument $doc): array {
 		$node = self::section($doc);
+		// An imported 1.2 section has no database generation; the next save replaces it.
+		$old = $node !== null && XmlFields::child($node, 'generation') === null ? XmlFields::child($node, 'config') : null;
+		if ($old !== null) {
+			$node = null;
+		}
 		$generation = $node === null ? self::FIRST : XmlFields::optionalText($node, 'generation');
 		if (!is_string($generation) || !preg_match('/\A[0-9a-f]{32}\z/', $generation)) {
 			throw new InvalidArgumentException('Invalid Traffic Totals database generation.');
@@ -61,12 +77,12 @@ final readonly class Settings implements PackagePage {
 			}
 			$defaults = get_object_vars($saved);
 		}
-		$fields = self::validate($defaults);
 		$devices = $labels = [];
 		foreach (InterfaceBinding::selectableBindings($doc) as $role => $binding) {
 			$devices[$role] = $binding->device;
 			$labels[$role] = $binding->field('descr') ?: strtoupper($role);
 		}
+		$fields = self::validate($old === null ? $defaults : self::from12($old, $devices));
 		if (count($devices) > 128) {
 			throw new InvalidArgumentException('Traffic Totals supports up to 128 assigned interfaces.');
 		}

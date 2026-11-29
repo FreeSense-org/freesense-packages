@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
-import {el} from '/assets/shared/settings-form.js';
+import {el, linkTabs} from '/assets/shared/settings-form.js';
 
 function formatRuntime(value) {
 	if (typeof value!=='string' || !/^[0-9]{1,10}$/.test(value)) return null;
@@ -46,14 +46,10 @@ export function renderWidget(state) {
 
 export function renderPage({target, detail, operations, settingsForm, table, saved, api, signal}) {
 	const settings = detail.id === 'nut-settings';
-	const nav = el('nav');
-	nav.setAttribute('aria-label','UPS pages');
-	for (const [label,path,current] of [['UPS Status','/services/ups',!settings],['UPS Settings','/services/ups/settings',settings]]) {
-		const link = el('a',label); link.href = path; link.dataset.page = '';
-		if (current) link.setAttribute('aria-current','page');
-		nav.append(link);
-	}
-	target.append(nav);
+	target.append(linkTabs('UPS pages', [
+		{title: 'UPS Status', href: '/services/ups', current: !settings, icon: 'status'},
+		{title: 'UPS Settings', href: '/services/ups/settings', current: settings, icon: 'sliders'},
+	]));
 	const value = detail.values;
 	if (!settings) {
 		const region = el('section');

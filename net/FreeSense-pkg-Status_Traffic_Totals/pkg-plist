@@ -6,3 +6,4 @@ etc/rc.d/freesense_traffic_totals
 sbin/freesense-traffic-totals
 share/FreeSense/web-packages/traffic-totals.json
 www/assets/packages/traffic-totals/page.js
+share/FreeSense/package-services/FreeSense-pkg-Status_Traffic_Totals
