@@ -8,4 +8,6 @@ sbin/freesense-ups
 sbin/freesense-ups-power
 share/FreeSense/web-packages/nut-settings.json
 share/FreeSense/web-packages/nut.json
+share/FreeSense/lang/nut/de_DE.json
+share/FreeSense/lang/nut/da_DK.json
 www/assets/packages/nut/page.js

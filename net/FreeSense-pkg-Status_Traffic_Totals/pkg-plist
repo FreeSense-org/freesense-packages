@@ -7,3 +7,5 @@ sbin/freesense-traffic-totals
 share/FreeSense/web-packages/traffic-totals.json
 www/assets/packages/traffic-totals/page.js
 share/FreeSense/package-services/FreeSense-pkg-Status_Traffic_Totals
+share/FreeSense/lang/status-traffic-totals/de_DE.json
+share/FreeSense/lang/status-traffic-totals/da_DK.json

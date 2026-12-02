@@ -1,0 +1,170 @@
+{
+  "id": "fleet-users",
+  "title": "Fleet users",
+  "menu": "System",
+  "pagePath": "/system/fleet/users",
+  "tab": {
+    "group": "fleet",
+    "label": "Users",
+    "order": 12
+  },
+  "module": "fleet-users",
+  "provider": "FreeSense\\Packages\\Fleet\\UserPage",
+  "pageGrant": "page-system-fleet-controller",
+  "area": "packages.fleet-users",
+  "operations": {
+    "preview": {
+      "path": "preview",
+      "encoding": "json",
+      "label": "Preview account",
+      "fields": {
+        "node": {
+          "type": "string",
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall",
+          "format": "printableLine"
+        },
+        "name": {
+          "type": "string",
+          "maxBytes": 31,
+          "required": true,
+          "label": "Account name",
+          "format": "accountName"
+        },
+        "description": {
+          "type": "string",
+          "maxBytes": 100,
+          "required": false,
+          "label": "Description",
+          "format": "printableLine"
+        },
+        "disabled": {
+          "type": "boolean",
+          "required": true,
+          "label": "Disabled"
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "encoding": "json",
+      "label": "Apply reviewed account",
+      "fields": {
+        "node": {
+          "type": "string",
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall",
+          "format": "printableLine"
+        },
+        "approval": {
+          "type": "string",
+          "maxBytes": 32,
+          "required": true,
+          "label": "Approval",
+          "format": "printableLine"
+        },
+        "password": {
+          "type": "string",
+          "maxBytes": 72,
+          "required": false,
+          "label": "Initial password",
+          "sensitive": true,
+          "minBytes": 8
+        },
+        "confirm": {
+          "type": "string",
+          "maxBytes": 72,
+          "required": false,
+          "label": "Confirm initial password",
+          "sensitive": true,
+          "minBytes": 8
+        }
+      }
+    },
+    "startGroup": {
+      "path": "group/start",
+      "label": "Compare firewall group",
+      "encoding": "json",
+      "fields": {
+        "group": {
+          "type": "integer",
+          "required": true,
+          "label": "Firewall group",
+          "min": 1,
+          "max": 2147483647
+        },
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "name": {
+          "type": "string",
+          "maxBytes": 31,
+          "required": true,
+          "label": "Account name",
+          "format": "accountName"
+        },
+        "description": {
+          "type": "string",
+          "maxBytes": 100,
+          "required": false,
+          "label": "Description",
+          "format": "printableLine"
+        },
+        "disabled": {
+          "type": "boolean",
+          "required": true,
+          "label": "Disabled"
+        }
+      }
+    },
+    "clearGroup": {
+      "path": "group/clear",
+      "label": "Clear group comparison",
+      "encoding": "json",
+      "fields": {
+        "group": {
+          "type": "integer",
+          "required": true,
+          "label": "Firewall group",
+          "min": 1,
+          "max": 2147483647
+        },
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      }
+    },
+    "previewMember": {
+      "path": "group/preview",
+      "label": "Compare group member",
+      "encoding": "json",
+      "fields": {
+        "group": {
+          "type": "integer",
+          "required": true,
+          "label": "Firewall group",
+          "min": 1,
+          "max": 2147483647
+        },
+        "run": {
+          "type": "string",
+          "maxBytes": 32,
+          "required": true,
+          "format": "identifier128",
+          "label": "Comparison"
+        },
+        "node": {
+          "type": "string",
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall",
+          "format": "printableLine"
+        }
+      }
+    }
+  }
+}

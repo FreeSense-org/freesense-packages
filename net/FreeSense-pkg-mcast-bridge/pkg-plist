@@ -6,3 +6,5 @@ FreeSense/lib/Packages/MulticastBridge/Settings.php
 etc/rc.d/freesense_mcast_bridge
 sbin/freesense-mcast-bridge
 share/FreeSense/web-packages/mcast-bridge.json
+share/FreeSense/lang/mcast-bridge/de_DE.json
+share/FreeSense/lang/mcast-bridge/da_DK.json

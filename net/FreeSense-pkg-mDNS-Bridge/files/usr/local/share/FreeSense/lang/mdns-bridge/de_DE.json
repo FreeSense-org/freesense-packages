@@ -1,0 +1,26 @@
+{
+	"_meta": {
+		"code": "de_DE",
+		"tag": "de-DE",
+		"name": "German",
+		"native": "Deutsch",
+		"plural": "one_other",
+		"version": 1
+	},
+	"mDNS Bridge": "mDNS-Bridge",
+	"Save bridge settings": "Bridge-Einstellungen speichern",
+	"Enable mDNS Bridge": "mDNS-Bridge aktivieren",
+	"Internal interfaces": "Interne Schnittstellen",
+	"Global inbound filter": "Globaler Eingangsfilter",
+	"mDNS filter names": "mDNS-Filternamen",
+	"Apply saved bridge settings": "Gespeicherte Bridge-Einstellungen anwenden",
+	"Disable Avahi reflection before enabling mDNS Bridge.": "Deaktivieren Sie die Avahi-Reflexion, bevor Sie mDNS Bridge aktivieren.",
+	"Select enabled, separately assigned internal interfaces.": "Wählen Sie aktivierte, getrennt zugewiesene interne Schnittstellen.",
+	"A saved mDNS bridge field is repeated.": "Ein gespeichertes mDNS-Bridge-Feld ist wiederholt vorhanden.",
+	"Ambiguous mDNS bridge configuration.": "Mehrdeutige mDNS-Bridge-Konfiguration.",
+	"Invalid saved mDNS enable flag.": "Ungültiges gespeichertes mDNS-Aktivierungskennzeichen.",
+	"Refresh to obtain the current bridge revision.": "Aktualisieren Sie, um die aktuelle Bridge-Revision abzurufen.",
+	"Supply the registered bridge settings.": "Geben Sie die registrierten Bridge-Einstellungen an.",
+	"Unexpected entry in saved mDNS bridge settings.": "Unerwarteter Eintrag in den gespeicherten mDNS-Bridge-Einstellungen.",
+	"Unknown mDNS bridge operation.": "Unbekannter mDNS-Bridge-Vorgang."
+}

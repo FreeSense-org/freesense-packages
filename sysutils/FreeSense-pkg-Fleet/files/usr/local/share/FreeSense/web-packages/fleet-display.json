@@ -1,0 +1,16 @@
+{
+  "id": "fleet-display",
+  "title": "Fleet wall display",
+  "menu": "Status",
+  "pagePath": "/status/fleet/display",
+  "tab": {
+    "group": "fleet",
+    "label": "Wall display",
+    "order": 14
+  },
+  "module": "fleet-display",
+  "provider": "FreeSense\\Packages\\Fleet\\WallDisplay",
+  "pageGrant": "page-status-fleet-display",
+  "area": "packages.fleet-display",
+  "operations": {}
+}

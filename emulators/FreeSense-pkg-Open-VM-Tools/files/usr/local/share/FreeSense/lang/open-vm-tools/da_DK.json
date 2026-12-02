@@ -1,0 +1,18 @@
+{
+	"_meta": {
+		"code": "da_DK",
+		"tag": "da-DK",
+		"name": "Danish",
+		"native": "Dansk",
+		"plural": "one_other",
+		"status": "machine",
+		"version": 1
+	},
+	"VMware Guest Tools": "VMware Guest Tools",
+	"VMware Guest Daemon": "VMware Guest-dæmon",
+	"Stop VMware Guest Tools?": "Stop VMware Guest Tools?",
+	"Restart VMware Guest Tools?": "Genstart VMware Guest Tools?",
+	"The VMware guest service did not reach the requested state.": "VMware-gæstetjenesten nåede ikke den ønskede tilstand.",
+	"Unknown VMware guest service operation.": "Ukendt handling for VMware-gæstetjeneste.",
+	"VMware Guest Tools changed state. Refresh before continuing.": "VMware Guest Tools har ændret tilstand. Opdater, før du fortsætter."
+}

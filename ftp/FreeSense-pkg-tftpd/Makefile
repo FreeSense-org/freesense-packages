@@ -39,5 +39,8 @@ do-install:
 .endfor
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-tftp ${STAGEDIR}${PREFIX}/sbin/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_tftp ${STAGEDIR}${PREFIX}/etc/rc.d/
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/lang/tftpd
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/tftpd/de_DE.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/tftpd/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/tftpd/da_DK.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/tftpd/
 
 .include <bsd.port.mk>

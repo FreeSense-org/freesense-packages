@@ -12,4 +12,6 @@ FreeSense/lib/Packages/Andwatch/Status.php
 @(root,wheel,755) sbin/freesense-andwatch
 share/FreeSense/web-packages/andwatch-status.json
 share/FreeSense/web-packages/andwatch.json
+share/FreeSense/lang/andwatch/de_DE.json
+share/FreeSense/lang/andwatch/da_DK.json
 www/assets/packages/andwatch/page.js

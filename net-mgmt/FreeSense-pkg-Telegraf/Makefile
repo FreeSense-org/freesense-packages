@@ -32,7 +32,7 @@ do-install:
 		FreeSense/lib/Packages/Telegraf/TelegrafCredentials.php FreeSense/lib/Packages/Telegraf/TelegrafPolicy.php \
 		FreeSense/lib/Packages/Telegraf/TelegrafRuntime.php FreeSense/lib/Packages/Telegraf/TelegrafService.php \
 		FreeSense/lib/Packages/Telegraf/TelegrafWriter.php \
-		share/FreeSense/web-packages/telegraf.json www/assets/packages/telegraf/page.js
+		share/FreeSense/web-packages/telegraf.json share/FreeSense/lang/telegraf/de_DE.json share/FreeSense/lang/telegraf/da_DK.json www/assets/packages/telegraf/page.js
 	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
 	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
 .endfor

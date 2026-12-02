@@ -1,0 +1,226 @@
+{
+  "id": "fleet-factory",
+  "title": "Fleet Deployment Factory",
+  "menu": "System",
+  "pagePath": "/system/fleet/factory",
+  "tab": {
+    "group": "fleet",
+    "label": "Deployment Factory",
+    "order": 9
+  },
+  "module": "fleet-factory",
+  "provider": "FreeSense\\Packages\\Fleet\\FactoryPage",
+  "pageGrant": "page-system-fleet-factory",
+  "area": "packages.fleet-factory",
+  "fileDownload": true,
+  "operations": {
+    "create": {
+      "path": "create",
+      "label": "Create invitation",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "label": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 80,
+          "required": true,
+          "label": "Firewall name"
+        },
+        "peer": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 15,
+          "required": true,
+          "label": "Approved peer IPv4"
+        },
+        "role": {
+          "type": "enum",
+          "choices": [
+            "monitor",
+            "managed"
+          ],
+          "required": true,
+          "label": "Access role"
+        },
+        "mode": {
+          "type": "enum",
+          "choices": [
+            "attended",
+            "pin",
+            "unattended",
+            "automatic"
+          ],
+          "required": true,
+          "label": "Enrollment mode"
+        },
+        "hours": {
+          "type": "integer",
+          "min": 1,
+          "max": 720,
+          "required": true,
+          "label": "Lifetime in hours"
+        },
+        "serial": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 128,
+          "required": false,
+          "label": "Appliance serial"
+        },
+        "instance": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 128,
+          "required": false,
+          "label": "Instance ID"
+        }
+      }
+    },
+    "previewBatch": {
+      "path": "preview-batch",
+      "label": "Preview batch",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "batch": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 80,
+          "required": true,
+          "label": "Batch name"
+        },
+        "role": {
+          "type": "enum",
+          "choices": [
+            "monitor",
+            "managed"
+          ],
+          "required": true,
+          "label": "Access role"
+        },
+        "mode": {
+          "type": "enum",
+          "choices": [
+            "attended",
+            "pin",
+            "unattended",
+            "automatic"
+          ],
+          "required": true,
+          "label": "Enrollment mode"
+        },
+        "hours": {
+          "type": "integer",
+          "min": 1,
+          "max": 720,
+          "required": true,
+          "label": "Lifetime in hours"
+        },
+        "devices": {
+          "type": "string",
+          "minBytes": 1,
+          "maxBytes": 8192,
+          "required": true,
+          "label": "Device CSV"
+        }
+      }
+    },
+    "createBatch": {
+      "path": "create-batch",
+      "label": "Create reviewed batch",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "batch": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 80,
+          "required": true,
+          "label": "Batch name"
+        },
+        "role": {
+          "type": "enum",
+          "choices": [
+            "monitor",
+            "managed"
+          ],
+          "required": true,
+          "label": "Access role"
+        },
+        "mode": {
+          "type": "enum",
+          "choices": [
+            "attended",
+            "pin",
+            "unattended",
+            "automatic"
+          ],
+          "required": true,
+          "label": "Enrollment mode"
+        },
+        "hours": {
+          "type": "integer",
+          "min": 1,
+          "max": 720,
+          "required": true,
+          "label": "Lifetime in hours"
+        },
+        "devices": {
+          "type": "string",
+          "minBytes": 1,
+          "maxBytes": 8192,
+          "required": true,
+          "label": "Device CSV"
+        },
+        "review": {
+          "type": "revision",
+          "required": true
+        }
+      }
+    },
+    "withdrawBatch": {
+      "path": "withdraw-batch",
+      "label": "Withdraw waiting invitations",
+      "encoding": "json",
+      "fields": {
+        "id": {
+          "type": "string",
+          "format": "identifier128",
+          "required": true,
+          "minBytes": 32,
+          "maxBytes": 32,
+          "label": "Batch"
+        },
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      }
+    }
+  },
+  "queryFields": {
+    "q": {
+      "type": "string",
+      "format": "printableLine",
+      "maxBytes": 256,
+      "required": false,
+      "label": "Search"
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "id": "fleet-policies",
+  "title": "Fleet policies",
+  "menu": "Status",
+  "pagePath": "/status/fleet/policies",
+  "tab": {
+    "group": "fleet",
+    "label": "Policies",
+    "order": 6
+  },
+  "module": "fleet-policies",
+  "provider": "FreeSense\\Packages\\Fleet\\PolicyPage",
+  "pageGrant": "page-status-fleet-policies",
+  "area": "packages.fleet-policies",
+  "queryFields": {
+    "q": {
+      "type": "string",
+      "format": "printableLine",
+      "maxBytes": 256,
+      "required": false,
+      "label": "Search"
+    },
+    "page": {
+      "type": "integer",
+      "min": 1,
+      "max": 100000,
+      "required": false,
+      "label": "Page"
+    },
+    "rulePage": {
+      "type": "integer",
+      "min": 1,
+      "max": 100000,
+      "required": false,
+      "label": "Page"
+    },
+    "firewallPage": {
+      "type": "integer",
+      "min": 1,
+      "max": 100000,
+      "required": false,
+      "label": "Page"
+    },
+    "view": {
+      "type": "enum",
+      "choices": [
+        "compliance",
+        "policies",
+        "exceptions"
+      ],
+      "required": false,
+      "label": "View"
+    },
+    "state": {
+      "type": "string",
+      "maxBytes": 64,
+      "format": "printableLine",
+      "required": false,
+      "label": "State"
+    },
+    "rule": {
+      "type": "string",
+      "maxBytes": 64,
+      "format": "printableLine",
+      "required": false,
+      "label": "Rule"
+    },
+    "group": {
+      "type": "string",
+      "maxBytes": 64,
+      "format": "printableLine",
+      "required": false,
+      "label": "Group"
+    }
+  },
+  "operations": {
+    "save": {
+      "path": "save",
+      "label": "Save policy",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "format": "identifier128",
+          "maxBytes": 32,
+          "required": false,
+          "label": "Policy"
+        },
+        "name": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 80,
+          "required": true,
+          "label": "Name"
+        },
+        "description": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 200,
+          "required": false,
+          "label": "Description"
+        },
+        "targets": {
+          "type": "list",
+          "required": true,
+          "minItems": 1,
+          "maxItems": 256,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 80
+          },
+          "label": "For"
+        },
+        "enabled": {
+          "type": "boolean",
+          "required": true,
+          "label": "On"
+        },
+        "ssh": {
+          "type": "boolean",
+          "required": true,
+          "label": "SSH by key only"
+        },
+        "minimum": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 64,
+          "required": false,
+          "label": "Minimum version"
+        },
+        "pinned": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 64,
+          "required": false,
+          "label": "Pinned version"
+        },
+        "channel": {
+          "type": "enum",
+          "choices": [
+            "any",
+            "stable",
+            "testing",
+            "devel"
+          ],
+          "required": true,
+          "label": "Update channel"
+        },
+        "days": {
+          "type": "integer",
+          "min": 1,
+          "max": 3650,
+          "required": false,
+          "label": "Recent backup (maximum age in days)"
+        }
+      }
+    },
+    "delete": {
+      "path": "delete",
+      "label": "Delete policy",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "format": "identifier128",
+          "maxBytes": 32,
+          "required": true,
+          "label": "Policy"
+        }
+      }
+    },
+    "exception": {
+      "path": "exception",
+      "label": "Add exception",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        },
+        "rule": {
+          "type": "enum",
+          "choices": [
+            "SEC-001",
+            "VER-001",
+            "VER-002",
+            "VER-004",
+            "OPS-010"
+          ],
+          "required": true,
+          "label": "Rule"
+        },
+        "reason": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 200,
+          "required": true,
+          "label": "Reason"
+        },
+        "until": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 10,
+          "required": true,
+          "label": "Through date (UTC, YYYY-MM-DD)"
+        }
+      }
+    },
+    "end": {
+      "path": "end",
+      "label": "End exception",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        },
+        "rule": {
+          "type": "enum",
+          "choices": [
+            "SEC-001",
+            "VER-001",
+            "VER-002",
+            "VER-004",
+            "OPS-010"
+          ],
+          "required": true,
+          "label": "Rule"
+        }
+      }
+    }
+  }
+}

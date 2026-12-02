@@ -3,49 +3,151 @@
 declare(strict_types=1);
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 use FreeSense\Config\ConfigurationStore;
-use FreeSense\Firewall\Activation\PolicyActivation;
+use FreeSense\Notifications\Dispatcher;
+use FreeSense\Fleet\OverlayPlan;
+use FreeSense\Firewall\Activation\{PolicyActivation, SavedCandidate};
 use FreeSense\Management\ServerCertificate;
-use FreeSense\Packages\Fleet\{ControllerCatalog,ControllerEndpoint,ControllerPage,ControllerTransport,ControllerVault};
-use FreeSense\System\{CommandOutput,PrivateServiceState};
-require dirname(__DIR__).'/FreeSense/autoload.php';
-$op=$argv[1] ?? '';
-$counts=['status'=>[2],'configure'=>[4],'disable'=>[2],'start'=>[2],'stop'=>[2],'invite'=>[4,5,6]];
-if (!in_array($argc,$counts[$op] ?? [],true)) {
-	fwrite(STDERR,"Usage: freesense-fleet-controller status|configure PEER PORT|disable|start|stop|invite LABEL HOURS [SERIAL [INSTANCE]]\n");exit(64);
+use FreeSense\Packages\Fleet\{BackupArchive, ControllerAlerts, ControllerCatalog, ControllerEndpoint, ControllerPage, ControllerPolling,
+	ControllerSchedules, ControllerTransport, ControllerVault, SettingsTemplateSync, FactoryExport};
+use FreeSense\System\PrivateServiceState;
+
+require dirname(__DIR__) . '/FreeSense/autoload.php';
+
+$operation = $argv[1] ?? '';
+$counts = [
+	'status'=>[2], 'configure'=>[4,5], 'disable'=>[2], 'start'=>[2], 'stop'=>[2], 'watch'=>[2], 'suspend'=>[2],
+	'poll'=>[2], 'schedules'=>[2], 'media'=>[3], 'invite'=>[4,5,6], 'factory'=>[5,6,7], 'factory-for'=>[6,7,8], 'managed-for'=>[6,7,8]
+];
+if (!in_array($argc, $counts[$operation] ?? [], true)) {
+	fwrite(STDERR, "Usage: freesense-fleet-controller status|start|stop|disable|watch|suspend|poll|schedules\n"
+		. "       freesense-fleet-controller configure PEER PORT [WIREGUARD_PORT] | media EXPORT_DIRECTORY_NAME\n"
+		. "       freesense-fleet-controller invite LABEL HOURS [SERIAL [INSTANCE]] | factory MODE LABEL HOURS [SERIAL [INSTANCE]]\n"
+		. "       freesense-fleet-controller (factory-for|managed-for) PEER MODE LABEL HOURS [SERIAL [INSTANCE]]\n");
+	exit(64);
 }
+
 try {
 	umask(0077);
-	if (trim(CommandOutput::read(['/usr/bin/id','-u'],64)->stdout)!=='0') throw new RuntimeException('Use the local administrator console.');
-	$store=new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR') ?: '/cf/conf/freesense');
-	$vault=new ControllerVault($store->directory);
-	$transport=static fn()=>ControllerTransport::forStore($store);
-	$result=match($op) {
-		'status'=>(new ControllerPage($store))->values(),
-		'configure','disable'=>$store->editDocument(static function($doc) use($op,$argv):array {
-			$port=$argv[3] ?? '9443';
-			if (!preg_match('/\A[1-9][0-9]{0,4}\z/',$port)) throw new InvalidArgumentException('Invalid Fleet port.');
-			ControllerEndpoint::save($doc,ControllerEndpoint::revision($doc),$op==='configure',$argv[2] ?? '',(int)$port);
-			return ['configured'=>$op==='configure'];
-		}),
-		'start'=>ControllerEndpoint::read($store->document())===null ? ['enabled'=>false]
-			: PolicyActivation::forStore($store)->withActive(static function($doc,$active) use($transport):array {
-			$ep=ControllerEndpoint::read($doc);
-			if ($ep===null) return ['enabled'=>false];
-			$transport()->start($ep,$active);return ['listening'=>$ep->authority()];
-		}),
-		'stop'=>(static function() use($transport):array { $transport()->stop();return ['stopped'=>true]; })(),
-		'invite'=>$store->withLockedDocument(static function($doc) use($vault,$argv):array {
-			$ep=ControllerEndpoint::read($doc) ?? throw new DomainException('Configure the controller listener first.');
-			if (!preg_match('/\A[1-9][0-9]{0,2}\z/',$argv[3])) throw new InvalidArgumentException('Invalid invitation lifetime.');
-			new PrivateServiceState($vault->directory);
-			$cert=ServerCertificate::forAddress($vault->directory.'/tls',$ep->address,true);
-			return (new ControllerCatalog($vault))->invite($ep,$cert->fingerprint,$argv[2],(int)$argv[3],$argv[4] ?? '',$argv[5] ?? '');
-		})
-	};
-	if ($op==='disable') $transport()->stop();
-	echo json_encode($result,JSON_THROW_ON_ERROR),"\n";
-} catch (RuntimeException|InvalidArgumentException|DomainException $e) {
-	fwrite(STDERR,$e->getMessage()."\n");exit(1);
+	if (posix_geteuid() !== 0) throw new RuntimeException('Use the local administrator console.');
+	$store = new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR') ?: '/cf/conf/freesense');
+	$vault = new ControllerVault($store->directory);
+
+	switch ($operation) {
+		case 'media':
+			$result = ['image'=>FactoryExport::image($vault, $argv[2])];
+			break;
+		case 'status':
+			$result = (new ControllerPage($store))->values();
+			break;
+		case 'configure':
+		case 'disable':
+			$enabled = $operation === 'configure';
+			$port = $argv[3] ?? '8443';
+			$tunnelPort = $argv[4] ?? (string)OverlayPlan::DEFAULT_PORT;
+			if (!preg_match('/\A[1-9][0-9]{0,4}\z/', $port)) throw new InvalidArgumentException('Invalid Fleet port.');
+			if (!preg_match('/\A[1-9][0-9]{0,4}\z/', $tunnelPort)) throw new InvalidArgumentException('Invalid WireGuard port.');
+			$store->editDocument(static function (DOMDocument $doc) use ($enabled, $argv, $port, $tunnelPort): bool {
+				$before = ControllerEndpoint::revision($doc);
+				ControllerEndpoint::save($doc, $before, $enabled, $argv[2] ?? '', (int)$port, isset($argv[4]), (int)$tunnelPort);
+				return !$enabled || $before !== ControllerEndpoint::revision($doc);
+			}, static function (DOMDocument $doc, bool $changed) use ($store): void {
+				if ($changed && ControllerTransport::needsWatch($store)) ControllerTransport::forStore($store)->stop();
+			});
+			$result = ['configured'=>$enabled];
+			break;
+		case 'start':
+			$result = ['enabled'=>false];
+			if (ControllerEndpoint::read($store->document()) !== null) {
+				$result = PolicyActivation::forStore($store)->withActive(static function (DOMDocument $doc, SavedCandidate $active) use ($store): array {
+					$endpoint = ControllerEndpoint::read($doc);
+					if ($endpoint === null) return ['enabled'=>false];
+					ControllerTransport::forStore($store)->start($endpoint, $active);
+					return ['listening'=>$endpoint->authority()];
+				});
+			}
+			break;
+		case 'stop':
+		case 'suspend':
+			$disarm = $operation === 'stop';
+			ControllerTransport::forStore($store)->stop($disarm);
+			$result = $disarm ? ['stopped'=>true] : ['suspended'=>true];
+			break;
+		case 'watch':
+			$result = ['active'=>ControllerTransport::needsWatch($store) && ControllerTransport::forStore($store)->watch()];
+			break;
+		case 'schedules':
+			$schedules = new ControllerSchedules($vault);
+			$execute = static fn(string $job, string $node): string => match ($job) {
+				'backup'=>(new BackupArchive($vault, $store->directory))->collect($node)['result'],
+				'dns','time'=>(new SettingsTemplateSync($vault,$store->directory,domain:\FreeSense\Packages\Fleet\TemplateDomain::from($job)))->audit($node)
+			};
+			$deadline = hrtime(true) + 45000000000;
+			$count = 0;
+			while ($count < 256 && hrtime(true) < $deadline) {
+				$endpoint = ControllerEndpoint::read($store->document());
+				if (!ControllerTransport::isArmed($store, $endpoint) || !$schedules->step(time(), $execute)) break;
+				$count++;
+			}
+			$result = ['processed'=>$count];
+			break;
+		case 'poll':
+			$result = ['processed'=>0];
+			if (!is_file($vault->directory . '/database.bin')) break;
+			$vault->inspect(static function (array $db) use ($vault): void {
+				FactoryExport::prune($vault, $db, time());
+			});
+			$policy = PolicyActivation::forStore($store);
+			$poller = new ControllerPolling($vault, $store->directory);
+			$deadline = hrtime(true) + 45000000000;
+			while ($result['processed'] < 256 && hrtime(true) < $deadline) {
+				$endpoint = ControllerEndpoint::read($store->document());
+				if (!ControllerTransport::isArmed($store, $endpoint)) break;
+				$overlay = false;
+				if ($endpoint->overlay) {
+					try {
+						$overlay = $policy->withActive(static function (DOMDocument $doc, SavedCandidate $active) use ($store): bool {
+							$endpoint = ControllerEndpoint::read($doc);
+							return $endpoint !== null && ControllerTransport::forStore($store)->permitsPolling($endpoint, $active);
+						});
+					} catch (RuntimeException|DomainException) {
+						// Independently selected HTTPS paths can still reach the pinned origin.
+					}
+				}
+				if (!$poller->one(time(), $overlay)) break;
+				$result['processed']++;
+			}
+			if (ControllerTransport::isArmed($store, ControllerEndpoint::read($store->document()))) {
+				$alerts = new ControllerAlerts($vault);
+				$dispatcher = Dispatcher::standard($store);
+				for ($sent = 0; $sent < 8; $sent++) {
+					if (!$alerts->deliver(time(), $dispatcher->send(...))) break;
+				}
+			}
+			break;
+		case 'invite':
+		case 'factory':
+		case 'factory-for':
+		case 'managed-for':
+			$result = $store->withLockedDocument(static function (DOMDocument $doc) use ($vault, $argv, $operation): array {
+				$endpoint = ControllerEndpoint::read($doc) ?? throw new DomainException('Configure the controller listener first.');
+				$args = array_slice($argv, 2);
+				$client = in_array($operation, ['factory-for','managed-for'], true) ? array_shift($args) : null;
+				$mode = $operation === 'invite' ? 'unattended' : array_shift($args);
+				[$label, $hours] = $args;
+				if (!preg_match('/\A[1-9][0-9]{0,2}\z/', $hours)) throw new InvalidArgumentException('Invalid invitation lifetime.');
+				new PrivateServiceState($vault->directory);
+				$certificate = ServerCertificate::forAddress($vault->directory . '/tls', $endpoint->address, true);
+				return (new ControllerCatalog($vault))->invite($endpoint, $certificate->fingerprint, $label, (int)$hours, $args[2] ?? '', $args[3] ?? '',
+					$mode === 'automatic' ? 'unattended' : $mode, $mode === 'automatic', $client, $operation === 'managed-for' ? 'managed' : 'monitor');
+			});
+			break;
+	}
+
+	echo json_encode($result, JSON_THROW_ON_ERROR), "\n";
+} catch (RuntimeException|InvalidArgumentException|DomainException $error) {
+	fwrite(STDERR, $error->getMessage() . "\n");
+	exit(1);
 } catch (Throwable) {
-	fwrite(STDERR,"Fleet controller operation unavailable.\n");exit(1);
+	fwrite(STDERR, "Fleet controller operation unavailable.\n");
+	exit(1);
 }

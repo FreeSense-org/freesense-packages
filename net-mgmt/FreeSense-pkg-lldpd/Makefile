@@ -28,7 +28,7 @@ PKGPOSTINSTALL=	${WRKDIR}/pkg-post-install
 .include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-.for file in FreeSense/lib/Packages/Lldp/LldpLinks.php FreeSense/lib/Packages/Lldp/LldpPolicy.php FreeSense/lib/Packages/Lldp/LldpProtocols.php FreeSense/lib/Packages/Lldp/LldpRuntime.php FreeSense/lib/Packages/Lldp/LldpService.php FreeSense/lib/Packages/Lldp/Settings.php FreeSense/lib/Packages/Lldp/Status.php share/FreeSense/web-packages/lldp.json share/FreeSense/web-packages/lldp-settings.json www/assets/packages/lldp/page.js
+.for file in FreeSense/lib/Packages/Lldp/LldpLinks.php FreeSense/lib/Packages/Lldp/LldpPolicy.php FreeSense/lib/Packages/Lldp/LldpProtocols.php FreeSense/lib/Packages/Lldp/LldpRuntime.php FreeSense/lib/Packages/Lldp/LldpService.php FreeSense/lib/Packages/Lldp/Settings.php FreeSense/lib/Packages/Lldp/Status.php share/FreeSense/web-packages/lldp.json share/FreeSense/lang/lldpd/de_DE.json share/FreeSense/lang/lldpd/da_DK.json share/FreeSense/web-packages/lldp-settings.json www/assets/packages/lldp/page.js
 	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
 	${INSTALL_DATA} ${FILESDIR}${PREFIX}/${file} ${STAGEDIR}${PREFIX}/${file}
 .endfor

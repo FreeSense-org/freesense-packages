@@ -1,5 +1,6 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {el, linkTabs} from '/assets/shared/settings-form.js';
+import {message as translated} from '/assets/shared/language.js';
 
 function formatRuntime(value) {
 	if (typeof value!=='string' || !/^[0-9]{1,10}$/.test(value)) return null;
@@ -20,7 +21,7 @@ export function renderWidget(state) {
 	const fields=state.variables ?? {};
 	const model=[fields['ups.mfr'] || fields['device.mfr'],fields['ups.model'] || fields['device.model']].filter(Boolean).join(' ');
 	if (model) region.append(el('p',model));
-	if (state.state==='alert') region.append(el('strong','The UPS requires attention'));
+	if (state.state==='alert') region.append(el('strong',translated('The UPS requires attention')));
 	const readings=el('dl'); readings.className='dashboard-readings';
 	function reading(name,value) {
 		readings.append(el('dt',name),el('dd',value));
@@ -54,7 +55,7 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 	if (!settings) {
 		const region = el('section');
 		const render = state => {
-			region.replaceChildren(el('h2','UPS Status'),el('p',state.summary));
+			region.replaceChildren(el('h2',translated('UPS Status')),el('p',state.summary));
 			const fields = state.variables;
 			const summary = [];
 			if (fields['ups.alarm']) summary.push(['Alarm',fields['ups.alarm']]);
@@ -64,14 +65,14 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 				if (fields[key] !== undefined) summary.push([label,fields[key]+'%']);
 			}
 			if (summary.length) region.append(table(['Reading','Value'],summary));
-			if (Object.keys(fields).length) region.append(el('h3','UPS Detail'),table(['Variable','Value'],Object.entries(fields)));
+			if (Object.keys(fields).length) region.append(el('h3',translated('UPS Detail')),table(['Variable','Value'],Object.entries(fields)));
 		};
 		render(value);
-		const refresh = el('button','Refresh status'); refresh.type='button';
+		const refresh = el('button',translated('Refresh status')); refresh.type='button';
 		refresh.addEventListener('click',async () => {
 			refresh.disabled=true;
 			try { const data = await api.request('/api/v1/packages/nut',{signal}); if (!signal.aborted) render(data.values); }
-			catch { if (!signal.aborted) region.replaceChildren(el('p','Unable to refresh UPS status.')); }
+			catch { if (!signal.aborted) region.replaceChildren(el('p',translated('Unable to refresh UPS status.'))); }
 			finally { if (!signal.aborted) refresh.disabled=false; }
 		},{signal});
 		target.append(region,refresh);
@@ -86,8 +87,8 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 	target.append(
 		el(
 		'p',
-		'Apply saved settings to connect the monitor. Monitoring only records critical events. Power off enables a graceful FreeBSD shutdown on a confirmed critical battery.'));
-	if (value.previous) target.append(el('p','Retained connection: '+value.previous.name+' ('+value.previous.mode+'). Select this type again to reuse its settings.'));
+		translated('Apply saved settings to connect the monitor. Monitoring only records critical events. Power off enables a graceful FreeBSD shutdown on a confirmed critical battery.')));
+	if (value.previous) target.append(el('p',translated('Retained connection: ')+value.previous.name+' ('+value.previous.mode+'). Select this type again to reuse its settings.'));
 	settingsForm(target,{operation:'package.nut-settings.save',descriptor:form,values:{...value.previous,...value},title:'General Settings',
 		submit:'Save UPS settings',api,signal,saved:()=>saved('UPS settings saved. Apply to update the monitor.')});
 	const edit = target.lastElementChild.querySelector('form');

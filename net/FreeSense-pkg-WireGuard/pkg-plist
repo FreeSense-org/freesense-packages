@@ -20,4 +20,6 @@ share/FreeSense/web-packages/wireguard-peers.json
 share/FreeSense/web-packages/wireguard-settings.json
 share/FreeSense/web-packages/wireguard-status.json
 share/FreeSense/web-packages/wireguard.json
+share/FreeSense/lang/wireguard/de_DE.json
+share/FreeSense/lang/wireguard/da_DK.json
 www/assets/packages/wireguard/page.js

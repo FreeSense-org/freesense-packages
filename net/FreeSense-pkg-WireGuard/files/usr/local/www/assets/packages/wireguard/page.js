@@ -1,6 +1,8 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+import {addButton, toolbar, toolbarFill, emptyState} from '/assets/shared/ui.js';
 import {linkTabs} from '/assets/shared/settings-form.js';
 import {registerForm} from '/assets/shared/commands.js';
+import {message as translated} from '/assets/shared/language.js';
 
 const tabs = new Map([['wireguard', 'Tunnels'], ['wireguard-peers', 'Peers'],
 	['wireguard-settings', 'Settings'], ['wireguard-status', 'Status']]);
@@ -83,11 +85,14 @@ function tunnels(context, values) {
 				values.peers.map(peer => [peer.description, peerState(peer, tunnel), peer.allowedIps.join(', '), endpoint(peer)])));
 			list.append(peers);
 		}
-	} else list.append(element('p', 'No tunnel configured.', 'quiet'));
+	}
 	const spec = context.operations['package.wireguard.tunnel'];
-	if (!spec) return;
+	if (!spec) {
+		if (!tunnel) list.append(emptyState(translated('No tunnel configured.')));
+		return;
+	}
 	if (!availableRoles.length && !tunnel) {
-		list.append(element('p', 'Assign tun_wg0 to an enabled OPT interface to configure this tunnel.', 'quiet'));
+		list.append(emptyState(translated('No tunnel configured.'), 'Assign tun_wg0 to an enabled OPT interface to configure this tunnel.'));
 		return;
 	}
 	const roles = [...availableRoles];
@@ -100,13 +105,15 @@ function tunnels(context, values) {
 	else delete fields.clearAdditional;
 	const editor = element('div');
 	const label = tunnel ? 'Edit tunnel' : 'Add tunnel';
-	list.append(button(label, () => {
+	const open = () => {
 		editor.replaceChildren();
 		form(context, editor, 'tunnel', {revision: values.revision, enabled: false, listenPort: 51820,
 			role: availableRoles.length === 1 ? availableRoles[0] : '', ...tunnel}, label, fields);
-		editor.append(button('Cancel', () => editor.replaceChildren()));
+		editor.append(button(translated('Cancel'), () => editor.replaceChildren()));
 		editor.querySelector('input[name="description"]').focus();
-	}));
+	};
+	if (tunnel) list.append(button(label, open));
+	else list.append(toolbar(toolbarFill(), addButton(label, open)), emptyState(translated('No tunnel configured.'), undefined, addButton(label, open, 'secondary')));
 	target.append(editor);
 }
 
@@ -132,24 +139,26 @@ function peers(context, values) {
 			'p',
 			'For a routed site, add its network and the peer’s connected address for that family. Approve a System static route through that peer and a firewall rule from the site to a LAN service on the assigned OPT interface.'));
 		if (removable && peer) form(context, editor, 'removePeer', {revision, id: peer.id}, 'Remove peer', undefined, ['id']);
-		editor.append(button('Cancel', () => editor.replaceChildren()));
+		editor.append(button(translated('Cancel'), () => editor.replaceChildren()));
 		editor.querySelector('input[name="description"]').focus();
 	};
 	const headings = ['Description', 'Status', 'Public key', 'Endpoint', 'Allowed IPs', 'Keepalive (seconds)', 'Preshared key'];
 	if (spec) headings.push('Actions');
+	const canAdd = tunnel && spec && peers.length < 32;
+	const add = kind => addButton(translated('Add peer'), () => edit(null), kind);
+	if (canAdd) list.append(toolbar(toolbarFill(), add()));
 	if (peers.length) list.append(table(headings, peers.map(peer => {
 		const row = [peer.description, peerState(peer, tunnel), element('code', peer.publicKey), endpoint(peer),
 			peer.allowedIps.join(', '), peer.keepalive, peer.hasPresharedKey ? 'Configured' : 'None'];
 		if (spec) {
 			const actions = element('div');
-			actions.append(button('Edit ' + peer.description, () => edit(peer)));
+			actions.append(button(translated('Edit ') + peer.description, () => edit(peer)));
 			if (toggle) actions.append(peerToggle(context, toggle, revision, peer));
 			row.push(actions);
 		}
 		return row;
 	})));
-	else list.append(element('p', tunnel ? 'No peers configured.' : 'Save a tunnel before adding peers.', 'quiet'));
-	if (tunnel && spec && peers.length < 32) list.append(button('Add peer', () => edit(null)));
+	else list.append(emptyState(tunnel ? 'No peers configured.' : 'Save a tunnel before adding peers.', undefined, canAdd ? add('secondary') : undefined));
 	target.append(editor);
 }
 

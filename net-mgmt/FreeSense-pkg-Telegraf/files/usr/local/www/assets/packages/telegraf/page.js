@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm} from '/assets/shared/commands.js';
 import {card, choices, el, errorOutput, formActions, hint, labeled, panel} from '/assets/shared/settings-form.js';
+import {message as translated} from '/assets/shared/language.js';
 
 const labels = {
 	output: {influxdb: 'InfluxDB', graphite: 'Graphite'},
@@ -60,9 +61,9 @@ function editor(target, values, descriptor, api, signal, saved) {
 			return input.value;
 		};
 	}
-	const credential = hint('InfluxDB credentials require HTTPS with certificate verification.');
+	const credential = hint(translated('InfluxDB credentials require HTTPS with certificate verification.'));
 	influx.append(credential);
-	if (values.hasPassword) influx.append(hint('Leave Password blank to retain it for the same collector and user.'));
+	if (values.hasPassword) influx.append(hint(translated('Leave Password blank to retain it for the same collector and user.')));
 	let output = controls.output.value;
 	const sync = () => {
 		const selected = controls.output.value;
@@ -86,7 +87,7 @@ function editor(target, values, descriptor, api, signal, saved) {
 	controls.output.addEventListener('change', sync);
 	controls.transport.addEventListener('change', sync);
 	sync();
-	const submit = el('button', 'Save');
+	const submit = el('button', translated('Save'));
 	submit.type = 'submit';
 	submit.disabled = true;
 	form.append(formActions(submit));
@@ -110,11 +111,11 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 	overview.append(facts(rows));
 	target.append(overview);
 	if (status.state !== 'unavailable' && (status.revision || values.enabled) && status.revision !== values.revision) {
-		overview.append(el('p', 'Saved settings are awaiting approval.'));
+		overview.append(el('p', translated('Saved settings are awaiting approval.')));
 	}
 	const command = operations['package.telegraf.save'];
 	if (command) editor(target, values, command, api, signal, saved);
-	else target.append(el('h2', 'Saved settings'), facts([
+	else target.append(el('h2', translated('Saved settings')), facts([
 		['Agent', values.enabled ? 'Enabled' : 'Disabled'],
 		['Update interval', values.interval + ' seconds'],
 		['Short hostname', values.shortHostname ? 'Enabled' : 'Disabled'],

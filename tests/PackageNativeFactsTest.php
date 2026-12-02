@@ -3,7 +3,7 @@ declare(strict_types=1);
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 use FreeSense\Packages\Bind\BindPolicy;
 use FreeSense\Packages\Bind\BindSockets;
-use FreeSense\Packages\Fleet\NodeEnrollment;
+use FreeSense\Fleet\NodeEnrollment;
 use FreeSense\Packages\NodeExporter\ExporterService;
 use FreeSense\Packages\Nut\UpsService;
 use FreeSense\Packages\SyslogNg\SyslogPolicy;
@@ -28,7 +28,6 @@ $lib("$packages/net-mgmt/FreeSense-pkg-Telegraf$root/Telegraf", 'TelegrafPolicy'
 $lib("$packages/sysutils/FreeSense-pkg-syslog-ng$root/SyslogNg", 'SyslogPolicy', 'SyslogConfiguration', 'SyslogRuntime');
 $lib("$packages/sysutils/FreeSense-pkg-nut$root/Nut", 'UpsService');
 $lib("$packages/sysutils/FreeSense-pkg-node_exporter$root/NodeExporter", 'ExporterPolicy', 'ExporterService');
-$lib("$packages/sysutils/FreeSense-pkg-Fleet$root/Fleet", 'NodeEnrollment');
 
 function checkNative(bool $ok, string $message): void {
 	if (!$ok) {

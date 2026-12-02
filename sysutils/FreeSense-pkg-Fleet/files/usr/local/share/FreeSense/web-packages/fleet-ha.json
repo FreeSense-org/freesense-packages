@@ -1,0 +1,25 @@
+{
+  "id": "fleet-ha",
+  "title": "Fleet HA pairs",
+  "menu": "System",
+  "pagePath": "/system/fleet/ha",
+  "tab": {"group":"fleet","label":"HA pairs","order":13},
+  "module": "fleet-ha",
+  "provider": "FreeSense\\Packages\\Fleet\\HaPairPage",
+  "pageGrant": "page-status-fleet-ha",
+  "area": "packages.fleet-ha",
+  "queryFields": {
+    "page": {"type":"integer","min":1,"max":100000,"required":false,"label":"Page"}
+  },
+  "operations": {
+    "pair": {"path":"pair","label":"Pair firewalls","encoding":"json","fields":{
+      "revision":{"type":"revision","required":true},
+      "left":{"type":"string","format":"printableLine","minBytes":1,"maxBytes":64,"required":true,"label":"First firewall"},
+      "right":{"type":"string","format":"printableLine","minBytes":1,"maxBytes":64,"required":true,"label":"Second firewall"}
+    }},
+    "unpair": {"path":"unpair","label":"Remove pair","encoding":"json","confirmation":"Remove this HA pair?","fields":{
+      "revision":{"type":"revision","required":true},
+      "id":{"type":"string","format":"printableLine","minBytes":24,"maxBytes":24,"required":true,"label":"Pair"}
+    }}
+  }
+}

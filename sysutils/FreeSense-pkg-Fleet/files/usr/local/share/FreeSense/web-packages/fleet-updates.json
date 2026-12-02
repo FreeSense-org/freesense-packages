@@ -1,0 +1,32 @@
+{
+  "id": "fleet-updates",
+  "title": "Fleet updates",
+  "menu": "Status",
+  "pagePath": "/status/fleet/updates",
+  "tab": {
+    "group": "fleet",
+    "label": "Updates",
+    "order": 3
+  },
+  "module": "fleet-updates",
+  "provider": "FreeSense\\Packages\\Fleet\\UpdateInventoryPage",
+  "pageGrant": "page-status-fleet-dashboard",
+  "area": "packages.fleet-updates",
+  "operations": {},
+  "queryFields": {
+    "q": {
+      "type": "string",
+      "format": "printableLine",
+      "maxBytes": 256,
+      "required": false,
+      "label": "Search"
+    },
+    "node": {
+      "type": "string",
+      "format": "serviceIdentifier",
+      "maxBytes": 21,
+      "required": false,
+      "label": "Firewall"
+    }
+  }
+}

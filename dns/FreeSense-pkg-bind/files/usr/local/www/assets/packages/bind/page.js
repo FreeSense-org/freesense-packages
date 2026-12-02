@@ -1,5 +1,7 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+import {addButton, toolbar, toolbarFill} from '/assets/shared/ui.js';
 import {button, el, emptyState, iconButton, labeled, repeater, repeatRow, rowActions, settingsPanels} from '/assets/shared/settings-form.js';
+import {message as translated} from '/assets/shared/language.js';
 
 const prefix = 'package.bind.';
 const stateLabels = {running: 'Running', stopped: 'Stopped', disabled: 'Disabled', degraded: 'Degraded'};
@@ -80,6 +82,8 @@ function showCatalog(panel, spec, rows, table, commands, form, values, defaults,
 	const columns = spec.columns.map(([, label]) => label);
 	if (writable) columns.push('Actions');
 	panel.append(el('h2', spec.label === 'ACL' ? 'ACLs' : spec.label.charAt(0).toUpperCase() + spec.label.slice(1) + 's'));
+	const add = kind => addButton(translated('Add ') + spec.label, () => edit(null), kind);
+	if (commands[save]) panel.append(toolbar(toolbarFill(), add()));
 	if (rows.length) panel.append(table(columns, rows.map(row => {
 		const cells = spec.columns.map(([key]) => row[key] ?? '—');
 		if (writable) {
@@ -93,8 +97,7 @@ function showCatalog(panel, spec, rows, table, commands, form, values, defaults,
 		}
 		return cells;
 	})));
-	else panel.append(emptyState('No ' + (spec.label === 'ACL' ? 'ACLs' : spec.label + 's') + ' configured.'));
-	if (commands[save]) panel.append(button('Add ' + spec.label, () => edit(null)));
+	else panel.append(emptyState(translated('No ') + (spec.label === 'ACL' ? 'ACLs' : spec.label + 's') + ' configured.', undefined, commands[save] ? add('secondary') : undefined));
 	panel.append(detail);
 	const order = 'order' + spec.action + 's';
 	if (commands[order] && rows.length > 1) {
@@ -108,10 +111,10 @@ export function renderPage({target, detail, operations, api, signal, table, fact
 	const values = detail.values;
 	const commands = Object.fromEntries(Object.entries(operations).map(([name, definition]) => [name.slice(prefix.length), definition]));
 	const status = values.status ?? {};
-	target.append(el('h2', 'Authoritative DNS status'),
+	target.append(el('h2', translated('Authoritative DNS status')),
 		facts([['State', stateLabels[status.state] ?? 'Unavailable']]));
 	if (status.state !== 'unavailable' && (status.revision || values.general.enabled) && status.revision !== values.revision) {
-		target.append(el('p', 'Saved settings are awaiting approval.'));
+		target.append(el('p', translated('Saved settings are awaiting approval.')));
 	}
 	const page = settingsPanels(target, {id: 'bind', label: 'BIND DNS Server settings', sections: panels,
 		selected: selectedPanel, change: key => { selectedPanel = key; }});
@@ -132,7 +135,7 @@ export function renderPage({target, detail, operations, api, signal, table, fact
 	if (commands.saveGeneral) form('saveGeneral', page.settings, 'General Settings', 'Save', general);
 	else page.settings.append(facts([['BIND DNS Server', general.enabled ? 'Enabled' : 'Disabled'],
 		['Listen interfaces', general.roles.join(', ') || 'None'], ['Listen port', general.port], ['IP version', general.ipVersion]]));
-	if (values.listeners.length) page.settings.append(el('h2', 'Configured listener addresses'), table(['Interface', 'Address'],
+	if (values.listeners.length) page.settings.append(el('h2', translated('Configured listener addresses')), table(['Interface', 'Address'],
 		values.listeners.map(row => [row.role.toUpperCase() + ' (' + row.device + ')', row.address])));
 	const names = (ids, rows) => ids.map(id => rows.find(row => row.id === id)?.name ?? id).join(', ') || 'None';
 	showCatalog(page.acls, catalog.acls, values.acls.map(row => ({...row, count: row.entries.length})),
@@ -152,8 +155,8 @@ export function renderWidget(values) {
 	if (status.state === 'running') {
 		const readings = el('dl');
 		readings.className = 'dashboard-readings';
-		readings.append(el('dt', 'Authoritative zones'), el('dd', status.zones?.length ?? 0),
-			el('dt', 'Listener addresses'), el('dd', status.listeners?.length ?? 0));
+		readings.append(el('dt', translated('Authoritative zones')), el('dd', status.zones?.length ?? 0),
+			el('dt', translated('Listener addresses')), el('dd', status.listeners?.length ?? 0));
 		region.append(readings);
 	}
 	return region;

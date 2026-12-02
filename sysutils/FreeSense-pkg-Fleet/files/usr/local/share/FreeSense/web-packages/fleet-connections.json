@@ -1,0 +1,145 @@
+{
+  "id": "fleet-connections",
+  "title": "Fleet connections",
+  "menu": "System",
+  "pagePath": "/system/fleet/connections",
+  "tab": {
+    "group": "fleet",
+    "label": "Connections",
+    "order": 10
+  },
+  "module": "fleet-connections",
+  "provider": "FreeSense\\Packages\\Fleet\\ConnectionPage",
+  "pageGrant": "page-system-fleet-controller",
+  "area": "packages.fleet-connections",
+  "queryFields": {
+    "page": {
+      "type": "integer",
+      "min": 1,
+      "max": 100000,
+      "required": false,
+      "label": "Page"
+    },
+    "q": {
+      "type": "string",
+      "format": "printableLine",
+      "maxBytes": 256,
+      "required": false,
+      "label": "Search"
+    },
+    "show": {
+      "type": "enum",
+      "choices": [
+        "all",
+        "fallback"
+      ],
+      "required": false,
+      "label": "Show"
+    }
+  },
+  "operations": {
+    "save": {
+      "path": "save",
+      "label": "Save connection",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        },
+        "method": {
+          "type": "enum",
+          "choices": [
+            "wireguard",
+            "cloudflare",
+            "direct",
+            "tailscale"
+          ],
+          "required": true,
+          "label": "Connection method"
+        },
+        "port": {
+          "type": "integer",
+          "min": 1024,
+          "max": 65535,
+          "required": false,
+          "label": "Local Access TCP port"
+        },
+        "address": {
+          "type": "string",
+          "format": "ipv4",
+          "maxBytes": 15,
+          "required": false,
+          "label": "Node IPv4 address"
+        },
+        "fallback": {
+          "type": "enum",
+          "choices": [
+            "none",
+            "wireguard"
+          ],
+          "required": false,
+          "label": "Fallback method"
+        }
+      },
+      "checks": [
+        {
+          "kind": "requiredWhen",
+          "field": "port",
+          "other": "method",
+          "equals": "cloudflare"
+        },
+        {
+          "kind": "forbiddenWhen",
+          "field": "port",
+          "other": "method",
+          "equals": "wireguard"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "address",
+          "other": "method",
+          "equals": "direct"
+        },
+        {
+          "kind": "forbiddenWhen",
+          "field": "port",
+          "other": "method",
+          "equals": "direct"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "address",
+          "other": "method",
+          "equals": "tailscale"
+        },
+        {
+          "kind": "forbiddenWhen",
+          "field": "port",
+          "other": "method",
+          "equals": "tailscale"
+        },
+        {
+          "kind": "forbiddenWhen",
+          "field": "address",
+          "other": "method",
+          "equals": "wireguard"
+        },
+        {
+          "kind": "forbiddenWhen",
+          "field": "address",
+          "other": "method",
+          "equals": "cloudflare"
+        }
+      ]
+    }
+  }
+}

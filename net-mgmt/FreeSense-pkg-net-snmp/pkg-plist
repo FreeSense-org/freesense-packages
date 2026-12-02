@@ -10,4 +10,6 @@ FreeSense/lib/Packages/NetSnmp/Settings.php
 @(root,wheel,755) etc/rc.d/freesense_net_snmp
 @(root,wheel,755) sbin/freesense-net-snmp
 share/FreeSense/web-packages/net-snmp.json
+share/FreeSense/lang/net-snmp/de_DE.json
+share/FreeSense/lang/net-snmp/da_DK.json
 www/assets/packages/net-snmp/page.js

@@ -1,0 +1,30 @@
+{
+	"_meta": {
+		"code": "da_DK",
+		"tag": "da-DK",
+		"name": "Danish",
+		"native": "Dansk",
+		"plural": "one_other",
+		"status": "machine",
+		"version": 1
+	},
+	"Zabbix Agent 7.0 LTS": "Zabbix Agent 7.0 LTS",
+	"Zabbix Agent Host Monitor Daemon": "Zabbix Agent-værtsovervågningsdæmon",
+	"Listen IP": "Lyt-IP",
+	"Start Agents": "Start agenter",
+	"Apply the reviewed passive monitoring servers and listener addresses?": "Anvend de gennemgåede passive overvågningsservere og lytteadresser?",
+	"A listener assignment changed. Review and save the current interface and address.": "En listenertildeling er ændret. Gennemgå det aktuelle interface og den aktuelle adresse, og gem dem.",
+	"Choose a current static address on the selected LAN or OPT interface.": "Vælg en aktuel statisk adresse på det valgte LAN- eller OPT-interface.",
+	"Choose each listener address once.": "Vælg hver listeneradresse kun én gang.",
+	"Enter each monitoring server address once.": "Angiv hver overvågningsserveradresse kun én gang.",
+	"Active listeners": "Aktive lyttere",
+	"Assign a static address to an internal interface to add a listener.": "Tildel en statisk adresse til et internt interface for at tilføje en lytter.",
+	"Zabbix Agent status": "Status for Zabbix-agent",
+	"Expected a Zabbix listener entry.": "Der forventedes en Zabbix-lytterpost.",
+	"Expected a recorded Zabbix listener.": "Der forventedes en registreret Zabbix-lytter.",
+	"Invalid Zabbix Agent policy.": "Ugyldig Zabbix Agent-politik.",
+	"Invalid Zabbix listener count.": "Ugyldigt antal Zabbix-lyttere.",
+	"Invalid approved Zabbix listener identity.": "Ugyldig godkendt Zabbix-lytteridentitet.",
+	"Invalid saved Zabbix Agent configuration.": "Ugyldig gemt Zabbix Agent-konfiguration.",
+	"Unknown Zabbix operation or extra fields.": "Ukendt Zabbix-handling eller ekstra felter."
+}

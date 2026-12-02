@@ -35,5 +35,8 @@ do-install:
 	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/mdns-bridge.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-mdns-bridge ${STAGEDIR}${PREFIX}/sbin/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_mdns_bridge ${STAGEDIR}${PREFIX}/etc/rc.d/
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/lang/mdns-bridge
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/mdns-bridge/de_DE.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/mdns-bridge/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/mdns-bridge/da_DK.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/mdns-bridge/
 
 .include <bsd.port.mk>

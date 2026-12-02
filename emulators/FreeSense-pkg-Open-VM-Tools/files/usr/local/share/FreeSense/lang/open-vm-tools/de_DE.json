@@ -1,0 +1,17 @@
+{
+	"_meta": {
+		"code": "de_DE",
+		"tag": "de-DE",
+		"name": "German",
+		"native": "Deutsch",
+		"plural": "one_other",
+		"version": 1
+	},
+	"VMware Guest Tools": "VMware Guest Tools",
+	"VMware Guest Daemon": "VMware-Guest-Daemon",
+	"Stop VMware Guest Tools?": "VMware Guest Tools beenden?",
+	"Restart VMware Guest Tools?": "VMware Guest Tools neu starten?",
+	"The VMware guest service did not reach the requested state.": "Der VMware-Gastdienst hat den angeforderten Zustand nicht erreicht.",
+	"Unknown VMware guest service operation.": "Unbekannter VMware-Gastdienst-Vorgang.",
+	"VMware Guest Tools changed state. Refresh before continuing.": "Der Zustand von VMware Guest Tools hat sich geändert. Aktualisieren Sie die Seite, bevor Sie fortfahren."
+}

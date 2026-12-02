@@ -1,0 +1,30 @@
+{
+	"_meta": {
+		"code": "de_DE",
+		"tag": "de-DE",
+		"name": "German",
+		"native": "Deutsch",
+		"plural": "one_other",
+		"version": 1
+	},
+	"UDP Broadcast Relay": "UDP-Broadcast-Relay",
+	"Enable UDP Broadcast Relay": "UDP-Broadcast-Relay aktivieren",
+	"Save instance": "Instanz speichern",
+	"Enable this instance": "Diese Instanz aktivieren",
+	"UDP Port": "UDP-Port",
+	"Delete instance": "Instanz löschen",
+	"Delete the selected relay instance?": "Die ausgewählte Relay-Instanz löschen?",
+	"All 63 relay IDs are in use.": "Alle 63 Relay-IDs sind belegt.",
+	"Another enabled instance uses this UDP port on a selected interface.": "Eine andere aktivierte Instanz verwendet diesen UDP-Port auf einer ausgewählten Schnittstelle.",
+	"Choose separately assigned, enabled internal interfaces.": "Wählen Sie getrennt zugewiesene, aktivierte interne Schnittstellen.",
+	"Select a current relay instance.": "Wählen Sie eine aktuelle Relay-Instanz.",
+	"Ambiguous UDP relay configuration.": "Mehrdeutige UDP-Relay-Konfiguration.",
+	"Invalid recorded relay device.": "Ungültiges aufgezeichnetes Relay-Gerät.",
+	"Invalid saved UDP relay catalog.": "Ungültiger gespeicherter UDP-Relay-Katalog.",
+	"Invalid saved relay ID or interface bindings.": "Ungültige gespeicherte Relay-ID oder Schnittstellenzuordnungen.",
+	"Invalid saved relay instance.": "Ungültige gespeicherte Relay-Instanz.",
+	"Supply exactly the registered relay fields.": "Geben Sie genau die registrierten Relay-Felder an.",
+	"Unknown UDP relay operation.": "Unbekannter UDP-Relay-Vorgang.",
+	"Unknown relay operation.": "Unbekannter Relay-Vorgang.",
+	"Relay Instances": "Relay-Instanzen"
+}

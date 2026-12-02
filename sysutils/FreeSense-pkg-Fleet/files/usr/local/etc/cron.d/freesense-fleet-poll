@@ -1,0 +1,4 @@
+# Poll only the active Fleet controller's enrolled nodes.
+* * * * * root /usr/bin/lockf -t 0 /var/run/freesense-fleet-watch.lock /usr/local/sbin/freesense-fleet-controller watch >/dev/null
+* * * * * root /usr/bin/lockf -t 0 /var/run/freesense-fleet-poll.lock /usr/local/sbin/freesense-fleet-controller poll >/dev/null
+* * * * * root /usr/bin/lockf -t 0 /var/run/freesense-fleet-schedules.lock /usr/local/sbin/freesense-fleet-controller schedules >/dev/null

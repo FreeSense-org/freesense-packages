@@ -34,5 +34,8 @@ do-install:
 	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/udp-broadcast-relay.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-udp-relay ${STAGEDIR}${PREFIX}/sbin/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_udp_relay ${STAGEDIR}${PREFIX}/etc/rc.d/
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/lang/udpbroadcastrelay
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/udpbroadcastrelay/de_DE.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/udpbroadcastrelay/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/udpbroadcastrelay/da_DK.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/udpbroadcastrelay/
 
 .include <bsd.port.mk>

@@ -31,7 +31,7 @@ do-install:
 		FreeSense/lib/Packages/NetSnmp/AgentPolicy.php \
 		FreeSense/lib/Packages/NetSnmp/AgentRuntime.php FreeSense/lib/Packages/NetSnmp/AgentSecrets.php \
 		FreeSense/lib/Packages/NetSnmp/AgentService.php FreeSense/lib/Packages/NetSnmp/Settings.php \
-		share/FreeSense/web-packages/net-snmp.json www/assets/packages/net-snmp/page.js
+		share/FreeSense/web-packages/net-snmp.json share/FreeSense/lang/net-snmp/de_DE.json share/FreeSense/lang/net-snmp/da_DK.json www/assets/packages/net-snmp/page.js
 	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
 	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
 .endfor

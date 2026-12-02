@@ -1,10 +1,11 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {el} from '/assets/shared/settings-form.js';
+import {message as translated} from '/assets/shared/language.js';
 
 export function renderPage({target,detail,operations,api,signal,settingsForm,saved,facts}) {
 	const values=detail.values;
 	const section=el('section');
-	section.append(el('h2','Files'));
+	section.append(el('h2',translated('Files')));
 	const list=el('ul'); list.className='package-list';
 	const feedback=el('p'); feedback.setAttribute('role','status');
 	function downloadButton(descriptor, filename, label, accessibleName) {
@@ -30,7 +31,7 @@ export function renderPage({target,detail,operations,api,signal,settingsForm,sav
 		if (detail.download) item.append(' ',downloadButton(detail.download,file,'Download','Download '+file));
 		list.append(item);
 	}
-	section.append(list.children.length ? list : el('p','No files available.'));
+	section.append(list.children.length ? list : el('p',translated('No files available.')));
 	if (detail.archive) section.append(downloadButton(detail.archive,detail.archive.filename,'Download archive'));
 	section.append(feedback);
 	target.append(section);
@@ -44,15 +45,15 @@ export function renderPage({target,detail,operations,api,signal,settingsForm,sav
 	}
 	command('remove','File removed.');
 	command('upload','Upload complete.');
-	target.append(el('h2','Local backup'));
+	target.append(el('h2',translated('Local backup')));
 	if (values.backupUnavailable) {
-		target.append(el('p','The local backup is unavailable. Check its storage and permissions.'));
+		target.append(el('p',translated('The local backup is unavailable. Check its storage and permissions.')));
 		return;
 	}
 	if (values.backup) {
 		const {created,files,bytes}=values.backup;
 		target.append(facts([['Created',new Date(created*1000).toLocaleString()],['Files',files],['Bytes',bytes]]));
-	} else target.append(el('p','No local backup has been created.'));
+	} else target.append(el('p',translated('No local backup has been created.')));
 	command('backup','Local backup created.');
 	if (values.backup) command('restore','Saved files restored.');
 }

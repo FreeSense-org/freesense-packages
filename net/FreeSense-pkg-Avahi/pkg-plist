@@ -4,4 +4,6 @@ FreeSense/lib/Packages/Avahi/Settings.php
 etc/rc.d/freesense_avahi
 sbin/freesense-avahi
 share/FreeSense/web-packages/avahi.json
+share/FreeSense/lang/avahi/de_DE.json
+share/FreeSense/lang/avahi/da_DK.json
 www/assets/packages/avahi/page.js

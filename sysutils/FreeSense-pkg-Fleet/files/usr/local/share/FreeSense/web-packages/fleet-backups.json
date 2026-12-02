@@ -1,0 +1,263 @@
+{
+  "id": "fleet-backups",
+  "title": "Fleet backups",
+  "menu": "System",
+  "pagePath": "/system/fleet/backups",
+  "tab": {
+    "group": "fleet",
+    "label": "Backups",
+    "order": 5
+  },
+  "module": "fleet-backups",
+  "provider": "FreeSense\\Packages\\Fleet\\BackupPage",
+  "pageGrant": "page-system-fleet-backups",
+  "area": "packages.fleet-backups",
+  "fileDownload": true,
+  "fullAdminDownload": true,
+  "operations": {
+    "collect": {
+      "path": "collect",
+      "label": "Collect backup",
+      "encoding": "json",
+      "fields": {
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        }
+      }
+    },
+    "retention": {
+      "path": "retention",
+      "label": "Save retention",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "last": {
+          "type": "integer",
+          "min": 1,
+          "max": 500,
+          "required": true,
+          "label": "Keep the newest"
+        },
+        "daily": {
+          "type": "integer",
+          "min": 0,
+          "max": 366,
+          "required": true,
+          "label": "Daily backups for (days)"
+        },
+        "weekly": {
+          "type": "integer",
+          "min": 0,
+          "max": 260,
+          "required": true,
+          "label": "Weekly backups for (weeks)"
+        },
+        "monthly": {
+          "type": "integer",
+          "min": 0,
+          "max": 120,
+          "required": true,
+          "label": "Monthly backups for (months)"
+        }
+      },
+      "confirmation": "Save retention and remove expired backups?"
+    },
+    "pin": {
+      "path": "pin",
+      "label": "Change backup pin",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "filename": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Filename"
+        }
+      }
+    },
+    "delete": {
+      "path": "delete",
+      "label": "Delete backup",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "filename": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Filename"
+        }
+      },
+      "confirmation": "Delete this archived configuration?"
+    },
+    "saveSet": {
+      "path": "sets/save",
+      "label": "Save backup set",
+      "encoding": "json",
+      "confirmation": "Apply the backup set and remove expired backups?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "set": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 32,
+          "minBytes": 32,
+          "required": false,
+          "label": "Backup set"
+        },
+        "name": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 60,
+          "minBytes": 1,
+          "required": true,
+          "label": "Name"
+        },
+        "targets": {
+          "type": "list",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 70
+          },
+          "unique": true,
+          "required": true,
+          "label": "Targets"
+        },
+        "last": {
+          "type": "integer",
+          "min": 1,
+          "max": 500,
+          "required": true,
+          "label": "Keep the newest"
+        },
+        "daily": {
+          "type": "integer",
+          "min": 0,
+          "max": 366,
+          "required": true,
+          "label": "Daily backups for (days)"
+        },
+        "weekly": {
+          "type": "integer",
+          "min": 0,
+          "max": 260,
+          "required": true,
+          "label": "Weekly backups for (weeks)"
+        },
+        "monthly": {
+          "type": "integer",
+          "min": 0,
+          "max": 120,
+          "required": true,
+          "label": "Monthly backups for (months)"
+        }
+      }
+    },
+    "deleteSet": {
+      "path": "sets/delete",
+      "label": "Delete backup set",
+      "encoding": "json",
+      "confirmation": "Delete this set and apply the remaining retention rules?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "set": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 32,
+          "minBytes": 32,
+          "required": true,
+          "label": "Backup set"
+        }
+      }
+    }
+  },
+  "queryFields": {
+    "page": {
+      "type": "integer",
+      "min": 1,
+      "max": 100000,
+      "required": false,
+      "label": "Page"
+    },
+    "q": {
+      "type": "string",
+      "format": "printableLine",
+      "maxBytes": 256,
+      "required": false,
+      "label": "Search"
+    },
+    "view": {
+      "type": "enum",
+      "choices": [
+        "archive",
+        "collection",
+        "sets"
+      ],
+      "required": false,
+      "label": "View"
+    },
+    "first": {
+      "type": "string",
+      "format": "filename",
+      "maxBytes": 64,
+      "required": false,
+      "label": "Backup version"
+    },
+    "second": {
+      "type": "string",
+      "format": "filename",
+      "maxBytes": 64,
+      "required": false,
+      "label": "Backup version"
+    },
+    "preview": {
+      "type": "string",
+      "format": "filename",
+      "maxBytes": 64,
+      "required": false,
+      "label": "Backup version"
+    },
+    "node": {
+      "type": "string",
+      "format": "printableLine",
+      "minBytes": 1,
+      "maxBytes": 64,
+      "required": false,
+      "label": "Firewall"
+    }
+  },
+  "fullAdminQueryFields": [
+    "first",
+    "second",
+    "preview",
+    "node"
+  ]
+}

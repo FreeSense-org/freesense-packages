@@ -1,0 +1,36 @@
+{
+  "id": "fleet-groups",
+  "title": "Fleet groups",
+  "menu": "System",
+  "pagePath": "/system/fleet/groups",
+  "tab": {"group": "fleet", "label": "Groups", "order": 11},
+  "module": "fleet-groups",
+  "provider": "FreeSense\\Packages\\Fleet\\GroupPage",
+  "pageGrant": "page-system-fleet-controller",
+  "area": "packages.fleet-groups",
+  "queryFields": {
+    "page": {"type":"integer","min":1,"max":100000,"required":false,"label":"Page"},
+    "q": {"type": "string", "format": "printableLine", "maxBytes": 256, "required": false, "label": "Search"},
+    "target": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 70, "required": false, "label": "Target"}
+  },
+  "operations": {
+    "save": {
+      "path": "save", "label": "Save group", "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "id": {"type": "integer", "min": 1, "max": 2147483647, "required": false, "label": "Group ID"},
+        "name": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 160, "maxChars": 40, "required": true, "label": "Name"},
+        "description": {"type": "string", "format": "printableLine", "maxBytes": 800, "maxChars": 200, "required": false, "label": "Description"},
+        "color": {"type": "enum", "choices": ["1","2","3","4","5","6","7","8"], "required": true, "label": "Group colour"},
+        "members": {"type": "list", "items": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 64}, "minItems": 0, "maxItems": 256, "unique": true, "required": true, "label": "Firewalls"}
+      }
+    },
+    "delete": {
+      "path": "delete", "label": "Delete group", "encoding": "json", "confirmation": "Delete this group?",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "id": {"type": "integer", "min": 1, "max": 2147483647, "required": true, "label": "Group ID"}
+      }
+    }
+  }
+}

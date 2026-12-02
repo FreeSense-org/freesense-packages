@@ -1,0 +1,31 @@
+{
+	"_meta": {
+		"code": "da_DK",
+		"tag": "da-DK",
+		"name": "Danish",
+		"native": "Dansk",
+		"plural": "one_other",
+		"status": "machine",
+		"version": 1
+	},
+	"UDP Broadcast Relay": "UDP Broadcast Relay",
+	"Enable UDP Broadcast Relay": "Aktivér UDP Broadcast Relay",
+	"Save instance": "Gem instans",
+	"Enable this instance": "Aktivér denne instans",
+	"UDP Port": "UDP-port",
+	"Delete instance": "Slet instans",
+	"Delete the selected relay instance?": "Slet den valgte relayinstans?",
+	"All 63 relay IDs are in use.": "Alle 63 relay-id'er er i brug.",
+	"Another enabled instance uses this UDP port on a selected interface.": "En anden aktiveret instans bruger denne UDP-port på et valgt interface.",
+	"Choose separately assigned, enabled internal interfaces.": "Vælg separat tildelte, aktiverede interne interfaces.",
+	"Select a current relay instance.": "Vælg en aktuel relay-instans.",
+	"Ambiguous UDP relay configuration.": "Flertydig UDP-relækonfiguration.",
+	"Invalid recorded relay device.": "Ugyldig registreret relæenhed.",
+	"Invalid saved UDP relay catalog.": "Ugyldigt gemt UDP-relækatalog.",
+	"Invalid saved relay ID or interface bindings.": "Ugyldigt gemt relæ-id eller ugyldige interfacebindinger.",
+	"Invalid saved relay instance.": "Ugyldig gemt relæinstans.",
+	"Supply exactly the registered relay fields.": "Angiv præcis de registrerede relæfelter.",
+	"Unknown UDP relay operation.": "Ukendt UDP-relæhandling.",
+	"Unknown relay operation.": "Ukendt relæhandling.",
+	"Relay Instances": "Relay-instanser"
+}

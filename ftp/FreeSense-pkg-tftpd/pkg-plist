@@ -10,5 +10,7 @@ etc/rc.d/freesense_tftp
 sbin/freesense-tftp
 share/FreeSense/web-packages/tftp-settings.json
 share/FreeSense/web-packages/tftp.json
+share/FreeSense/lang/tftpd/de_DE.json
+share/FreeSense/lang/tftpd/da_DK.json
 www/assets/packages/tftp/page.js
 @dir(root,wheel,0755) /tftpboot

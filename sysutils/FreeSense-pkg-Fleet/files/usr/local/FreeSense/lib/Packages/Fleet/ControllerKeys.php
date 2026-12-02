@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace FreeSense\Packages\Fleet;
 
 use FreeSense\Config\PrivateFile;
+use FreeSense\Fleet\NodeCallback;
 use FreeSense\System\CommandOutput;
 use RuntimeException;
 
@@ -27,5 +28,9 @@ final class ControllerKeys {
 	public static function host(string $prefix, int $number): string {
 		if ($number<1 || $number>65535 || !preg_match('/\Afd[a-f0-9]{14}\z/',$prefix)) throw new RuntimeException('Invalid Fleet overlay reservation.');
 		return inet_ntop(hex2bin($prefix).str_repeat("\0",6).pack('n',$number));
+	}
+
+	public static function callbackAuthority(string $prefix, int $host): string {
+		return '['.self::host($prefix, $host).']:'.NodeCallback::PORT;
 	}
 }

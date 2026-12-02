@@ -14,5 +14,7 @@ etc/rc.d/freesense_syslog_ng
 sbin/freesense-syslog-ng
 share/FreeSense/web-packages/syslog-ng-log.json
 share/FreeSense/web-packages/syslog-ng.json
+share/FreeSense/lang/syslog-ng/de_DE.json
+share/FreeSense/lang/syslog-ng/da_DK.json
 www/assets/packages/syslog-ng/log-viewer.js
 www/assets/packages/syslog-ng/page.js

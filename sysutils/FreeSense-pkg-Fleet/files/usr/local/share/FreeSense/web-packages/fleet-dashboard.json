@@ -3,9 +3,94 @@
   "title": "FreeSense Fleet",
   "menu": "Status",
   "pagePath": "/status/fleet",
+  "tab": {
+    "group": "fleet",
+    "label": "Dashboard",
+    "order": 1
+  },
   "module": "fleet-dashboard",
   "provider": "FreeSense\\Packages\\Fleet\\ControllerDashboard",
   "pageGrant": "page-status-fleet-dashboard",
   "area": "packages.fleet-dashboard",
-  "operations": {}
+  "operations": {},
+  "queryFields": {
+    "q": {
+      "type": "string",
+      "format": "printableLine",
+      "maxBytes": 256,
+      "required": false,
+      "label": "Search"
+    },
+    "group": {
+      "type": "string",
+      "format": "printableLine",
+      "maxBytes": 160,
+      "required": false,
+      "label": "Group"
+    },
+    "node": {
+      "type": "string",
+      "format": "serviceIdentifier",
+      "maxBytes": 21,
+      "required": false,
+      "label": "Firewall"
+    },
+    "view": {
+      "type": "enum",
+      "choices": [
+        "resources"
+      ],
+      "required": false,
+      "label": "View"
+    },
+    "page": {
+      "type": "integer",
+      "min": 1,
+      "max": 100000,
+      "required": false,
+      "label": "Page"
+    },
+    "state": {
+      "type": "enum",
+      "choices": [
+        "online",
+        "unreachable",
+        "stale",
+        "pending"
+      ],
+      "required": false,
+      "label": "Status"
+    },
+    "version": {
+      "type": "string",
+      "maxBytes": 128,
+      "minBytes": 1,
+      "format": "printableLine",
+      "required": false,
+      "label": "Version"
+    },
+    "sort": {
+      "type": "enum",
+      "choices": [
+        "state",
+        "name",
+        "seen",
+        "version"
+      ],
+      "required": false,
+      "label": "Sort by"
+    }
+  },
+  "dashboardWidget": {
+    "title": "FreeSense Fleet",
+    "description": "Firewall health and recent connection failures.",
+    "category": "System",
+    "sizes": [
+      "sm",
+      "md",
+      "lg"
+    ],
+    "size": "md",
+    "every": 60
+  }
 }

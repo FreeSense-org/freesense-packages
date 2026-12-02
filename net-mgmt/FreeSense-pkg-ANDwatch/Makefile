@@ -31,7 +31,7 @@ do-install:
 		FreeSense/lib/Packages/Andwatch/MonitorService.php FreeSense/lib/Packages/Andwatch/MonitorWorker.php \
 		FreeSense/lib/Packages/Andwatch/MonitorStorage.php \
 		FreeSense/lib/Packages/Andwatch/Records.php FreeSense/lib/Packages/Andwatch/Settings.php FreeSense/lib/Packages/Andwatch/Status.php \
-		share/FreeSense/web-packages/andwatch.json share/FreeSense/web-packages/andwatch-status.json www/assets/packages/andwatch/page.js
+		share/FreeSense/web-packages/andwatch.json share/FreeSense/lang/andwatch/de_DE.json share/FreeSense/lang/andwatch/da_DK.json share/FreeSense/web-packages/andwatch-status.json www/assets/packages/andwatch/page.js
 	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
 	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
 .endfor

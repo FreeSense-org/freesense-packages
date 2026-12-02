@@ -32,7 +32,7 @@ PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 do-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/share/vmware-tools
 	${INSTALL_DATA} ${FILESDIR}/tools.conf.freesense.sample ${STAGEDIR}${PREFIX}/share/vmware-tools/
-.for file in FreeSense/lib/Packages/OpenVmTools/Status.php share/FreeSense/web-packages/open-vm-tools.json www/assets/packages/open-vm-tools/page.js
+.for file in FreeSense/lib/Packages/OpenVmTools/Status.php share/FreeSense/web-packages/open-vm-tools.json share/FreeSense/lang/open-vm-tools/de_DE.json share/FreeSense/lang/open-vm-tools/da_DK.json www/assets/packages/open-vm-tools/page.js
 	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
 	${INSTALL_DATA} ${FILESDIR}${PREFIX}/${file} ${STAGEDIR}${PREFIX}/${file}
 .endfor

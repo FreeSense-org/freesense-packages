@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
-export function renderPage({target, detail, operations, api, signal, settingsForm, facts, saved}) {
+export function renderPage({target, detail, operations, api, signal, settingsForm, serviceToggle, facts, saved}) {
 	const values = detail.values;
 	const yes = flag => flag ? 'Yes' : 'No';
 	const sections = [
@@ -14,8 +14,9 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 			open: Boolean(values.hostname || values.domain || values.publish_ipv4_aaaa || values.publish_ipv6_a)}
 	];
 	if (operations['package.avahi.save']) {
-		settingsForm(target, {operation: 'package.avahi.save', descriptor: operations['package.avahi.save'], values,
+		const form = settingsForm(target, {operation: 'package.avahi.save', descriptor: operations['package.avahi.save'], values,
 			title: 'Avahi settings', submit: 'Save', sections, api, signal, saved: () => saved('Avahi settings saved.')});
+		serviceToggle(signal, {...form, field: 'enabled', name: 'Avahi', enabled: values.enabled === true, staged: true});
 	} else {
 		target.append(facts([['Enable', values.enabled ? 'Yes' : 'No'], ['Interface Action', values.action],
 			['Interfaces', values.roles.join(', ') || 'None'], ['Approved devices', Object.values(values.approvedDevices).join(', ') || 'None'],

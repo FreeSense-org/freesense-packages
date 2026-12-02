@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm} from '/assets/shared/commands.js';
 import {choices, el, errorOutput, labeled} from '/assets/shared/settings-form.js';
+import {message as translated} from '/assets/shared/language.js';
 
 export function renderLogViewer({target, detail, api, signal}) {
 	const fields = detail.queryFields;
@@ -23,7 +24,7 @@ export function renderLogViewer({target, detail, api, signal}) {
 	limit.max = fields.limit.max;
 	labeled(form, fields.limit.label, limit);
 	form.append(errorOutput('limit'), errorOutput());
-	const submit = el('button', 'Refresh');
+	const submit = el('button', translated('Refresh'));
 	submit.type = 'submit';
 	submit.disabled = true;
 	form.append(submit);
@@ -34,11 +35,11 @@ export function renderLogViewer({target, detail, api, signal}) {
 	function show(values) {
 		results.replaceChildren();
 		if (values.state !== 'ready') {
-			results.append(el('p', 'No approved log file is available.'));
+			results.append(el('p', translated('No approved log file is available.')));
 			return;
 		}
-		if (values.partial || values.reasons.length) results.append(el('p', 'Showing part of the current log.'));
-		results.append(values.rows.length ? el('pre', values.rows.join('\n')) : el('p', 'No matching log entries.'));
+		if (values.partial || values.reasons.length) results.append(el('p', translated('Showing part of the current log.')));
+		results.append(values.rows.length ? el('pre', values.rows.join('\n')) : el('p', translated('No matching log entries.')));
 	}
 
 	show(detail.values);

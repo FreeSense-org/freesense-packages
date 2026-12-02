@@ -1,0 +1,21 @@
+{
+	"_meta": {
+		"code": "de_DE",
+		"tag": "de-DE",
+		"name": "German",
+		"native": "Deutsch",
+		"plural": "one_other",
+		"version": 1
+	},
+	"Prometheus node exporter": "Prometheus-Node-Exporter",
+	"Prometheus node_exporter": "Prometheus node_exporter",
+	"Enable loopback metrics": "Loopback-Metriken aktivieren",
+	"Collectors": "Collectoren",
+	"Ambiguous exporter configuration.": "Mehrdeutige Exporter-Konfiguration.",
+	"Exporter requires an explicit loopback listener and numeric port.": "Der Exporter erfordert einen expliziten Loopback-Listener und einen numerischen Port.",
+	"Malformed exporter configuration.": "Fehlerhafte Exporter-Konfiguration.",
+	"Reload the current exporter settings.": "Laden Sie die aktuellen Exporter-Einstellungen neu.",
+	"Submit the registered exporter settings.": "Übermitteln Sie die registrierten Exporter-Einstellungen.",
+	"Unknown exporter operation.": "Unbekannter Exporter-Vorgang.",
+	"Unsupported exporter configuration field.": "Nicht unterstütztes Exporter-Konfigurationsfeld."
+}

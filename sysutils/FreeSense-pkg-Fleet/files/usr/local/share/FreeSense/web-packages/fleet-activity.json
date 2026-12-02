@@ -1,0 +1,48 @@
+{
+  "id": "fleet-activity",
+  "title": "Fleet activity",
+  "menu": "Status",
+  "pagePath": "/status/fleet/activity",
+  "tab": {
+    "group": "fleet",
+    "label": "Activity",
+    "order": 2
+  },
+  "module": "fleet-activity",
+  "provider": "FreeSense\\Packages\\Fleet\\ActivityPage",
+  "pageGrant": "page-status-fleet-dashboard",
+  "area": "packages.fleet-activity",
+  "queryFields": {
+    "page": {
+      "type": "integer",
+      "min": 1,
+      "max": 100000,
+      "required": false,
+      "label": "Page"
+    },
+    "q": {
+      "type": "string",
+      "format": "printableLine",
+      "maxBytes": 256,
+      "required": false,
+      "label": "Search"
+    },
+    "state": {
+      "type": "enum",
+      "choices": [
+        "all",
+        "attention"
+      ],
+      "required": false,
+      "label": "Result"
+    },
+    "node": {
+      "type": "string",
+      "format": "serviceIdentifier",
+      "maxBytes": 64,
+      "required": false,
+      "label": "Firewall"
+    }
+  },
+  "operations": {}
+}

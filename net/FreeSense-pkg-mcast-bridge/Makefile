@@ -34,5 +34,8 @@ do-install:
 	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/mcast-bridge.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-mcast-bridge ${STAGEDIR}${PREFIX}/sbin/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_mcast_bridge ${STAGEDIR}${PREFIX}/etc/rc.d/
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/lang/mcast-bridge
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/mcast-bridge/de_DE.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/mcast-bridge/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/mcast-bridge/da_DK.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/mcast-bridge/
 
 .include <bsd.port.mk>

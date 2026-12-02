@@ -1,5 +1,6 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {el, linkTabs} from '../../shared/settings-form.js';
+import {message as translated} from '/assets/shared/language.js';
 
 export function renderPage(context) {
 	const {target, detail, pages} = context;
@@ -10,7 +11,7 @@ export function renderPage(context) {
 		return;
 	}
 	if (detail.values.state !== 'running') {
-		target.append(el('p', 'The LLDP service is stopped or its status is unavailable.'));
+		target.append(el('p', translated('The LLDP service is stopped or its status is unavailable.')));
 		return;
 	}
 	for (const [label, key] of [['Local chassis', 'chassis'], ['Neighbors', 'neighbors']]) {
@@ -28,7 +29,7 @@ function settings({target, detail, operations, settingsForm, api, signal, saved}
 		const summary = values.runtime.state === 'unavailable' ? 'LLDP service status is unavailable.' :
 			values.runtime.running ? 'The LLDP service is running.' : 'The LLDP service is stopped.';
 		target.append(el('p', summary));
-		if (values.runtime.revision !== values.revision) target.append(el('p', 'The saved settings are pending application.'));
+		if (values.runtime.revision !== values.revision) target.append(el('p', translated('The saved settings are pending application.')));
 	}
 	if (!command) {
 		target.append(el('p', values.enable ? 'LLDP is enabled in the saved settings.' : 'LLDP is disabled in the saved settings.'));

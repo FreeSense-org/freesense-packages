@@ -1,0 +1,199 @@
+{
+  "id": "fleet-templates",
+  "title": "Fleet templates",
+  "menu": "System",
+  "pagePath": "/system/fleet/templates",
+  "tab": {"group": "fleet", "label": "Templates", "order": 7},
+  "module": "fleet-templates",
+  "provider": "FreeSense\\Packages\\Fleet\\SettingsTemplatePage",
+  "pageGrant": "page-system-fleet-controller",
+  "area": "packages.fleet-templates",
+  "queryFields": {
+    "kind": {"type":"enum","choices":["dns","time"],"required":false,"label":"Template type"},
+    "page": {"type":"integer","min":1,"max":100000,"required":false,"label":"Page"},
+    "template": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": false, "label": "Template ID"},
+    "q": {"type": "string", "format": "printableLine", "maxBytes": 256, "required": false, "label": "Search"}
+  },
+  "operations": {
+    "save": {
+      "path": "dns/save", "encoding": "json", "label": "Save DNS template",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "template": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": false, "label": "Template ID"},
+        "name": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 80, "required": true, "label": "Name"},
+        "dnsservers": {"type": "list", "items": {"type": "string", "format": "ip", "minBytes": 2, "maxBytes": 45}, "minItems": 1, "maxItems": 8, "unique": true, "required": true, "label": "DNS servers"},
+        "dnsallowoverride": {"type": "boolean", "required": true, "label": "Allow DNS from WAN (DHCP/PPP)"},
+        "targets": {"type": "list", "items": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 70}, "maxItems": 512, "unique": true, "required": true, "label": "Targets"}
+      }
+    },
+    "delete": {
+      "path": "dns/delete", "encoding": "json", "label": "Delete DNS template", "confirmation": "Delete this DNS template?",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "template": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": true, "label": "Template ID"}
+      }
+    },
+    "preview": {
+      "path": "dns/preview", "encoding": "json", "label": "Preview DNS settings",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "template": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": true, "label": "Template ID"},
+        "node": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 64, "required": true, "label": "Firewall"}
+      }
+    },
+    "apply": {
+      "path": "dns/apply", "encoding": "json", "label": "Apply DNS template", "confirmation": "Apply these DNS settings to this firewall?",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "template": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": true, "label": "Template ID"},
+        "node": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 64, "required": true, "label": "Firewall"},
+        "token": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": true, "label": "Preview ID"}
+      }
+    },
+    "saveTime": {
+      "path": "time/save",
+      "encoding": "json",
+      "label": "Save time template",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": false,
+          "label": "Template ID"
+        },
+        "name": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 80,
+          "required": true,
+          "label": "Name"
+        },
+        "timezone": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 96,
+          "required": true,
+          "label": "Time zone"
+        },
+        "timeservers": {
+          "type": "list",
+          "items": {
+            "type": "string",
+            "format": "networkHost",
+            "minBytes": 1,
+            "maxBytes": 253
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "unique": true,
+          "required": true,
+          "label": "Time servers"
+        },
+        "targets": {
+          "type": "list",
+          "items": {
+            "type": "string",
+            "format": "printableLine",
+            "minBytes": 1,
+            "maxBytes": 70
+          },
+          "maxItems": 512,
+          "unique": true,
+          "required": true,
+          "label": "Targets"
+        }
+      }
+    },
+    "deleteTime": {
+      "path": "time/delete",
+      "encoding": "json",
+      "label": "Delete time template",
+      "confirmation": "Delete this time template?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        }
+      }
+    },
+    "previewTime": {
+      "path": "time/preview",
+      "encoding": "json",
+      "label": "Preview time settings",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        },
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        }
+      }
+    },
+    "applyTime": {
+      "path": "time/apply",
+      "encoding": "json",
+      "label": "Apply time template",
+      "confirmation": "Apply these time settings to this firewall?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        },
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        },
+        "token": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Preview ID"
+        }
+      }
+    }
+  }
+}

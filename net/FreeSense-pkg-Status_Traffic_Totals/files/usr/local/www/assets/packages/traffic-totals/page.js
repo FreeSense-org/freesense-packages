@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm} from '/assets/shared/commands.js';
 import {el, labeled, button, errorOutput, multiselect, panel, style} from '/assets/shared/settings-form.js';
+import {message as translated} from '/assets/shared/language.js';
 
 const periods = {hour: 'Hourly', day: 'Daily', month: 'Monthly', top: 'Top 10 Days'};
 const graphTypes = {line: 'Line', bar: 'Bar', area: 'Line (Stacked)', stacked: 'Bar (Stacked)'};
@@ -50,12 +51,12 @@ function report(period, roles, source, windows, cumulative) {
 }
 
 function drawChart(container, rows, names, graph, inverse) {
-	container.append(el('h3', 'Interactive Graph'));
+	container.append(el('h3', translated('Interactive Graph')));
 	const canvas = el('canvas');
 	canvas.width = 900; canvas.height = 260;
 	canvas.style.maxWidth = '100%';
 	canvas.tabIndex = 0; canvas.setAttribute('role', 'img');
-	canvas.setAttribute('aria-label', 'Interface traffic graph. Use arrow keys to inspect an interval. Exact values follow in the summary.');
+	canvas.setAttribute('aria-label', translated('Interface traffic graph. Use arrow keys to inspect an interval. Exact values follow in the summary.'));
 	container.append(canvas);
 	const legend = el('p');
 	container.append(legend);
@@ -127,7 +128,7 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 	const values = detail.values, valuesByRole = values.roleLabels;
 	const saveOp = operations['package.traffic-totals.save'];
 	let period = values.period;
-	const tabs = style(el('div'), 'actions'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Reporting period'); target.append(tabs);
+	const tabs = style(el('div'), 'actions'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', translated('Reporting period')); target.append(tabs);
 	const form = el(saveOp ? 'form' : 'div'); target.append(form);
 	const group = panel('Settings'); form.append(group);
 	const picker = multiselect('Interface(s)', values.availableRoles.map(role => [role, valuesByRole[role] + ' (' + values.roleDevices[role] + ')']),
@@ -137,8 +138,8 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 	const inverse = dropdown(group, 'Inverse', {on:'On',off:'Off'}, values.inverse ? 'on' : 'off');
 	const cumulative = dropdown(group, 'Cumulative', {on:'On',off:'Off'}, values.cumulative ? 'on' : 'off');
 	const chart = el('section'); target.append(chart);
-	const exportButton = button('Export As CSV', () => exportRows(csvRows));
-	const refresh = button('Update Graphs', async () => {
+	const exportButton = button(translated('Export As CSV'), () => exportRows(csvRows));
+	const refresh = button(translated('Update Graphs'), async () => {
 		refresh.disabled = true;
 		try {
 			const next = await api.request('/api/v1/packages/traffic-totals', {signal});
@@ -146,7 +147,7 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 		} catch (error) { if (!signal.aborted) chart.replaceChildren(el('p', error.message)); }
 		finally { refresh.disabled = false; }
 	});
-	const actions = el('details'); actions.append(el('summary', 'Display Advanced')); form.append(actions);
+	const actions = el('details'); actions.append(el('summary', translated('Display Advanced'))); form.append(actions);
 	actions.append(exportButton, refresh);
 	let history = values.history, csvRows = [];
 	const selected = () => picker.read();
@@ -162,7 +163,7 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 			chart.append(el('p', history.state === 'unavailable' ? 'Traffic history is unavailable.' : 'No saved traffic totals yet.')); return;
 		}
 		const rows = report(period, roles, history.periods[period], history.windows, cumulative.value === 'on');
-		if (!rows.length) { chart.append(el('p', 'No traffic recorded for this period.')); return; }
+		if (!rows.length) { chart.append(el('p', translated('No traffic recorded for this period.'))); return; }
 		drawChart(chart, rows, names, graph.value, inverse.value === 'on');
 		const headers = ['Time', ...names.flatMap(name => [name + ' TX', name + ' RX', name + ' Ratio', name + ' Total'])];
 		csvRows = [['Time', ...roles.flatMap(r => [r+' TX bytes',r+' RX bytes',r+' TX/RX',r+' Total bytes'])]];
@@ -175,7 +176,7 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 			}
 			body.push(text); csvRows.push(raw);
 		}
-		chart.append(el('h2', 'Summary'), table(headers, body)); exportButton.disabled = false;
+		chart.append(el('h2', translated('Summary')), table(headers, body)); exportButton.disabled = false;
 	}
 	for (const [id, title] of Object.entries(periods)) {
 		const tab = button(title, () => { period = id; draw(); }); tab.dataset.period = id; tabs.append(tab);
@@ -185,10 +186,10 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 	picker.group.addEventListener('click', event => { if (event.target.closest('button')) queueMicrotask(draw); });
 	if (saveOp) {
 		const enabled = el('input'); enabled.type = 'checkbox'; enabled.checked = values.enabled;
-		labeled(actions, 'Enable Graphing', enabled);
+		labeled(actions, translated('Enable Graphing'), enabled);
 		const start = el('input'); start.type = 'number'; start.min = '1'; start.max = '28'; start.value = values.startDay;
-		labeled(actions, 'Start Day', start);
-		const submit = el('button', 'Save as Defaults'); submit.type = 'submit'; submit.disabled = true; actions.append(submit);
+		labeled(actions, translated('Start Day'), start);
+		const submit = el('button', translated('Save as Defaults')); submit.type = 'submit'; submit.disabled = true; actions.append(submit);
 		const fields = {revision: () => values.revision, enabled: () => enabled.checked, period: () => period,
 			roles: selected, graph: () => graph.value, inverse: () => inverse.value === 'on', cumulative: () => cumulative.value === 'on',
 			startDay: () => start.valueAsNumber};
@@ -206,7 +207,7 @@ export function renderPage({target, detail, operations, settingsForm, table, sav
 		const operation = 'package.traffic-totals.' + op, descriptor = operations[operation];
 		if (!descriptor) continue;
 		const parent = el('details'); parent.append(el('summary', descriptor.label)); extras.append(parent);
-		if (op === 'reset') parent.append(el('p', 'Start an empty history and use Apply collector settings. The immediately preceding database is kept for local recovery.'));
+		if (op === 'reset') parent.append(el('p', translated('Start an empty history and use Apply collector settings. The immediately preceding database is kept for local recovery.')));
 		settingsForm(parent, {operation, descriptor, values, title:descriptor.label, submit:descriptor.label, api, signal,
 			saved: () => saved(op === 'reset' ? 'New history selected. Apply collector settings.' : 'Collector settings applied.'),
 			fieldEditors: op === 'reset' ? {enum(_value, spec) {

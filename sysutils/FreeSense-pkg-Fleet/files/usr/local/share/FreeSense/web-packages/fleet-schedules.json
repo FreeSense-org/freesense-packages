@@ -1,0 +1,255 @@
+{
+  "id": "fleet-schedules",
+  "title": "Fleet schedules",
+  "menu": "System",
+  "pagePath": "/system/fleet/schedules",
+  "tab": {
+    "group": "fleet",
+    "label": "Schedules",
+    "order": 4
+  },
+  "module": "fleet-schedules",
+  "provider": "FreeSense\\Packages\\Fleet\\SchedulePage",
+  "pageGrant": "page-system-fleet-schedules",
+  "area": "packages.fleet-schedules",
+  "queryFields": {
+    "q": {
+      "type": "string",
+      "format": "printableLine",
+      "maxBytes": 256,
+      "required": false,
+      "label": "Search"
+    },
+    "view": {
+      "type": "enum",
+      "choices": [
+        "schedules",
+        "windows"
+      ],
+      "required": false,
+      "label": "View"
+    },
+    "page": {
+      "type": "integer",
+      "min": 1,
+      "max": 100000,
+      "required": false,
+      "label": "Page"
+    }
+  },
+  "operations": {
+    "save": {
+      "path": "save",
+      "label": "Save schedule",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "format": "identifier128",
+          "maxBytes": 32,
+          "required": false,
+          "label": "Schedule"
+        },
+        "name": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 80,
+          "required": true,
+          "label": "Name"
+        },
+        "target": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 64,
+          "required": true,
+          "label": "Target"
+        },
+        "job": {
+          "type": "enum",
+          "choices": [
+            "backup",
+            "dns",
+            "time"
+          ],
+          "required": true,
+          "label": "Job"
+        },
+        "days": {
+          "type": "list",
+          "items": {
+            "type": "string",
+            "format": "printableLine",
+            "minBytes": 3,
+            "maxBytes": 3
+          },
+          "minItems": 1,
+          "maxItems": 7,
+          "unique": true,
+          "required": true,
+          "label": "Weekdays"
+        },
+        "clock": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 5,
+          "required": true,
+          "label": "Time (HH:MM)"
+        },
+        "window": {
+          "type": "string",
+          "format": "identifier128",
+          "maxBytes": 32,
+          "required": false,
+          "label": "Maintenance window"
+        }
+      }
+    },
+    "run": {
+      "path": "run",
+      "label": "Run now",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "format": "identifier128",
+          "maxBytes": 32,
+          "required": true,
+          "label": "Schedule"
+        }
+      }
+    },
+    "pause": {
+      "path": "pause",
+      "label": "Pause",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "format": "identifier128",
+          "maxBytes": 32,
+          "required": true,
+          "label": "Schedule"
+        }
+      }
+    },
+    "resume": {
+      "path": "resume",
+      "label": "Resume",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "format": "identifier128",
+          "maxBytes": 32,
+          "required": true,
+          "label": "Schedule"
+        }
+      }
+    },
+    "delete": {
+      "path": "delete",
+      "label": "Delete",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "format": "identifier128",
+          "maxBytes": 32,
+          "required": true,
+          "label": "Schedule"
+        }
+      }
+    },
+    "saveWindow": {
+      "path": "windows/save",
+      "label": "Save maintenance window",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "format": "identifier128",
+          "maxBytes": 32,
+          "required": false,
+          "label": "Maintenance window"
+        },
+        "name": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 40,
+          "required": true,
+          "label": "Name"
+        },
+        "days": {
+          "type": "list",
+          "items": {
+            "type": "string",
+            "format": "printableLine",
+            "minBytes": 3,
+            "maxBytes": 3
+          },
+          "minItems": 1,
+          "maxItems": 7,
+          "unique": true,
+          "required": true,
+          "label": "Weekdays"
+        },
+        "clock": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 5,
+          "required": true,
+          "label": "Time (HH:MM)"
+        },
+        "minutes": {
+          "type": "integer",
+          "min": 30,
+          "max": 1440,
+          "required": true,
+          "label": "Duration (minutes)"
+        }
+      }
+    },
+    "deleteWindow": {
+      "path": "windows/delete",
+      "label": "Delete maintenance window",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "id": {
+          "type": "string",
+          "format": "identifier128",
+          "maxBytes": 32,
+          "required": true,
+          "label": "Maintenance window"
+        }
+      }
+    }
+  }
+}

@@ -32,7 +32,7 @@ do-install:
 		FreeSense/lib/Packages/ZabbixAgent/AgentRuntime.php \
 		FreeSense/lib/Packages/ZabbixAgent/AgentSockets.php \
 		FreeSense/lib/Packages/ZabbixAgent/AgentService.php \
-		share/FreeSense/web-packages/zabbix-agent.json \
+		share/FreeSense/web-packages/zabbix-agent.json share/FreeSense/lang/zabbix-agent/de_DE.json share/FreeSense/lang/zabbix-agent/da_DK.json \
 		www/assets/packages/zabbix-agent/page.js
 	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
 	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}

@@ -5,10 +5,12 @@ namespace FreeSense\Packages\Fleet;
 
 use DOMDocument;
 use FreeSense\Config\ConfigurationStore;
+use FreeSense\Fleet\OverlayPlan;
 use FreeSense\Firewall\Activation\SavedCandidate;
 use FreeSense\Http\Packages\ConfirmedPackagePage;
+use FreeSense\Http\Packages\PackageQueryPage;
 
-final readonly class ControllerPage implements ConfirmedPackagePage {
+final readonly class ControllerPage implements ConfirmedPackagePage, PackageQueryPage {
 	private ConfigurationStore $store;
 	private ControllerCatalog $catalog;
 
@@ -22,14 +24,36 @@ final readonly class ControllerPage implements ConfirmedPackagePage {
 		$ep=null;$changed=false;
 		try { $ep=ControllerEndpoint::read($doc); } catch (\DomainException|\InvalidArgumentException) { $changed=true; }
 		return $this->catalog->view(true)+['endpointRevision'=>ControllerEndpoint::revision($doc),'enabled'=>$ep!==null || $changed,
-			'address'=>$ep?->address,'peer'=>$ep?->peer ?? '','port'=>$ep?->port ?? 9443,'bindingChanged'=>$changed,
+			'address'=>$ep?->address,'peer'=>$ep?->peer ?? '','port'=>$ep?->port ?? 8443,'bindingChanged'=>$changed,
+			'overlay'=>$ep?->overlay ?? false,'tunnelPort'=>$ep?->tunnelPort ?? OverlayPlan::DEFAULT_PORT,
 			'listener'=>ControllerTransport::observation($this->store,$ep)];
 	}
 
+	public function queryValues(array $query): array {
+		return $this->values();
+	}
+
 	public function execute(string $operation,array $fields,DOMDocument $doc):array {
+		if ($operation === 'notifications') {
+			(new ControllerAlerts(new ControllerVault($this->store->directory)))->configure($fields['revision'], $fields['notify']);
+			return ['saved'=>true];
+		}
+		if ($operation==='remove') {
+			$this->catalog->retire($fields['node'], $fields['revision'], function(array $node, string $prefix): void {
+				$authority = ControllerKeys::callbackAuthority($prefix, $node['host']);
+				\FreeSense\Fleet\OverlayDevice::revokeControllerPeer($node['public'], ControllerKeys::host($prefix,$node['host']));
+				\FreeSense\Fleet\PinnedConnection::forget($this->store->directory,$authority,$node['fingerprint']);
+			});
+			return ['removed'=>true];
+		}
 		if ($operation==='settings') {
-			ControllerEndpoint::save($doc,$fields['revision'],$fields['enabled'],$fields['peer'] ?? '',$fields['port'] ?? 9443);
-			return ['endpointRevision'=>ControllerEndpoint::revision($doc)];
+			ControllerEndpoint::save($doc,$fields['revision'],$fields['enabled'],$fields['peer'] ?? '',$fields['port'] ?? 8443,
+				$fields['overlay'] ?? false, $fields['tunnelPort'] ?? OverlayPlan::DEFAULT_PORT);
+			$revision = ControllerEndpoint::revision($doc);
+			if ((!$fields['enabled'] || $revision !== $fields['revision']) && ControllerTransport::needsWatch($this->store)) {
+				ControllerTransport::forStore($this->store)->stop();
+			}
+			return ['endpointRevision'=>$revision];
 		}
 		if ($operation==='stop') {
 			if (!hash_equals(ControllerEndpoint::revision($doc),$fields['revision'])) throw new \DomainException('The listener changed. Refresh first.');

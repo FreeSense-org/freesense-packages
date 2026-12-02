@@ -28,7 +28,7 @@ PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 do-install:
 .for file in FreeSense/lib/Packages/Softflowd/FlowPolicy.php FreeSense/lib/Packages/Softflowd/Settings.php \
 		FreeSense/lib/Packages/Softflowd/FlowRuntime.php FreeSense/lib/Packages/Softflowd/FlowService.php FreeSense/lib/Packages/Softflowd/FlowWorker.php \
-		share/FreeSense/web-packages/softflowd.json www/assets/packages/softflowd/page.js
+		share/FreeSense/web-packages/softflowd.json share/FreeSense/lang/softflowd/de_DE.json share/FreeSense/lang/softflowd/da_DK.json www/assets/packages/softflowd/page.js
 	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
 	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
 .endfor

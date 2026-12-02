@@ -3,11 +3,31 @@
   "title": "FreeSense Fleet",
   "menu": "System",
   "pagePath": "/system/fleet",
+  "tab": {"group": "fleet", "label": "Add and approve", "order": 8},
   "module": "fleet-controller",
   "provider": "FreeSense\\Packages\\Fleet\\ControllerPage",
   "pageGrant": "page-system-fleet-controller",
   "area": "packages.fleet-controller",
+  "queryFields": {
+    "page": {"type":"integer","min":1,"max":100000,"required":false,"label":"Page"},
+    "q": {"type":"string","format":"printableLine","maxBytes":256,"required":false,"label":"Search"},
+    "view": {"type":"enum","choices":["approvals","firewalls","invitations","settings","guide"],"required":false,"label":"View"}
+  },
   "operations": {
+    "notifications": {
+      "path": "notifications", "label": "Save Fleet notifications", "encoding": "json",
+      "fields": {
+        "revision": {"type":"revision","required":true},
+        "notify": {"type":"boolean","required":true,"label":"Send Fleet alerts to System notifications"}
+      }
+    },
+    "remove": {
+      "path": "remove", "label": "Remove firewall", "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "required": true},
+        "node": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 64, "required": true, "label": "Firewall"}
+      }
+    },
     "settings": {
       "path": "settings",
       "label": "Save listener",
@@ -24,10 +44,10 @@
         },
         "peer": {
           "type": "string",
-          "format": "ipv4Unicast",
-          "maxBytes": 15,
+          "format": "printableLine",
+          "maxBytes": 4096,
           "required": false,
-          "label": "Allowed LAN peer"
+          "label": "Allowed LAN IPv4 addresses (comma-separated)"
         },
         "port": {
           "type": "integer",
@@ -35,6 +55,18 @@
           "max": 65535,
           "required": false,
           "label": "Enrollment port"
+        },
+        "overlay": {
+          "type": "boolean",
+          "required": false,
+          "label": "Enable Fleet WireGuard tunnel"
+        },
+        "tunnelPort": {
+          "type": "integer",
+          "min": 1,
+          "max": 65535,
+          "required": false,
+          "label": "WireGuard UDP port"
         }
       },
       "checks": [
@@ -136,6 +168,34 @@
         }
       },
       "confirmation": "Withdraw this invitation?"
+    },
+    "approveManaged": {
+      "path": "approve-managed",
+      "label": "Approve managed DNS synchronization",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "reference": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "label": "Request reference",
+          "required": true
+        },
+        "code": {
+          "type": "string",
+          "format": "comparisonCode",
+          "sensitive": true,
+          "minBytes": 6,
+          "maxBytes": 6,
+          "required": true,
+          "label": "Comparison number"
+        }
+      }
     }
   }
 }

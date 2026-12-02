@@ -38,5 +38,8 @@ do-install:
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_traffic_totals ${STAGEDIR}${PREFIX}/etc/rc.d/
 	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/package-services
 	${ECHO_CMD} freesense_traffic_totals > ${STAGEDIR}${PREFIX}/share/FreeSense/package-services/${PORTNAME}
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/lang/status-traffic-totals
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/status-traffic-totals/de_DE.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/status-traffic-totals/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/status-traffic-totals/da_DK.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/status-traffic-totals/
 
 .include <bsd.port.mk>

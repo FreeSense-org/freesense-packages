@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm} from '/assets/shared/commands.js';
 import {choices, el, errorOutput, labeled, linkTabs} from '/assets/shared/settings-form.js';
+import {message as translated} from '/assets/shared/language.js';
 
 function tabs(active) {
 	return linkTabs('Syslog-ng', [
@@ -19,17 +20,17 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 	const status = values.status;
 	if (status) {
 		const states = {running: 'Running', stopped: 'Stopped', disabled: 'Disabled', unavailable: 'Unavailable'};
-		target.append(el('h2', 'Receiver status'), facts([['State', states[status.state] ?? 'Unavailable']]));
+		target.append(el('h2', translated('Receiver status')), facts([['State', states[status.state] ?? 'Unavailable']]));
 		if (status.listeners?.length) {
 			target.append(table(['Interface', 'Address'], status.listeners.map(row => [row.role.toUpperCase(), row.address])));
 		}
 		if ((status.revision || values.enabled) && status.revision !== values.revision) {
-			target.append(el('p', 'Saved settings are awaiting approval.'));
+			target.append(el('p', translated('Saved settings are awaiting approval.')));
 		}
-	} else target.append(el('p', 'Settings are saved as a draft. Service activation is pending.'));
+	} else target.append(el('p', translated('Settings are saved as a draft. Service activation is pending.')));
 	const save = operations['package.syslog-ng.save'];
 	if (!save) {
-		target.append(el('h2', 'Saved settings'), facts([
+		target.append(el('h2', translated('Saved settings')), facts([
 			['Receiver', values.enabled ? 'Enabled in draft' : 'Disabled'],
 			['Interfaces', values.roles.map(role => role.toUpperCase()).join(', ') || 'None'],
 			['Transport', values.protocol.toUpperCase() + ' / ' + values.port],
@@ -85,7 +86,7 @@ function renderLogViewer({target, detail, api, signal}) {
 	limit.max = fields.limit.max;
 	labeled(form, fields.limit.label, limit);
 	form.append(errorOutput('limit'), errorOutput());
-	const submit = el('button', 'Filter logs');
+	const submit = el('button', translated('Filter logs'));
 	submit.type = 'submit';
 	submit.disabled = true;
 	form.append(submit);
@@ -96,11 +97,11 @@ function renderLogViewer({target, detail, api, signal}) {
 	function show(values) {
 		results.replaceChildren();
 		if (values.state !== 'ready') {
-			results.append(el('p', 'No approved log file is available.'));
+			results.append(el('p', translated('No approved log file is available.')));
 			return;
 		}
-		if (values.partial || values.reasons.length) results.append(el('p', 'Showing part of the selected logs.'));
-		results.append(values.rows.length ? el('pre', values.rows.join('\n')) : el('p', 'No matching log entries.'));
+		if (values.partial || values.reasons.length) results.append(el('p', translated('Showing part of the selected logs.')));
+		results.append(values.rows.length ? el('pre', values.rows.join('\n')) : el('p', translated('No matching log entries.')));
 	}
 
 	show(detail.values);

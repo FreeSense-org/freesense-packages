@@ -2,5 +2,7 @@ FreeSense/lib/Packages/MdnsBridge/BridgePolicy.php
 FreeSense/lib/Packages/MdnsBridge/BridgeService.php
 FreeSense/lib/Packages/MdnsBridge/Settings.php
 share/FreeSense/web-packages/mdns-bridge.json
+share/FreeSense/lang/mdns-bridge/de_DE.json
+share/FreeSense/lang/mdns-bridge/da_DK.json
 sbin/freesense-mdns-bridge
 etc/rc.d/freesense_mdns_bridge

@@ -9,4 +9,6 @@ FreeSense/lib/Packages/Telegraf/TelegrafWriter.php
 @(root,wheel,0555) sbin/freesense-telegraf
 @(root,wheel,0555) libexec/freesense-telegraf-write
 share/FreeSense/web-packages/telegraf.json
+share/FreeSense/lang/telegraf/de_DE.json
+share/FreeSense/lang/telegraf/da_DK.json
 www/assets/packages/telegraf/page.js

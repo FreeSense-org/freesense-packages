@@ -41,5 +41,8 @@ do-install:
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-syslog-ng ${STAGEDIR}${PREFIX}/sbin/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_syslog_ng ${STAGEDIR}${PREFIX}/etc/rc.d/
 	${INSTALL_DATA} ${FILESDIR}/usr/local/etc/cron.d/freesense-syslog-ng ${STAGEDIR}${PREFIX}/etc/cron.d/
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/lang/syslog-ng
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/syslog-ng/de_DE.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/syslog-ng/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/syslog-ng/da_DK.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/syslog-ng/
 
 .include <bsd.port.mk>

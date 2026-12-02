@@ -1,0 +1,27 @@
+{
+	"_meta": {
+		"code": "da_DK",
+		"tag": "da-DK",
+		"name": "Danish",
+		"native": "Dansk",
+		"plural": "one_other",
+		"status": "machine",
+		"version": 1
+	},
+	"mDNS Bridge": "mDNS-bridge",
+	"Save bridge settings": "Gem bridgeindstillinger",
+	"Enable mDNS Bridge": "Aktivér mDNS-bridge",
+	"Internal interfaces": "Interne interfaces",
+	"Global inbound filter": "Globalt indgående filter",
+	"mDNS filter names": "mDNS-filternavne",
+	"Apply saved bridge settings": "Anvend gemte bridgeindstillinger",
+	"Disable Avahi reflection before enabling mDNS Bridge.": "Deaktivér Avahi-reflektion, før du aktiverer mDNS Bridge.",
+	"Select enabled, separately assigned internal interfaces.": "Vælg aktiverede, separat tildelte interne interfaces.",
+	"A saved mDNS bridge field is repeated.": "Et gemt felt for mDNS-broen er gentaget.",
+	"Ambiguous mDNS bridge configuration.": "Flertydig konfiguration af mDNS-broen.",
+	"Invalid saved mDNS enable flag.": "Ugyldigt gemt mDNS-aktiveringsflag.",
+	"Refresh to obtain the current bridge revision.": "Opdater for at hente den aktuelle brorevision.",
+	"Supply the registered bridge settings.": "Angiv de registrerede broindstillinger.",
+	"Unexpected entry in saved mDNS bridge settings.": "Uventet post i de gemte indstillinger for mDNS-broen.",
+	"Unknown mDNS bridge operation.": "Ukendt handling for mDNS-broen."
+}

@@ -6,4 +6,6 @@ FreeSense/lib/Packages/Softflowd/Settings.php
 etc/rc.d/freesense_softflowd
 sbin/freesense-softflowd
 share/FreeSense/web-packages/softflowd.json
+share/FreeSense/lang/softflowd/de_DE.json
+share/FreeSense/lang/softflowd/da_DK.json
 www/assets/packages/softflowd/page.js

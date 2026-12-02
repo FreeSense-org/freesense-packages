@@ -7,6 +7,8 @@ FreeSense/lib/Packages/Lldp/Settings.php
 FreeSense/lib/Packages/Lldp/Status.php
 share/FreeSense/web-packages/lldp-settings.json
 share/FreeSense/web-packages/lldp.json
+share/FreeSense/lang/lldpd/de_DE.json
+share/FreeSense/lang/lldpd/da_DK.json
 www/assets/packages/lldp/page.js
 @(root,wheel,0555) etc/rc.d/freesense_lldp
 @(root,wheel,0555) sbin/freesense-lldp

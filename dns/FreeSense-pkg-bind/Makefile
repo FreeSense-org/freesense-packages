@@ -30,7 +30,7 @@ do-install:
 		FreeSense/lib/Packages/Bind/BindRecords.php FreeSense/lib/Packages/Bind/BindRuntime.php \
 		FreeSense/lib/Packages/Bind/BindService.php FreeSense/lib/Packages/Bind/BindSockets.php \
 		FreeSense/lib/Packages/Bind/BindWorkspace.php FreeSense/lib/Packages/Bind/BindZone.php FreeSense/lib/Packages/Bind/Settings.php \
-		share/FreeSense/web-packages/bind.json www/assets/packages/bind/page.js
+		share/FreeSense/web-packages/bind.json share/FreeSense/lang/bind/de_DE.json share/FreeSense/lang/bind/da_DK.json www/assets/packages/bind/page.js
 	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
 	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
 .endfor

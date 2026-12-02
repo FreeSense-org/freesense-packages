@@ -2,6 +2,7 @@
 import {registerForm, runRegisteredForm} from '/assets/shared/commands.js';
 import {button, card, choices, el, errorOutput, formActions, hint, labeled, linkTabs, multiselect, panel, pillTabs, style} from '/assets/shared/settings-form.js';
 import {sortableHeaders} from '/assets/shared/diagnostic-filters.js';
+import {message as translated} from '/assets/shared/language.js';
 
 const modes = {none:'None', 'link-local':'Ignore link-local addresses (169.254.0.0/16, fe80::/10)',
 	'link-local-unique':'Ignore link-local and unique local addresses (169.254.0.0/16, fe80::/10, fc00::/7)', custom:'Custom filter'};
@@ -14,14 +15,14 @@ function interfaceSettings(row, label, fields) {
 	const panel = section(label + ' Settings');
 	const notifications = el('input'); notifications.type = 'checkbox'; notifications.checked = row.notifications === true;
 	labeled(panel,fields.notifications.label,notifications);
-	panel.append(hint('Notifications require the System notification service. Leave this off to apply the monitor while that service is unavailable.'));
+	panel.append(hint(translated('Notifications require the System notification service. Leave this off to apply the monitor while that service is unavailable.')));
 	const days = choices(fields.retentionDays,row.retentionDays ?? '30',Object.fromEntries(fields.retentionDays.choices.map(day =>
 		[day,day + (day === '30' ? ' days (default)' : ' days')])));
 	labeled(panel,fields.retentionDays.label,days);
-	panel.append(hint('Records expire after this many days without an update.'));
+	panel.append(hint(translated('Records expire after this many days without an update.')));
 	const mode = choices(fields.filterMode,row.filterMode ?? 'link-local-unique',modes);
 	labeled(panel,fields.filterMode.label,mode);
-	panel.append(hint('Apply this additional capture filter to ARP and IPv6 Neighbor Discovery packets.'));
+	panel.append(hint(translated('Apply this additional capture filter to ARP and IPv6 Neighbor Discovery packets.')));
 	const custom = el('input'); custom.type = 'text'; custom.value = row.customFilter ?? '';
 	custom.maxLength = fields.customFilter.maxBytes; custom.spellcheck = false;
 	custom.placeholder = 'not net 169.254.0.0/16 and not net fe80::/10 and not net fc00::/7';
@@ -47,11 +48,11 @@ function settings({target, detail, operations, api, signal, settingsForm, facts,
 		overview.append(facts([['Monitor status',states[runtime.state] ?? 'Unavailable']]));
 		target.append(overview);
 		if (runtime.state !== 'unavailable' && (values.enabled || runtime.revision !== null) && runtime.revision !== values.revision) {
-			overview.append(el('p','The saved settings are awaiting application.'));
+			overview.append(el('p',translated('The saved settings are awaiting application.')));
 		}
 	}
 	if (!descriptor) {
-		target.append(el('h2','General Settings'),facts([['Enable',values.enabled ? 'Enabled' : 'Disabled'],
+		target.append(el('h2',translated('General Settings')),facts([['Enable',values.enabled ? 'Enabled' : 'Disabled'],
 			['Interfaces',values.interfaces.map(row => available.get(row.role)?.label ?? row.role).join(', ') || 'None']]));
 		for (const row of values.interfaces) {
 			const label = available.get(row.role)?.label ?? row.role;
@@ -64,7 +65,7 @@ function settings({target, detail, operations, api, signal, settingsForm, facts,
 	}
 	const form = el('form'), general = section('General Settings'), panels = el('div');
 	const enabled = el('input'); enabled.type = 'checkbox'; enabled.checked = values.enabled;
-	enabled.dataset.computed = 'enabled'; labeled(general,'Enable the ANDwatch daemon(s)',enabled);
+	enabled.dataset.computed = 'enabled'; labeled(general,translated('Enable the ANDwatch daemon(s)'),enabled);
 	const choicesList = [];
 	const editors = new Map();
 	const savedRows = new Map(values.interfaces.map(row => [row.role,row]));
@@ -92,7 +93,7 @@ function settings({target, detail, operations, api, signal, settingsForm, facts,
 	selected.group.addEventListener('change',reveal);
 	selected.group.addEventListener('click',() => queueMicrotask(reveal));
 	reveal();
-	const submit = el('button','Save'); submit.type = 'submit'; submit.disabled = true;
+	const submit = el('button',translated('Save')); submit.type = 'submit'; submit.disabled = true;
 	form.append(general,panels,formActions(submit)); target.append(form);
 	registerForm(form,{descriptor,signal,computed:{
 		revision:() => values.revision, enabled:() => enabled.checked,
@@ -112,8 +113,8 @@ const fieldLabels = {any:'Any Field', ...Object.fromEntries(columns)};
 
 function recordTable(target, result, table) {
 	target.replaceChildren(el('h2',result.historical ? 'Historical Address Records' : 'Current Address Records'));
-	if (result.truncated) target.append(el('p','The result contains a limited portion of the address database.'));
-	if (!result.records.length) { target.append(el('p','No entries to display')); return; }
+	if (result.truncated) target.append(el('p',translated('The result contains a limited portion of the address database.')));
+	if (!result.records.length) { target.append(el('p',translated('No entries to display'))); return; }
 	const grid = table(columns.map(([,label]) => label),[]);
 	const element = grid.querySelector('table'), body = element.tBodies[0], sort = {key:null,direction:1};
 	function draw() {
@@ -132,16 +133,16 @@ function recordTable(target, result, table) {
 function database({target,detail,api,signal,table}) {
 	let result = detail.values, role = result.role, history = result.historical ? 'historical' : 'current';
 	const fields = detail.queryFields;
-	if (!result.availableInterfaces.length) { target.append(el('p','No monitored interfaces are available.')); return; }
-	const nav = style(el('div'),'actions'); nav.setAttribute('role','group'); nav.setAttribute('aria-label','Monitored interfaces');
+	if (!result.availableInterfaces.length) { target.append(el('p',translated('No monitored interfaces are available.'))); return; }
+	const nav = style(el('div'),'actions'); nav.setAttribute('role','group'); nav.setAttribute('aria-label',translated('Monitored interfaces'));
 	const records = el('section'), form = el('form'), filters = section('Search');
 	form.dataset.diagnosticFilters = 'andwatch';
 	const term = el('input'); term.type = 'search'; term.maxLength = fields.search.maxBytes; term.dataset.computed = 'search';
-	labeled(filters,'Search Term',term);
-	const field = labeled(filters,'Search in',choices(fields.field,'any',fieldLabels));
-	const mode = labeled(filters,'Match',choices(fields.mode,'text',{text:'Text',regex:'Regular expression'}));
-	const find = el('button','Search'); find.type = 'submit'; find.disabled = true;
-	const clear = button('Clear',() => { term.value = ''; field.value = 'any'; mode.value = 'text'; runRegisteredForm(form); });
+	labeled(filters,translated('Search Term'),term);
+	const field = labeled(filters,translated('Search in'),choices(fields.field,'any',fieldLabels));
+	const mode = labeled(filters,translated('Match'),choices(fields.mode,'text',{text:'Text',regex:'Regular expression'}));
+	const find = el('button',translated('Search')); find.type = 'submit'; find.disabled = true;
+	const clear = button(translated('Clear'),() => { term.value = ''; field.value = 'any'; mode.value = 'text'; runRegisteredForm(form); });
 	const termError = errorOutput('search'); termError.id = 'andwatch-search-error'; term.setAttribute('aria-describedby',termError.id);
 	filters.append(find,clear); form.append(filters,termError,errorOutput());
 	const go = async () => {

@@ -38,5 +38,8 @@ do-install:
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_node_exporter ${STAGEDIR}${PREFIX}/etc/rc.d/
 	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/package-services
 	${ECHO_CMD} freesense_node_exporter > ${STAGEDIR}${PREFIX}/share/FreeSense/package-services/${PORTNAME}
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/lang/node-exporter
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/node-exporter/de_DE.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/node-exporter/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/node-exporter/da_DK.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/node-exporter/
 
 .include <bsd.port.mk>

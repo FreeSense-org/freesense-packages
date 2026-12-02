@@ -39,5 +39,8 @@ do-install:
 .endfor
 	${INSTALL_DATA} ${FILESDIR}/usr/local/www/assets/packages/nut/page.js ${STAGEDIR}${PREFIX}/www/assets/packages/nut/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_ups ${STAGEDIR}${PREFIX}/etc/rc.d/
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/lang/nut
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/nut/de_DE.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/nut/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/nut/da_DK.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/nut/
 
 .include <bsd.port.mk>

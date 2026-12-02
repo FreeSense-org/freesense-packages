@@ -3,18 +3,26 @@
 # Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
 # PROVIDE: freesense_fleet_controller
 # REQUIRE: freesense_routing
-# BEFORE: LOGIN
+# BEFORE: cron LOGIN
 # KEYWORD: shutdown
 . /etc/rc.subr
 name=freesense_fleet_controller
 rcvar=freesense_fleet_controller_enable
 start_cmd=fleet_start
 stop_cmd=fleet_stop
+case "$1" in
+	faststart|quietstart) start_action=watch ;;
+	*) start_action=start ;;
+esac
+case "$1" in
+	faststop) stop_action=suspend ;;
+	*) stop_action=stop ;;
+esac
 fleet_start() {
-	/usr/local/sbin/freesense-fleet-controller start >/dev/null
+	/usr/local/sbin/freesense-fleet-controller "$start_action" >/dev/null
 }
 fleet_stop() {
-	/usr/local/sbin/freesense-fleet-controller stop >/dev/null
+	/usr/local/sbin/freesense-fleet-controller "$stop_action" >/dev/null
 }
 load_rc_config "$name"
 : "${freesense_fleet_controller_enable:=YES}"

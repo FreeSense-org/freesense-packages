@@ -1,0 +1,22 @@
+{
+	"_meta": {
+		"code": "da_DK",
+		"tag": "da-DK",
+		"name": "Danish",
+		"native": "Dansk",
+		"plural": "one_other",
+		"status": "machine",
+		"version": 1
+	},
+	"Prometheus node exporter": "Prometheus node exporter",
+	"Prometheus node_exporter": "Prometheus node_exporter",
+	"Enable loopback metrics": "Aktivér loopback-målinger",
+	"Collectors": "Indsamlere",
+	"Ambiguous exporter configuration.": "Flertydig exporterkonfiguration.",
+	"Exporter requires an explicit loopback listener and numeric port.": "Exporteren kræver en eksplicit loopback-lytter og en numerisk port.",
+	"Malformed exporter configuration.": "Misdannet exporterkonfiguration.",
+	"Reload the current exporter settings.": "Genindlæs de aktuelle exporterindstillinger.",
+	"Submit the registered exporter settings.": "Indsend de registrerede exporterindstillinger.",
+	"Unknown exporter operation.": "Ukendt exporterhandling.",
+	"Unsupported exporter configuration field.": "Ikke-understøttet felt i exporterkonfigurationen."
+}

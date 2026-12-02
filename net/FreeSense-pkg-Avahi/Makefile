@@ -36,5 +36,8 @@ do-install:
 	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/web-packages/avahi.json ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/sbin/freesense-avahi ${STAGEDIR}${PREFIX}/sbin/
 	${INSTALL_SCRIPT} ${FILESDIR}/usr/local/etc/rc.d/freesense_avahi ${STAGEDIR}${PREFIX}/etc/rc.d/
+	${MKDIR} ${STAGEDIR}${PREFIX}/share/FreeSense/lang/avahi
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/avahi/de_DE.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/avahi/
+	${INSTALL_DATA} ${FILESDIR}/usr/local/share/FreeSense/lang/avahi/da_DK.json ${STAGEDIR}${PREFIX}/share/FreeSense/lang/avahi/
 
 .include <bsd.port.mk>
