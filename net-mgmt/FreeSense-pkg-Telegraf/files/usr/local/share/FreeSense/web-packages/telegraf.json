@@ -8,6 +8,9 @@
   "pageGrant": "page-services-telegraf",
   "area": "packages.telegraf",
   "serviceLabel": "System metrics exporter",
+  "rawFields": [
+    "rawConfig"
+  ],
   "operations": {
     "save": {
       "path": "settings",
@@ -279,6 +282,18 @@
         }
       },
       "confirmation": "Apply the saved monitoring inputs and collector destination?"
+    },
+    "confirmAdvanced": {
+      "path": "confirm-advanced",
+      "label": "Confirm advanced content",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      },
+      "confirmation": "Confirm the additional configuration as it is saved? Telegraf runs it as its service account and an exec input runs commands."
     }
   }
 }

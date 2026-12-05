@@ -55,5 +55,10 @@
 	"Choose a current certificate manager entry for the receiver.": "Wählen Sie einen aktuellen Eintrag der Zertifikatsverwaltung.",
 	"A certificate selected for the receiver is no longer in the certificate manager.": "Ein für den Empfänger gewähltes Zertifikat ist nicht mehr in der Zertifikatsverwaltung vorhanden.",
 	"Invalid saved Syslog-ng objects.": "Ungültige gespeicherte Syslog-ng-Objekte.",
-	"Expected a saved Syslog-ng object.": "Ein gespeichertes Syslog-ng-Objekt wurde erwartet."
+	"Expected a saved Syslog-ng object.": "Ein gespeichertes Syslog-ng-Objekt wurde erwartet.",
+	"Confirm the custom objects as they are saved? Syslog-ng runs them as root.": "Die benutzerdefinierten Objekte so bestätigen, wie sie gespeichert sind? Syslog-ng führt sie als root aus.",
+	"Confirming custom objects needs the Syslog-ng advanced privilege.": "Das Bestätigen benutzerdefinierter Objekte erfordert das erweiterte Syslog-ng-Recht.",
+	"Syslog-ng settings or interfaces changed. Reload before confirming.": "Syslog-ng-Einstellungen oder Schnittstellen haben sich geändert. Vor dem Bestätigen neu laden.",
+	"The custom objects are not used until a holder of the advanced privilege confirms them.": "Die benutzerdefinierten Objekte werden erst verwendet, wenn ein Inhaber des erweiterten Rechts sie bestätigt.",
+	"Custom objects are read-only without the Syslog-ng advanced privilege.": "Benutzerdefinierte Objekte sind ohne das erweiterte Syslog-ng-Recht schreibgeschützt."
 }

@@ -6,6 +6,9 @@
   "module": "syslog-ng",
   "provider": "FreeSense\\Packages\\SyslogNg\\Settings",
   "pageGrant": "page-services-syslogng",
+  "rawFields": [
+    "objects"
+  ],
   "area": "packages.syslog-ng",
   "serviceLabel": "Syslog-ng receiver",
   "operations": {
@@ -203,6 +206,19 @@
           "equals": "tls"
         }
       ]
+    },
+    "confirmAdvanced": {
+      "path": "confirm-advanced",
+      "label": "Confirm advanced content",
+      "encoding": "json",
+      "confirmation": "Confirm the custom objects as they are saved? Syslog-ng runs them as root.",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      }
     },
     "apply": {
       "path": "apply",

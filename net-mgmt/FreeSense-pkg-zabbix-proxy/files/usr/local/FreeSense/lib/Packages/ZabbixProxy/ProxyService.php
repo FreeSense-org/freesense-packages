@@ -7,6 +7,7 @@ use Closure;
 use DOMDocument;
 use DomainException;
 use FreeSense\Config\{ConfigurationStore,PrivateFile};
+use FreeSense\Http\Packages\RawGate;
 use FreeSense\Network\ListenerAddresses;
 use FreeSense\Network\Diagnostics\SnapshotCollector;
 use RuntimeException;
@@ -19,8 +20,10 @@ final readonly class ProxyService {
 	private Closure $observe;
 	private Closure $change;
 	private ProxyMaterial $material;
+	private RawGate $gate;
 
-	public function __construct(private ConfigurationStore $store, ?Closure $snapshot = null, ?Closure $observe = null, ?Closure $change = null) {
+	public function __construct(private ConfigurationStore $store, ?Closure $snapshot = null, ?Closure $observe = null, ?Closure $change = null, ?RawGate $gate = null) {
+		$this->gate = $gate ?? Raw::gate();
 		$this->file = $store->directory.'/zabbix-proxy-approved.json';
 		$this->material = new ProxyMaterial($store);
 		$runtime = new ProxyRuntime();
@@ -50,7 +53,11 @@ final readonly class ProxyService {
 		ListenerAddresses::requireReady(($this->snapshot)(),$policy->listeners,'Zabbix');
 	}
 
+	/** The policy as the daemon sees it: raw content only while a holder confirmed exactly that content. */
+	private function effective(?ProxyPolicy $policy): ?ProxyPolicy { return $policy?->trusting($this->gate); }
+
 	private function reconcile(DOMDocument $doc, ?ProxyPolicy $policy): void {
+		$policy = $this->effective($policy);
 		$this->ready($doc,$policy);
 		($this->change)($policy,$policy?->settings['enabled'] ? $this->material->files($policy,$doc) : []);
 		if (($this->observe)($policy) !== ($policy?->settings['enabled'] ?? false)) throw new RuntimeException('The Zabbix proxy did not reach the approved state.');
@@ -89,7 +96,7 @@ final readonly class ProxyService {
 
 	public function status(?DOMDocument $doc = null): array {
 		[,$revision,$policy] = $this->confirmed();
-		$running = ($this->observe)($policy);
+		$running = ($this->observe)($this->effective($policy));
 		if ($running) $this->ready($doc ?? $this->store->document(),$policy);
 		return ['running'=>$running,'state'=>$running ? 'running' : (($policy?->settings['enabled'] ?? false) ? 'stopped' : 'disabled'),
 			'revision'=>$revision,'listeners'=>$running ? $policy->listeners : []];

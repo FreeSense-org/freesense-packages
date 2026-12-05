@@ -8,6 +8,9 @@
 		"status": "machine",
 		"version": 1
 	},
+	"The user parameters are saved but not used until a holder of the Zabbix Agent advanced privilege confirms them.": "Brugerparametrene er gemt, men bruges først, når en indehaver af den avancerede Zabbix Agent-rettighed bekræfter dem.",
+	"Confirming user parameters needs the Zabbix Agent advanced privilege.": "Bekræftelse af brugerparametre kræver den avancerede Zabbix Agent-rettighed.",
+	"Confirm the user parameters as they are saved? The agent runs them as shell commands.": "Bekræft brugerparametrene, som de er gemt? Agenten kører dem som shell-kommandoer.",
 	"Zabbix Agent 7.0 LTS": "Zabbix Agent 7.0 LTS",
 	"Zabbix Agent Host Monitor Daemon": "Zabbix Agent-værtsovervågningsdæmon",
 	"Start Agents": "Start agenter",

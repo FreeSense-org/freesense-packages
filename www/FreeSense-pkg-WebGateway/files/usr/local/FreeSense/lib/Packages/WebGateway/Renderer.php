@@ -24,7 +24,12 @@ final readonly class Renderer {
 	private const array BANDWIDTH = ['low_latency' => 1048576, 'balanced' => 5242880, 'bulk' => 20971520];
 
 	/** @param list<string> $feedDomains the compiled threat feed */
-	public function __construct(private array $settings, private Context $context, private array $feedDomains = []) {}
+	public function __construct(private array $settings, private Context $context, private array $feedDomains = [], private bool $rawConfirmed = false) {}
+
+	/** @return list<string> what the configuration leaves out: raw content nobody has confirmed */
+	public function issues(): array {
+		return !$this->rawConfirmed && Raw::items($this->settings) !== [] ? [Raw::NOTICE] : [];
+	}
 
 	private function modes(): array {
 		return $this->settings['listener_modes'];
@@ -216,7 +221,7 @@ final readonly class Renderer {
 			$lines[] = 'request_header_add YouTube-Restrict Strict all';
 		}
 		$custom = trim($s['custom_options']);
-		if ($custom !== '') {
+		if ($custom !== '' && $this->rawConfirmed) {
 			array_push($lines, '', '# Validated expert directives', $custom);
 		}
 		array_push($lines, '', 'refresh_pattern ^ftp: 1440 20% 10080', 'refresh_pattern -i (/cgi-bin/|\?) 0 0% 0', 'refresh_pattern . 0 20% 4320');

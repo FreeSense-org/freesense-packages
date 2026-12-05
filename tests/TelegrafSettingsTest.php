@@ -8,6 +8,7 @@ use FreeSense\Packages\Telegraf\{Settings,TelegrafConfiguration,TelegrafCredenti
 use FreeSense\Validation\InvalidField;
 
 require dirname(__DIR__,2).'/freesense/src/usr/local/FreeSense/autoload.php';
+require __DIR__.'/fixtures/RawGateFixture.php';
 // The native service classes behind Settings::runtime() load on FreeBSD (the portable path never reaches them).
 spl_autoload_register(static function (string $name): void {
 	$ns = 'FreeSense\\Packages\\Telegraf\\';
@@ -17,7 +18,7 @@ spl_autoload_register(static function (string $name): void {
 	}
 });
 $prefix = dirname(__DIR__).'/net-mgmt/FreeSense-pkg-Telegraf/files/usr/local';
-foreach (['TelegrafPolicy','TelegrafCredentials','TelegrafConfiguration','Settings'] as $class) require "$prefix/FreeSense/lib/Packages/Telegraf/$class.php";
+foreach (['Raw','TelegrafPolicy','TelegrafCredentials','TelegrafConfiguration','Settings'] as $class) require "$prefix/FreeSense/lib/Packages/Telegraf/$class.php";
 
 function monitorCheck(bool $condition, string $message): void {
 	if (!$condition) throw new LogicException($message);
@@ -55,7 +56,9 @@ try {
 	$store = new ConfigurationStore($dir);
 	$store->save('<freesense format="2.0"><system><hostname>edge</hostname><domain>example.test</domain></system>'
 		.'<installedpackages><other>keep</other></installedpackages></freesense>');
-	$page = new Settings($store);
+	// The raw configuration is saved and rendered by a holder of the advanced grant only (TelegrafRawGateTest covers the gate itself).
+	$gate = new FreeSense\Http\Packages\RawGate('page-services-telegraf-advanced',$dir.'/trust/raw-trust.json');
+	$page = (new Settings($store,$gate))->forIdentity(rgIdentity(['page-services-telegraf','page-services-telegraf-advanced']));
 	$vault = new TelegrafCredentials($store);
 	$read = fn(): array => Settings::snapshot($store->document());
 	$save = fn(array $fields): array => $store->editDocument(fn(DOMDocument $doc): array => $page->execute('save',$fields+['revision'=>$read()['revision']],$doc));
@@ -129,7 +132,7 @@ try {
 		&& !$found['hasPassword'],'Elasticsearch settings were not kept.');
 	$searchPolicy = TelegrafPolicy::fromDocument($store->document());
 	monitorCheck(TelegrafPolicy::fromRecord($searchPolicy->record())->record() === $searchPolicy->record(),'Approved Elasticsearch settings were not reproducible.');
-	$rendered = (new TelegrafConfiguration($vault))->render($searchPolicy);
+	$rendered = (new TelegrafConfiguration($vault,$gate))->render($searchPolicy);
 	foreach (['[[outputs.elasticsearch]]','urls = ["https://es.example.test:9200"]','insecure_skip_verify = true','[[inputs.haproxy]]',
 		'servers = ["http://127.0.0.1:2300/haproxy/haproxy_stats.php?haproxystats=1"]','[[inputs.ping]]','urls = ["192.0.2.9", "gw.example.test"]','deadline = 0',
 		'[[inputs.netstat]]',"# Additional Raw Options
@@ -139,7 +142,7 @@ try {
 		monitorCheck(str_contains($rendered,$part),"The Telegraf configuration lacks $part.");
 	}
 	monitorCheck(TelegrafConfiguration::inputs($searchPolicy) === ['cpu','disk','diskio','mem','net','processes','swap','system','haproxy','netstat','ping']
-		&& (new TelegrafConfiguration($vault))->writer($searchPolicy) === null,'Unexpected inputs or an Influx writer for Elasticsearch.');
+		&& (new TelegrafConfiguration($vault,$gate))->writer($searchPolicy) === null,'Unexpected inputs or an Influx writer for Elasticsearch.');
 	foreach ([['elasticsearchTransport'=>'http','insecureSkipVerify'=>true],['output'=>'graphite','insecureSkipVerify'=>true],['elasticsearchTransport'=>'ftp'],
 		['haproxyPort'=>0],['pingHosts'=>[]],['pingHosts'=>['a','b','c','d','e']],['pingHosts'=>['192.0.2.9','192.0.2.9']],['pingHosts'=>['bad host']],
 		['rawConfig'=>"bad "],['rawConfig'=>str_repeat('x',16385)],['ping'=>false,'haproxy'=>false,'haproxyPort'=>2300]] as $bad) {
@@ -148,7 +151,7 @@ try {
 	monitorRefuses(fn()=>$save(['elasticsearchTransport'=>null]+$search),InvalidField::class);
 	$plainInflux = $save(['ping'=>false,'haproxy'=>false,'output'=>'influxdb','transport'=>'http','database'=>'t','insecureSkipVerify'=>false]+array_diff_key($search,['haproxyPort'=>1,'pingHosts'=>1,'rawConfig'=>1,'elasticsearchTransport'=>1,'insecureSkipVerify'=>1,'ping'=>1,'haproxy'=>1]));
 	monitorCheck($plainInflux['haproxyPort'] === 2200 && $plainInflux['rawConfig'] === '' && !str_contains(
-		(new TelegrafConfiguration($vault))->render(TelegrafPolicy::fromDocument($store->document()),str_repeat('a',32)),'Raw'),'Disabled monitors or an empty raw configuration left a trace.');
+		(new TelegrafConfiguration($vault,$gate))->render(TelegrafPolicy::fromDocument($store->document()),str_repeat('a',32)),'Raw'),'Disabled monitors or an empty raw configuration left a trace.');
 	$save(['enabled'=>false]+$graphite);
 	monitorCheck(str_contains($store->read(),'<other>keep</other>'),'Package save affected unrelated configuration.');
 } finally {

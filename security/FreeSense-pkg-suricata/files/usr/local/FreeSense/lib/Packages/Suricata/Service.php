@@ -7,12 +7,13 @@ use Closure;
 use DOMDocument;
 use FreeSense\Config\PrivateFile;
 use FreeSense\Http\Packages\PackageRefused;
+use FreeSense\Http\Packages\RawGate;
 use FreeSense\Network\Interfaces\InterfaceBinding;
 use RuntimeException;
 
 /** Turns the saved configuration into running instances: files per interface, processes, rule updates. Call with the configuration lock held. */
 final readonly class Service {
-	public function __construct(private ?Paths $paths = null, private ?Runtime $runtime = null, private ?Closure $fetch = null, private ?Closure $extract = null) {}
+	public function __construct(private ?Paths $paths = null, private ?Runtime $runtime = null, private ?Closure $fetch = null, private ?Closure $extract = null, private ?RawGate $gate = null) {}
 
 	public static function native(): bool {
 		return PHP_OS === 'FreeBSD';
@@ -20,6 +21,16 @@ final readonly class Service {
 
 	public function paths(): Paths {
 		return $this->paths ?? new Paths();
+	}
+
+	/** The record of the confirmed raw pass-through text; the pages and the renderer share it. */
+	public function gate(): RawGate {
+		return $this->gate ?? Raw::gate($this->paths());
+	}
+
+	/** Whether the pass-through text of the interfaces is exactly what a holder of the advanced privilege confirmed (or there is none). */
+	public function passthruConfirmed(Config $c): bool {
+		return $this->gate()->trusted(Raw::items($c->interfaces()));
 	}
 
 	private function runtime(): Runtime {
@@ -100,7 +111,7 @@ final readonly class Service {
 			}
 		}
 		$yaml = Yaml::render($row, $g, ['dir' => $dir, 'logDir' => $logDir, 'device' => $device, 'home' => $home, 'external' => $external,
-			'rulesFile' => $dir . '/suricata.rules', 'configDir' => $configDir]);
+			'rulesFile' => $dir . '/suricata.rules', 'configDir' => $configDir, 'passthru' => $this->passthruConfirmed($c)]);
 		$suppress = $row['suppresslistname'] === 'default' ? null : $c->record('suppress', $row['suppresslistname']);
 		PrivateFile::replace($dir . '/suricata.rules', $built['text']);
 		PrivateFile::replace($dir . '/threshold.config', $suppress === null ? '' : implode("\n", Text::lines($suppress['rules'])) . "\n");

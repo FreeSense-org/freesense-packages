@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {message} from '/assets/shared/language.js';
-import {certificateField, multiselectField, rowCommand, settingsForm, withHelp} from '/assets/shared/settings-form.js';
+import {certificateField, gateRawFields, multiselectField, rowCommand, settingsForm, withHelp} from '/assets/shared/settings-form.js';
 import {actionLink, badge, certificatePicker, el, note, showWhen} from '/assets/shared/ui.js';
 import {table} from '/assets/shared/page-parts.js';
 
@@ -256,6 +256,15 @@ export function renderPage(context) {
 		showWhen(form, ['kerberos_principal', 'kerberos_keytab'], current => current.auth_mode === 'kerberos');
 	}
 	if (page === 'tls') showWhen(form, ['inspect_domains'], current => current.tls_mode === 'selective');
+	if (page === 'cache') {
+		gateRawFields(form, values.advanced, descriptor);
+		const confirm = operations[prefix + 'confirmAdvanced'];
+		if (values.advanced?.held && values.advanced.present && !values.advanced.confirmed && confirm) {
+			target.append(note(message(values.issues[0])));
+			settingsForm(target, {operation: prefix + 'confirmAdvanced', descriptor: confirm, values: {revision: values.revision}, title: message('Confirm advanced content'),
+				submit: confirm.label, api, signal, danger: true, saved: () => saved(message('The expert directives are confirmed and applied.'))});
+		} else if (values.issues?.length) target.append(note(message(values.issues[0])));
+	}
 	if (page === 'cache') showWhen(form, ['upstream_host', 'upstream_port', 'upstream_user', 'upstream_password', 'upstream_password_clear', 'upstream_never_direct'], current => current.upstream_enable);
 	if (page === 'threat') {
 		showWhen(form, ['icap_req_url', 'icap_resp_url', 'icap_failure'], current => current.icap_enable);

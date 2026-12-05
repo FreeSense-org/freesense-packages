@@ -355,5 +355,9 @@
 	"MD5 Password": "MD5-adgangskode",
 	"Bidirectional SA": "Tovejs-SA",
 	"SAVED frr.conf": "frr.conf GEMT",
-	"Restart all FRR daemons now?": "Genstart alle FRR-dæmoner nu?"
+	"Restart all FRR daemons now?": "Genstart alle FRR-dæmoner nu?",
+	"Confirm the raw routing configuration as it is saved? FRR runs it as root.": "Bekræft den rå routingkonfiguration, som den er gemt? FRR kører den som root.",
+	"Confirming the raw configuration needs the FRR advanced privilege.": "Bekræftelse af den rå konfiguration kræver den avancerede FRR-rettighed.",
+	"The raw configuration is waiting for confirmation and is not used.": "Den rå konfiguration venter på bekræftelse og bruges ikke.",
+	"FRR applied the saved configuration without the raw configuration, which is waiting for confirmation.": "FRR anvendte den gemte konfiguration uden den rå konfiguration, som venter på bekræftelse."
 }

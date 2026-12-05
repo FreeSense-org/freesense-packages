@@ -7,6 +7,9 @@
   "module": "zabbix-proxy",
   "provider": "FreeSense\\Packages\\ZabbixProxy\\Settings",
   "pageGrant": "page-services-zabbix-proxy",
+  "rawFields": [
+    "advancedParams"
+  ],
   "area": "packages.zabbix-proxy",
   "serviceLabel": "Zabbix Proxy Collection Daemon",
   "operations": {
@@ -229,6 +232,19 @@
         }
       },
       "confirmation": "Apply the reviewed Zabbix Proxy settings and listener addresses?"
+    },
+    "confirmAdvanced": {
+      "path": "confirm-advanced",
+      "label": "Confirm advanced content",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      },
+      "confirmation": "Confirm the advanced parameters as they are saved? They are written to the proxy configuration."
     }
   }
 }

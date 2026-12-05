@@ -10,7 +10,7 @@ require_once dirname(__DIR__,2).'/freesense/tests/IfconfigFixture.php';
 require dirname(__DIR__,2).'/freesense/tests/FakeSocketFacts.php';
 require dirname(__DIR__,2).'/freesense/tests/FakeProcessFacts.php';
 $lib = dirname(__DIR__).'/net-mgmt/FreeSense-pkg-zabbix-agent/files/usr/local/FreeSense/lib/Packages/ZabbixAgent';
-foreach (['AgentPolicy','Settings','AgentConfiguration','AgentMaterial','AgentSockets','AgentRuntime','AgentService'] as $class) require "$lib/$class.php";
+foreach (['AgentPolicy','Settings','Raw','AgentConfiguration','AgentMaterial','AgentSockets','AgentRuntime','AgentService'] as $class) require "$lib/$class.php";
 function stateCheck(bool $expected, string $why): void { if (!$expected) throw new LogicException($why); }
 function assertFailure(callable $operation, string $type): void {
 	try { $operation(); }

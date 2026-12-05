@@ -7,6 +7,9 @@
 		"plural": "one_other",
 		"version": 1
 	},
+	"The advanced parameters are saved but not used until a holder of the Zabbix Proxy advanced privilege confirms them.": "Die erweiterten Parameter sind gespeichert, werden aber erst verwendet, wenn ein Inhaber des erweiterten Zabbix-Proxy-Rechts sie bestätigt.",
+	"Confirming advanced parameters needs the Zabbix Proxy advanced privilege.": "Das Bestätigen erweiterter Parameter erfordert das erweiterte Zabbix-Proxy-Recht.",
+	"Confirm the advanced parameters as they are saved? They are written to the proxy configuration.": "Die erweiterten Parameter in der gespeicherten Form bestätigen? Sie werden in die Proxy-Konfiguration geschrieben.",
 	"Zabbix Proxy 7.0 LTS": "Zabbix Proxy 7.0 LTS",
 	"Zabbix Proxy Collection Daemon": "Zabbix-Proxy-Erfassungsdaemon",
 	"Zabbix Proxy status": "Status des Zabbix-Proxys",

@@ -3,10 +3,12 @@ declare(strict_types=1);
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 namespace FreeSense\Packages\Haproxy;
 
+use FreeSense\Http\Packages\RawGate;
+
 /**
  * The raw-text fields of the forms: text that reaches haproxy.cfg (which HAProxy reads as root) or the Lua interpreter without a typed
  * check. Setting or changing them needs the strong grant {@see Raw::GRANT}, and the renderer writes them only while a holder of the grant
- * has confirmed exactly this content ({@see RawTrust}). The ordinary page grant never reaches them.
+ * has confirmed exactly this content ({@see RawTrust}, which is the shared {@see RawGate}). The ordinary page grant never reaches them.
  *
  * Covered: the global and per-frontend and per-backend pass-through text areas, bind, SNI, certificate-list and per-server option lines,
  * the Custom action and Custom acl rows, and every file that is not an error file (Lua scripts and files written to disk).
@@ -98,7 +100,7 @@ final class Raw {
 	}
 
 	public static function digest(array $data): string {
-		return hash('sha256', json_encode(self::items($data), JSON_THROW_ON_ERROR));
+		return RawGate::digest(self::items($data));
 	}
 
 	/** The forms without any raw content. */
@@ -175,13 +177,6 @@ final class Raw {
 
 	/** Whether every item of `$after` is also an item of `$before` (content was only removed). */
 	public static function onlyRemoved(array $before, array $after): bool {
-		$pool = array_count_values(self::items($before));
-		foreach (self::items($after) as $item) {
-			if (($pool[$item] ?? 0) < 1) {
-				return false;
-			}
-			--$pool[$item];
-		}
-		return true;
+		return RawGate::onlyRemoved(self::items($before), self::items($after));
 	}
 }

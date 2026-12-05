@@ -6,6 +6,7 @@ FreeSense/lib/Packages/Frr/FormPage.php
 FreeSense/lib/Packages/Frr/GlobalPage.php
 FreeSense/lib/Packages/Frr/Ospf6Page.php
 FreeSense/lib/Packages/Frr/OspfPage.php
+FreeSense/lib/Packages/Frr/Raw.php
 FreeSense/lib/Packages/Frr/Renderer.php
 FreeSense/lib/Packages/Frr/RipPage.php
 FreeSense/lib/Packages/Frr/Rules.php

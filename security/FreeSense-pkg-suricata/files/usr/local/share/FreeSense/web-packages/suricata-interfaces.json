@@ -10,6 +10,9 @@
     "module": "suricata",
     "provider": "FreeSense\\Packages\\Suricata\\InterfacesPage",
     "pageGrant": "page-services-suricata",
+    "rawFields": [
+        "configpassthru"
+    ],
     "area": "packages.suricata-interfaces",
     "operations": {
         "create": {
@@ -72,6 +75,19 @@
                 }
             },
             "confirmation": "Remove this Suricata interface and its logs settings?"
+        },
+        "confirmAdvanced": {
+            "path": "confirm-advanced",
+            "label": "Confirm advanced content",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                }
+            },
+            "confirmation": "Confirm the advanced pass-through text as it is saved? Suricata reads it as root."
         },
         "saveSettings": {
             "path": "interface/save-settings",

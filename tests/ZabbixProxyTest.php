@@ -13,7 +13,8 @@ require_once dirname(__DIR__,2).'/freesense/tests/IfconfigFixture.php';
 require dirname(__DIR__,2).'/freesense/tests/FakeSocketFacts.php';
 require dirname(__DIR__,2).'/freesense/tests/FakeProcessFacts.php';
 $prefix = dirname(__DIR__).'/net-mgmt/FreeSense-pkg-zabbix-proxy/files/usr/local';
-foreach (['ProxyPolicy','Settings','ProxyConfiguration','ProxyMaterial','ProxySockets','ProxyRuntime','ProxyService'] as $class) require "$prefix/FreeSense/lib/Packages/ZabbixProxy/$class.php";
+require __DIR__.'/fixtures/RawGateFixture.php';
+foreach (['ProxyPolicy','Settings','Raw','ProxyConfiguration','ProxyMaterial','ProxySockets','ProxyRuntime','ProxyService'] as $class) require "$prefix/FreeSense/lib/Packages/ZabbixProxy/$class.php";
 
 function proxyCheck(bool $ok, string $message): void { if (!$ok) throw new LogicException($message); }
 function proxyRefuses(callable $call, string $type, ?string $field = null, string $context = ''): void {
@@ -51,7 +52,8 @@ try {
 		.'<ca><refid>0123456789abc</refid><descr>Lab CA</descr><crt>QUJD</crt></ca>'
 		.'<cert><refid>1123456789abc</refid><descr>Proxy</descr><crt>Q0VSVA==</crt><prv>S0VZ</prv></cert>'
 		.'<installedpackages><other>preserve</other></installedpackages></freesense>');
-	$page = new Settings($store);
+	$gate = \FreeSense\Packages\ZabbixProxy\Raw::gate($directory.'/trust/raw-trust.json');
+	$page = (new Settings($store,$gate))->forIdentity(rgIdentity(['page-system-restapi-keys','page-services-zabbix-proxy','page-services-zabbix-proxy-advanced']));
 	$read = fn(): array => Settings::snapshot($store->document());
 	$save = fn(array $fields): array => $store->editDocument(fn(DOMDocument $doc): array => $page->execute('save',$fields+['revision'=>$read()['revision']],$doc));
 	$initial = $page->values();
@@ -69,7 +71,7 @@ try {
 	$policy = ProxyPolicy::fromDocument($store->document());
 	$policy->requireBindings($store->document());
 	proxyCheck(ProxyPolicy::fromRecord($policy->record())->record() === $policy->record(),'Approved policy replay differed.');
-	$config = ProxyConfiguration::render($policy,'a');
+	$config = ProxyConfiguration::render($policy->trusting($gate),'a');
 	foreach (['ProxyMode=0','Server=zbx.example.test:10052,[2001:db8::2]:10052','Hostname=Edge-Proxy.01','ListenIP=192.0.2.1,2001:db8::1','ListenPort=10053',
 		'ConfigFrequency=600','TrapperTimeout=60','StartTrappers=8','AllowRoot=0','User=zabbix','TLSConnect=unencrypted','TLSAccept=unencrypted',
 		'StartSNMPTrapper=1','SNMPTrapperFile=/var/db/zabbix-proxy/traps.tmp','DBName=/var/db/zabbix-proxy/proxy.db',
@@ -78,7 +80,7 @@ try {
 	}
 	proxyCheck(!str_contains($config,'#') && !str_contains($config,'TLSPSK') && !str_contains($config,'TLSCert'),'Unused or commented lines were rendered.');
 	$passive = $save(['proxyMode'=>'passive']+$fields);
-	$passiveConfig = ProxyConfiguration::render(ProxyPolicy::fromDocument($store->document()),'a');
+	$passiveConfig = ProxyConfiguration::render(ProxyPolicy::fromDocument($store->document())->trusting($gate),'a');
 	proxyCheck($passive['proxyMode'] === 'passive' && str_contains($passiveConfig,"ProxyMode=1\nServer=zbx.example.test,2001:db8::2\n"),'Passive mode did not list the allowed servers without a port.');
 	foreach ([
 		['servers'=>[]], ['servers'=>['a b']], ['servers'=>['2001:db8::2','2001:0db8::2']], ['servers'=>array_map(static fn($n)=>"192.0.2.$n",range(1,17))],
@@ -95,13 +97,13 @@ try {
 	proxyRefuses(fn()=>$save(['revision'=>$initial['revision']]+$fields),DomainException::class);
 	// A trapper-less proxy needs no listener address.
 	$quiet = $save(['startTrappers'=>0,'bindings'=>[]]+$fields);
-	proxyCheck($quiet['listeners'] === [] && str_contains(ProxyConfiguration::render(ProxyPolicy::fromDocument($store->document()),'a'),"ListenIP=127.0.0.1\n"),'A proxy without trappers needed a listener.');
+	proxyCheck($quiet['listeners'] === [] && str_contains(ProxyConfiguration::render(ProxyPolicy::fromDocument($store->document())->trusting($gate),'a'),"ListenIP=127.0.0.1\n"),'A proxy without trappers needed a listener.');
 	proxyRefuses(fn()=>$save(['bindings'=>[]]+$fields),InvalidField::class,'bindings');
 	// TLS with certificates, then a PSK that never reaches the draft or the configuration.
 	$tls = ['tlsConnect'=>'cert','tlsAccept'=>['cert','unencrypted'],'tlsCa'=>'0123456789abc','tlsCert'=>'1123456789abc'];
 	$tlsSaved = $save($tls+$fields);
 	$tlsPolicy = ProxyPolicy::fromDocument($store->document());
-	$tlsConfig = ProxyConfiguration::render($tlsPolicy,'b');
+	$tlsConfig = ProxyConfiguration::render($tlsPolicy->trusting($gate),'b');
 	proxyCheck($tlsSaved['tlsAccept'] === ['cert','unencrypted'] && array_keys($tlsSaved['availableCertificates']['cert']) === ['1123456789abc']
 		&& str_contains($tlsConfig,'TLSCAFile=/var/run/freesense-zabbix-proxy-tls/b-ca.pem') && str_contains($tlsConfig,'TLSKeyFile=/var/run/freesense-zabbix-proxy-tls/b-key.pem'),'TLS settings were not kept.');
 	proxyCheck((new ProxyMaterial($store))->files($tlsPolicy,$store->document()) === ['ca'=>'ABC','cert'=>'CERT','key'=>'KEY'],'Certificate material was not read from the manager.');
@@ -111,7 +113,7 @@ try {
 		&& !str_contains($store->read(),str_repeat('Ab',16)),'The pre-shared key leaked.');
 	$pskPolicy = ProxyPolicy::fromDocument($store->document());
 	proxyCheck((new ProxyMaterial($store))->files($pskPolicy,$store->document())['psk'] === str_repeat('ab',16)."\n"
-		&& str_contains(ProxyConfiguration::render($pskPolicy,'a'),"TLSPSKIdentity=proxy-01\nTLSPSKFile=/var/run/freesense-zabbix-proxy-tls/a-psk.pem"),'The PSK was not stored or rendered.');
+		&& str_contains(ProxyConfiguration::render($pskPolicy->trusting($gate),'a'),"TLSPSKIdentity=proxy-01\nTLSPSKFile=/var/run/freesense-zabbix-proxy-tls/a-psk.pem"),'The PSK was not stored or rendered.');
 	unset($pskFields['psk']);
 	proxyCheck($save($pskFields)['hasPsk'] === true,'Saving without a key replaced the stored key.');
 	$save($fields);

@@ -5,7 +5,7 @@ namespace FreeSense\Packages\WebGateway;
 
 use Closure;
 use FreeSense\Config\PrivateFile;
-use FreeSense\Http\Packages\PackageRefused;
+use FreeSense\Http\Packages\{PackageRefused, RawGate};
 use FreeSense\System\AtomicTextFile;
 use FreeSense\System\CommandOutput;
 use RuntimeException;
@@ -24,13 +24,15 @@ final readonly class Service {
 	private ?Closure $antivirus;
 	private ProxyProcess $process;
 	private Feeds $feeds;
+	private RawGate $gate;
 
 	/**
 	 * @param ?Closure(list<string>):array{0:int,1:string} $run runs an absolute command: exit code and output
 	 * @param ?Closure(array,bool):void $antivirus starts or stops the local scanner for the settings (the companion package supplies it)
 	 */
 	public function __construct(private string $confDir = self::CONF_DIR, private string $stateDir = self::STATE_DIR, ?Closure $run = null,
-		?ProxyProcess $process = null, ?Closure $antivirus = null, ?Feeds $feeds = null, private bool $native = PHP_OS === 'FreeBSD', private int $settle = 8) {
+		?ProxyProcess $process = null, ?Closure $antivirus = null, ?Feeds $feeds = null, private bool $native = PHP_OS === 'FreeBSD', private int $settle = 8, ?RawGate $gate = null) {
+		$this->gate = $gate ?? Raw::gate();
 		$this->run = $run ?? static function (array $argv): array {
 			$result = CommandOutput::read($argv, 65536, ['PATH' => '/sbin:/bin:/usr/sbin:/usr/bin']);
 			return [$result->exitCode, $result->stdout];
@@ -125,15 +127,16 @@ final readonly class Service {
 	}
 
 	/**
-	 * Stage the files, let Squid parse them, then install them keeping the previous ones.
+	 * Stage the files, let Squid parse them, then install them keeping the previous ones. Raw content is written only when confirmed
+	 * (`$rawConfirmed` null asks the trust record; a save by a holder passes what it is about to record).
 	 * @return array<string,string> the files installed (name => contents)
 	 */
-	public function prepare(array $settings, Context $context): array {
+	public function prepare(array $settings, Context $context, ?bool $rawConfirmed = null): array {
 		Editor::validate($settings, $context);
 		$this->requireSquid();
 		$this->directories();
 		$this->restore();
-		$renderer = new Renderer($settings, $context, $this->feeds->domains());
+		$renderer = new Renderer($settings, $context, $this->feeds->domains(), $rawConfirmed ?? $this->gate->trusted(Raw::items($settings)));
 		$stage = $this->stateDir . '/stage.' . getmypid();
 		if (!@mkdir($stage, 0700) && !is_dir($stage)) {
 			throw new PackageRefused('Unable to create the transactional staging directory.');
@@ -272,7 +275,7 @@ final readonly class Service {
 	 * Install the settings and start, reload or stop the proxy.
 	 * @return array{state:string,running:bool}
 	 */
-	public function apply(array $settings, Context $context): array {
+	public function apply(array $settings, Context $context, ?bool $rawConfirmed = null): array {
 		if (!$this->native) {
 			return $this->status($settings);
 		}
@@ -281,7 +284,7 @@ final readonly class Service {
 			$this->process->stop();
 			$this->scanner($settings, false);
 			try {
-				$this->prepare($settings, $context);
+				$this->prepare($settings, $context, $rawConfirmed);
 				$this->finish(false);
 			} catch (PackageRefused) {
 				// Nothing runs, so a file that cannot be staged changes nothing.
@@ -297,7 +300,7 @@ final readonly class Service {
 				$previousSocket = $match[1];
 			}
 		}
-		$this->prepare($settings, $context);
+		$this->prepare($settings, $context, $rawConfirmed);
 		$socket = self::socket($settings, $context, $this->fragments());
 		try {
 			if ($settings['cache_profile'] !== 'disabled' && $this->exec([self::SQUID, '-z', '-f', $this->confFile()])[0] !== 0) {

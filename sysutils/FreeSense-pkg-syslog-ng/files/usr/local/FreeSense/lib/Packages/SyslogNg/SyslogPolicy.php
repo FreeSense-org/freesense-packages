@@ -26,7 +26,10 @@ final readonly class SyslogPolicy {
 	private const array OPTIONAL = ['dca','certificate','objects'];
 	private const int MAX_BYTES = 131072;
 
-	private function __construct(public array $settings, public array $listeners) {}
+	private function __construct(public array $settings, public array $listeners, public bool $objectsConfirmed = false) {}
+
+	/** The same policy with the custom objects marked as confirmed (or not) by a holder of the advanced grant; a stored record is never confirmed. */
+	public function withObjectsConfirmed(bool $confirmed): self { return new self($this->settings,$this->listeners,$confirmed); }
 
 	private static function fields(array $input): array {
 		static $registration;

@@ -4,10 +4,11 @@ declare(strict_types=1);
 use FreeSense\Config\ConfigurationStore;
 use FreeSense\Http\ScalarInput;
 use FreeSense\Network\Interfaces\InterfaceBinding;
-use FreeSense\Packages\SyslogNg\{Settings,SyslogConfiguration,SyslogPolicy,SyslogRuntime,TlsMaterial};
+use FreeSense\Packages\SyslogNg\{Raw,Settings,SyslogConfiguration,SyslogPolicy,SyslogRuntime,TlsMaterial};
 use FreeSense\Validation\InvalidField;
 
 require dirname(__DIR__,2).'/freesense/src/usr/local/FreeSense/autoload.php';
+require_once __DIR__.'/fixtures/RawGateFixture.php';
 // The native service classes behind Settings::runtime() load on FreeBSD (the portable path never reaches them).
 spl_autoload_register(static function (string $name): void {
 	$ns = 'FreeSense\\Packages\\SyslogNg\\';
@@ -21,7 +22,7 @@ require "$lib/SyslogPolicy.php";
 require "$lib/Settings.php";
 
 /** Drop the live service state, which is not part of the saved draft. */
-function logSaved(array $values): array { unset($values['status']); return $values; }
+function logSaved(array $values): array { unset($values['status'],$values['advanced'],$values['issues']); return $values; }
 function logCheck(bool $ok,string $reason): void { if (!$ok) throw new RuntimeException($reason); }
 function logRefuse(callable $operation,string $type,?string $field=null): void {
 	try { $operation(); }
@@ -42,7 +43,7 @@ try {
 		.'<ca><refid>0123456789abc</refid><descr>Lab CA</descr><crt>QUJD</crt></ca>'
 		.'<cert><refid>1123456789abc</refid><descr>Receiver</descr><crt>Q0VSVA==</crt><prv>S0VZ</prv></cert>'
 		.'<cert><refid>2123456789abc</refid><descr>No key</descr><crt>Q0VSVA==</crt></cert><syslog><retain>system-owned</retain></syslog></freesense>');
-	$page = new Settings($store);
+	$page = (new Settings($store,Raw::gate($directory.'/trust.json')))->forIdentity(rgIdentity(['page-services-syslogng','page-services-syslogng-advanced']));
 	$first = $page->values();
 	logCheck($first['roles'] === [] && !$first['enabled'] && $first['port'] === 5140 && $first['protocol'] === 'udp'
 		&& $first['logDirectory'] === '/var/syslog-ng' && $first['logFile'] === 'default.log' && $first['archiveFrequency'] === 'daily'
@@ -119,7 +120,7 @@ try {
 	logCheck(count($withObjects['objects']) === 5 && $withObjects['objects'][0]['description'] === 'Application log','The objects were not kept.');
 	$objectPolicy = SyslogPolicy::fromDocument($store->document());
 	logCheck(SyslogPolicy::fromRecord($objectPolicy->record())->record() === $objectPolicy->record(),'Approved objects were not reproducible.');
-	$config = SyslogConfiguration::render($objectPolicy);
+	$config = SyslogConfiguration::render($objectPolicy->withObjectsConfirmed(true));
 	logCheck(!str_contains($config,'flush-lines(1)') && str_contains($config,"\nlog { source(_DEFAULT); destination(_DEFAULT); };\ndestination d_remote { network("),'Options or default objects were rendered wrongly.');
 	logCheck(strpos($config,"\ndestination d_remote ") < strpos($config,"\nfilter f_err ") && strpos($config,"\nfilter f_err ") < strpos($config,"\nlog { source(s_files)")
 		&& str_contains($config,"\nsource s_files { file(\"/var/log/app.log\"); };\n") && str_contains($config,'source _DEFAULT { internal();'),'Objects were not sorted by type and name or lacked the closing semicolon.');

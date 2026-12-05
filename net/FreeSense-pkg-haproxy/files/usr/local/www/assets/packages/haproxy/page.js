@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {addButton, toolbar, toolbarFill, emptyState} from '/assets/shared/ui.js';
-import {editorDialog, iconButton, pillTabs, rowActions, rowCommand} from '/assets/shared/settings-form.js';
+import {editorDialog, gateRawFields, iconButton, pillTabs, rowActions, rowCommand} from '/assets/shared/settings-form.js';
 import {message as translated} from '/assets/shared/language.js';
 
 const SAVED = 'Changes saved. Apply the saved settings to restart HAProxy with them.';
@@ -96,6 +96,7 @@ function recordForm(context, layout, revision, suggestions, host) {
 		submit: descriptor.label, api: context.api, signal: context.signal, sections: sections(layout, tuned, false),
 		alwaysSubmit: Object.keys(tuned.fields).filter(name => name !== 'revision'), textareas: textareasOf(layout),
 		saved: () => context.saved(SAVED)});
+	gateRawFields(host, context.detail.values.advanced, tuned, false);
 }
 
 function listForm(context, layout, revision, suggestions, host) {
@@ -114,6 +115,7 @@ function listForm(context, layout, revision, suggestions, host) {
 		context.settingsForm(body, {operation: 'package.' + id + '.' + layout.save, descriptor: tuned, values, title: translated(entry ? 'Edit ' : 'Add ') + item,
 			submit: descriptor.label, api: context.api, signal: context.signal, sections: sections(layout, tuned, Boolean(entry)),
 			alwaysSubmit: Object.keys(tuned.fields).filter(name => name !== 'revision'), textareas: textareasOf(layout), saved: done});
+		gateRawFields(body, context.detail.values.advanced, tuned, false);
 		if (entry) hideId(body);
 	});
 	const section = element('section');

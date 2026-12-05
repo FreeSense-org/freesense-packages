@@ -7,6 +7,9 @@
 		"plural": "one_other",
 		"version": 1
 	},
+	"The user parameters are saved but not used until a holder of the Zabbix Agent advanced privilege confirms them.": "Die Benutzerparameter sind gespeichert, werden aber erst verwendet, wenn ein Inhaber des erweiterten Zabbix-Agent-Rechts sie bestätigt.",
+	"Confirming user parameters needs the Zabbix Agent advanced privilege.": "Das Bestätigen von Benutzerparametern erfordert das erweiterte Zabbix-Agent-Recht.",
+	"Confirm the user parameters as they are saved? The agent runs them as shell commands.": "Die Benutzerparameter in der gespeicherten Form bestätigen? Der Agent führt sie als Shell-Befehle aus.",
 	"Zabbix Agent 7.0 LTS": "Zabbix Agent 7.0 LTS",
 	"Zabbix Agent Host Monitor Daemon": "Zabbix-Agent-Hostüberwachungsdaemon",
 	"Start Agents": "Agenten starten",

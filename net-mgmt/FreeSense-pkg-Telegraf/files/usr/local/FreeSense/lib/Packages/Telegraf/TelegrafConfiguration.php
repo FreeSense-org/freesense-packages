@@ -3,8 +3,25 @@ declare(strict_types=1);
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 namespace FreeSense\Packages\Telegraf;
 
+use FreeSense\Http\Packages\RawGate;
+
 final readonly class TelegrafConfiguration {
-	public function __construct(private TelegrafCredentials $credentials) {}
+	private RawGate $gate;
+
+	public function __construct(private TelegrafCredentials $credentials, ?RawGate $gate = null) { $this->gate = $gate ?? Raw::gate(); }
+
+	/** Whether the raw configuration is present and confirmed on this appliance, so the renderer emits it. */
+	public function rawRendered(TelegrafPolicy $policy): bool {
+		$items = Raw::items($policy->record());
+		return $items !== [] && $this->gate->trusted($items);
+	}
+
+	/** @return list<string> what is left out of the generated file */
+	public function issues(TelegrafPolicy $policy): array {
+		$items = Raw::items($policy->record());
+		return $items !== [] && !$this->gate->trusted($items)
+			? ['The additional configuration is not confirmed on this appliance and is left out. A user with the Telegraf advanced privilege must confirm it.'] : [];
+	}
 
 	public static function inputs(TelegrafPolicy $policy): array {
 		$names = ['cpu','disk','diskio','mem','net','processes','swap','system'];
@@ -51,7 +68,7 @@ final readonly class TelegrafConfiguration {
 				'timeout = "8s"', 'use_batch_format = true', 'data_format = "influx"');
 		}
 		// Operator-written directives follow the generated sections, as on the pinned release; the stock config check validates them.
-		if ($settings['rawConfig'] !== '') array_push($lines, '# Additional Raw Options', rtrim(str_replace("\r\n","\n",$settings['rawConfig'])));
+		if ($this->rawRendered($policy)) array_push($lines, '# Additional Raw Options', rtrim(str_replace("\r\n","\n",$settings['rawConfig'])));
 		return implode("\n",$lines) . "\n";
 	}
 

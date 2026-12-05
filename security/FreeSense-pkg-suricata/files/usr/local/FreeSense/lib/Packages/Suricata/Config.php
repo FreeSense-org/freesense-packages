@@ -220,6 +220,10 @@ final readonly class Config {
 				$error = Spec::problem($def, $row[$key]);
 				self::ensure($error === null, $key, (string)$error);
 			}
+			foreach (['http_log_socket', 'eve_output_socket', 'suricata_telegraf_unix_socket_name'] as $key) {
+				self::ensure(Text::socketName($row[$key]), $key, 'Enter a file name only: no slash and no "..".');
+			}
+			self::ensure(Text::logSubdirectory($row['file_store_logdir']), 'file_store_logdir', 'Use a directory below ' . Paths::LOG_DIR . '/.');
 			self::ensure(array_all(Text::lines($row['configpassthru']), static fn(string $l): bool => preg_match('/\A[A-Za-z][A-Za-z0-9_.-]*: ?[^\x00-\x1f]{0,200}\z/D', $l) === 1), 'configpassthru',
 				'Each pass-through line is "name: value".');
 			self::ensure(!$row['blockoffenders'] || ($row['enable_eve_log'] && $row['eve_log_alerts'] && $row['eve_output_type'] === 'regular'), 'blockoffenders',

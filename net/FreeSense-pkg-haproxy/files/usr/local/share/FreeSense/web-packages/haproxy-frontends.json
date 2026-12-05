@@ -6,6 +6,20 @@
     "area": "packages.haproxy",
     "pagePath": "/services/haproxy/frontends",
     "module": "haproxy",
+    "rawFields": [
+        "advanced",
+        "advanced_bind",
+        "dcertadv",
+        "ssl_crtlist_advanced",
+        "sslsnifilter",
+        "advanced_backend",
+        "extaddr_advanced",
+        "ha_servers.advanced",
+        "custom action",
+        "custom acl",
+        "luascript",
+        "writetodisk"
+    ],
     "tab": {
         "group": "haproxy",
         "label": "Frontend",

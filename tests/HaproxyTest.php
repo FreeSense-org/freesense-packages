@@ -283,6 +283,7 @@ try {
 
 	// Raw directives and Lua: a separate strong grant, confirmed content only, never from an import.
 	hpCheck(isset(PrivilegeCatalog::STRONG[Raw::GRANT]) && PrivilegeCatalog::standard()->known(Raw::GRANT) && PrivilegeCatalog::standard()->warning(Raw::GRANT) !== null, 'the strong grant is in the catalogue');
+	hpCheck(Raw::GRANT === \FreeSense\Http\Packages\RawGate::grantFor('page-services-haproxy') && (new RawTrust())->gate()->grant === Raw::GRANT, 'HAProxy uses the shared gate and its derived grant');
 	$ordinary = hpIdentity(['page-system-restapi-keys', 'page-services-haproxy']);
 	$all = hpIdentity(['page-system-restapi-keys', 'page-services-haproxy', ...array_filter(PrivilegeCatalog::standard()->ids(), static fn(string $id): bool => str_starts_with($id, 'page-') && !isset(PrivilegeCatalog::STRONG[$id])), 'page-all']);
 	$holder = hpIdentity(['page-system-restapi-keys', 'page-services-haproxy', Raw::GRANT]);

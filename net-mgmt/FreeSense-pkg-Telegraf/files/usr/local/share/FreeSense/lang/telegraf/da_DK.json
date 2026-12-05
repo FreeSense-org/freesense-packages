@@ -46,5 +46,9 @@
 	"Additional configuration": "Yderligere konfiguration",
 	"Enter each ping host once.": "Angiv hver ping-vært kun én gang.",
 	"The additional configuration is text without control characters.": "Den yderligere konfiguration er tekst uden kontroltegn.",
-	"Certificate verification can only be skipped for an HTTPS collector.": "Certifikatkontrol kan kun springes over for en HTTPS-indsamler."
+	"Certificate verification can only be skipped for an HTTPS collector.": "Certifikatkontrol kan kun springes over for en HTTPS-indsamler.",
+	"Confirm the additional configuration as it is saved? Telegraf runs it as its service account and an exec input runs commands.": "Bekræft den ekstra konfiguration, som den er gemt? Telegraf kører den som sin tjenestekonto, og et exec-input kører kommandoer.",
+	"The additional configuration is read-only without the Telegraf advanced privilege.": "Den ekstra konfiguration er skrivebeskyttet uden den avancerede Telegraf-rettighed.",
+	"The additional configuration is not confirmed on this appliance and is left out. A user with the Telegraf advanced privilege must confirm it.": "Den ekstra konfiguration er ikke bekræftet på denne enhed og udelades. En bruger med den avancerede Telegraf-rettighed skal bekræfte den.",
+	"Confirming the additional configuration needs the Telegraf advanced privilege.": "Bekræftelse af den ekstra konfiguration kræver den avancerede Telegraf-rettighed."
 }

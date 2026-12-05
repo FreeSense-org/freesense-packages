@@ -1,3 +1,4 @@
+FreeSense/lib/Packages/Telegraf/Raw.php
 FreeSense/lib/Packages/Telegraf/Settings.php
 FreeSense/lib/Packages/Telegraf/TelegrafConfiguration.php
 FreeSense/lib/Packages/Telegraf/TelegrafCredentials.php

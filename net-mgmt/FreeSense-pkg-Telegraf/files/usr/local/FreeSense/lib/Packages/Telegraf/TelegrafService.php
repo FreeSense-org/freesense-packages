@@ -7,6 +7,7 @@ use Closure;
 use DOMDocument;
 use DomainException;
 use FreeSense\Config\{ConfigurationStore,PrivateFile};
+use FreeSense\Http\Packages\RawGate;
 use RuntimeException;
 use Throwable;
 
@@ -16,10 +17,10 @@ final readonly class TelegrafService {
 	private Closure $observe;
 	private Closure $change;
 
-	public function __construct(?ConfigurationStore $store = null, ?Closure $observe = null, ?Closure $change = null) {
+	public function __construct(?ConfigurationStore $store = null, ?Closure $observe = null, ?Closure $change = null, ?RawGate $gate = null) {
 		$store ??= new ConfigurationStore('/cf/conf/freesense');
 		$this->file = $store->directory . '/telegraf-approved.json';
-		$runtime = new TelegrafRuntime($store);
+		$runtime = new TelegrafRuntime($store,$gate);
 		$this->observe = $observe ?? $runtime->observe(...);
 		$this->change = $change ?? $runtime->reconcile(...);
 	}

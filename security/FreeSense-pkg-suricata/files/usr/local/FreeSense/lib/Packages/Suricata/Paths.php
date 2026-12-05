@@ -8,6 +8,8 @@ final readonly class Paths {
 	public const string BINARY = '/usr/local/bin/suricata';
 	public const string ENGINE_CONFIG = '/usr/local/etc/suricata';
 	public const string HELPER = '/usr/local/sbin/freesense-pf-table';
+	/** The directory below which the instance logs and every configured log path live. */
+	public const string LOG_DIR = '/var/log/suricata';
 
 	public function __construct(public string $root = '') {}
 
@@ -17,10 +19,12 @@ final readonly class Paths {
 	public function blocked(): string { return $this->db() . '/blocked.json'; }
 	public function offsets(): string { return $this->db() . '/alert_offsets.json'; }
 	public function instance(string $uuid): string { return $this->db() . '/instances/' . $uuid; }
-	public function log(): string { return $this->root . '/var/log/suricata'; }
+	public function log(): string { return $this->root . self::LOG_DIR; }
 	public function updateLog(): string { return $this->log() . '/suricata_rules_update.log'; }
 	public function run(): string { return $this->root . '/var/run/freesense-suricata'; }
 	public function state(string $uuid): string { return $this->run() . '/' . $uuid; }
+	/** The record of who confirmed the raw pass-through text (see {@see Raw}); a private file outside the configuration. */
+	public function rawTrust(): string { return $this->root . '/var/db/freesense-suricata/raw-trust.json'; }
 	public function lock(): string { return $this->root . '/var/run/freesense-suricata.lock'; }
 
 	/** The log directory of an interface instance, named after its device and instance number. */

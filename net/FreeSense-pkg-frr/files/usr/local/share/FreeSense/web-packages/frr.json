@@ -9,6 +9,9 @@
     "menu": "Services",
     "menuTitle": "FRR Global/Zebra",
     "menuGroup": "routing",
+    "rawFields": [
+        "frr"
+    ],
     "operations": {
         "saveGlobal": {
             "path": "global",
@@ -682,6 +685,18 @@
                     "required": true
                 }
             }
+        },
+        "confirmAdvanced": {
+            "path": "confirm-advanced",
+            "label": "Confirm advanced content",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            },
+            "confirmation": "Confirm the raw routing configuration as it is saved? FRR runs it as root."
         },
         "restart": {
             "path": "restart",

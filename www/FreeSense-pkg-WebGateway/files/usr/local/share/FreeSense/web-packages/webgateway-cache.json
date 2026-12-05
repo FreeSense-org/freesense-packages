@@ -10,6 +10,9 @@
     "module": "webgateway-cache",
     "provider": "FreeSense\\Packages\\WebGateway\\CachePage",
     "pageGrant": "page-services-webgateway",
+    "rawFields": [
+        "custom_options"
+    ],
     "area": "packages.webgateway-cache",
     "operations": {
         "save": {
@@ -131,6 +134,18 @@
                     "maxBytes": 16384
                 }
             }
+        },
+        "confirmAdvanced": {
+            "path": "confirm-advanced",
+            "label": "Confirm advanced content",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            },
+            "confirmation": "Confirm the expert directives as they are saved? Squid runs them as part of its configuration."
         }
     }
 }

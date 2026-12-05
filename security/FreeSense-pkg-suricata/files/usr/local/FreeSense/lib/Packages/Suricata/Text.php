@@ -44,6 +44,19 @@ final class Text {
 		return preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,95}\z/D', $name) === 1;
 	}
 
+	/** A bare socket name: a file name without a slash or a `..`; empty means the default. */
+	public static function socketName(string $name): bool {
+		return $name === '' || (self::fileName($name) && !str_contains($name, '..'));
+	}
+
+	/** A directory below the package log directory (`/var/log/suricata/...`): plain segments only, no `.` or `..`; empty means the default. */
+	public static function logSubdirectory(string $path): bool {
+		$prefix = Paths::LOG_DIR . '/';
+		if ($path === '') return true;
+		if (!str_starts_with($path, $prefix) || strlen($path) > 256) return false;
+		return array_all(explode('/', substr($path, strlen($prefix))), static fn(string $s): bool => self::fileName($s) && !str_contains($s, '..'));
+	}
+
 	/** One line of a rule action word. */
 	public static function action(string $action): bool {
 		return in_array($action, ['alert', 'drop', 'reject', 'pass'], true);

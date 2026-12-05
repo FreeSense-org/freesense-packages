@@ -6,6 +6,9 @@
   "module": "zabbix-agent",
   "provider": "FreeSense\\Packages\\ZabbixAgent\\Settings",
   "pageGrant": "page-services-zabbix-agent",
+  "rawFields": [
+    "userParameters"
+  ],
   "area": "packages.zabbix-agent",
   "serviceLabel": "Zabbix Agent Host Monitor Daemon",
   "operations": {
@@ -266,6 +269,19 @@
         }
       },
       "confirmation": "Apply the reviewed passive monitoring servers and listener addresses?"
+    },
+    "confirmAdvanced": {
+      "path": "confirm-advanced",
+      "label": "Confirm advanced content",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      },
+      "confirmation": "Confirm the user parameters as they are saved? The agent runs them as shell commands."
     }
   }
 }

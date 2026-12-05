@@ -51,10 +51,12 @@ final class AgentConfiguration {
 		if ($settings['tlsCert'] !== '') array_push($lines,'TLSCertFile='.self::materialPath($slot,'cert'),'TLSKeyFile='.self::materialPath($slot,'key'));
 		if ($settings['tlsPskIdentity'] !== '' && $policy->usesPsk()) $lines[] = 'TLSPSKIdentity='.$settings['tlsPskIdentity'];
 		if ($policy->usesPsk()) $lines[] = 'TLSPSKFile='.self::materialPath($slot,'psk');
+		// User parameters are shell commands: they are emitted only while a holder confirmed exactly this content (Raw, RawGate).
+		$user = $policy->rawTrusted ? $settings['userParameters'] : [];
 		foreach (self::ITEMS as $item) $lines[] = 'AllowKey='.$item;
-		foreach ($settings['userParameters'] as $row) $lines[] = 'AllowKey='.$row['key'];
+		foreach ($user as $row) $lines[] = 'AllowKey='.$row['key'];
 		$lines[] = 'DenyKey=*';
-		foreach ($settings['userParameters'] as $row) $lines[] = 'UserParameter='.$row['key'].','.$row['command'];
+		foreach ($user as $row) $lines[] = 'UserParameter='.$row['key'].','.$row['command'];
 		return implode("\n",$lines)."\n";
 	}
 }

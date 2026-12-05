@@ -56,5 +56,10 @@
 	"Choose a current certificate manager entry for the receiver.": "Vælg en aktuel post i certifikathåndteringen.",
 	"A certificate selected for the receiver is no longer in the certificate manager.": "Et certifikat valgt til modtageren findes ikke længere i certifikathåndteringen.",
 	"Invalid saved Syslog-ng objects.": "Ugyldige gemte Syslog-ng-objekter.",
-	"Expected a saved Syslog-ng object.": "Et gemt Syslog-ng-objekt var forventet."
+	"Expected a saved Syslog-ng object.": "Et gemt Syslog-ng-objekt var forventet.",
+	"Confirm the custom objects as they are saved? Syslog-ng runs them as root.": "Bekræft de brugerdefinerede objekter, som de er gemt? Syslog-ng kører dem som root.",
+	"Confirming custom objects needs the Syslog-ng advanced privilege.": "Bekræftelse af brugerdefinerede objekter kræver den avancerede Syslog-ng-rettighed.",
+	"Syslog-ng settings or interfaces changed. Reload before confirming.": "Syslog-ng-indstillinger eller grænseflader er ændret. Genindlæs før bekræftelse.",
+	"The custom objects are not used until a holder of the advanced privilege confirms them.": "De brugerdefinerede objekter bruges først, når en indehaver af den avancerede rettighed bekræfter dem.",
+	"Custom objects are read-only without the Syslog-ng advanced privilege.": "Brugerdefinerede objekter er skrivebeskyttede uden den avancerede Syslog-ng-rettighed."
 }

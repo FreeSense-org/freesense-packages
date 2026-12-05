@@ -10,6 +10,7 @@ use FreeSense\Network\Interfaces\InterfaceBinding;
 use FreeSense\System\AtomicTextFile;
 use FreeSense\System\CommandOutput;
 use FreeSense\Config\PrivateFile;
+use FreeSense\Http\Packages\RawGate;
 use RuntimeException;
 
 /**
@@ -18,12 +19,13 @@ use RuntimeException;
  */
 final readonly class Service {
 	public const string ETC = '/usr/local/etc/frr';
+	public const string WAITING = 'FRR applied the saved configuration without the raw configuration, which is waiting for confirmation.';
 	public const string RC_CONF = '/usr/local/etc/rc.conf.d/frr';
 	private Closure $run;
 
 	/** @param ?Closure(list<string>): int $run runs an absolute command and returns its exit code */
 	public function __construct(private string $etc = self::ETC, private string $rcConf = self::RC_CONF, ?Closure $run = null, private ?Closure $running = null,
-		private string $rcScript = '/usr/local/etc/rc.d/frr', private string $setkey = '/sbin/setkey', private string $keyDirectory = '/var/db/freesense-frr') {
+		private string $rcScript = '/usr/local/etc/rc.d/frr', private string $setkey = '/sbin/setkey', private string $keyDirectory = '/var/db/freesense-frr', private ?RawGate $gate = null) {
 		$this->run = $run ?? static function (array $argv): int {
 			if (!is_executable($argv[0])) {
 				throw new RuntimeException('A required FRR program is not installed.');
@@ -41,7 +43,7 @@ final readonly class Service {
 		return $data;
 	}
 
-	private static function renderer(DOMDocument $doc): Renderer {
+	private static function renderer(DOMDocument $doc, bool $raw): Renderer {
 		$path = new DOMXPath($doc);
 		$text = static fn(string $query): string => trim((string)$path->evaluate('string(' . $query . ')'));
 		$hostname = $text('/*/system/hostname') ?: 'freesense';
@@ -69,17 +71,20 @@ final readonly class Service {
 				$gateways[$name] = $address;
 			}
 		}
-		$raw = [];
+		$rawText = [];
 		foreach (['zebra', 'bgpd', 'ospfd', 'ospf6d', 'ripd', 'bfdd'] as $daemon) {
-			$raw[$daemon] = Store::rawDaemon($doc, $daemon);
+			$rawText[$daemon] = $raw ? Store::rawDaemon($doc, $daemon) : '';
 		}
 		$context = Context::fromDocument($doc);
 		$data = self::data($doc);
+		if (!$raw) {
+			$data['raw']['frr'] = '';
+		}
 		foreach (Spec::forms() as $id => $form) {
 			$clean = static fn(array $record): array => Editor::normalize($form['fields'], $record, $context);
 			$data[$id] = $form['kind'] === 'record' ? $clean($data[$id]) : array_map($clean, $data[$id]);
 		}
-		return new Renderer($data, $devices, $raw, $domain === '' ? $hostname : $hostname . '.' . $domain, $addresses, $gateways);
+		return new Renderer($data, $devices, $rawText, $domain === '' ? $hostname : $hostname . '.' . $domain, $addresses, $gateways);
 	}
 
 	/** Only the integrated configuration needs to be readable by the routing daemons. */
@@ -96,16 +101,22 @@ final readonly class Service {
 		}
 	}
 
-	/** @return array{conf:?string,rc:string,daemons:list<string>} what apply() writes, without writing it */
-	public static function plan(DOMDocument $doc): array {
-		$renderer = self::renderer($doc);
+	/** Whether the raw content of the document may be rendered: there is none, or a holder confirmed exactly this content on this appliance. */
+	public static function rawTrusted(DOMDocument $doc, ?RawGate $gate = null): bool {
+		return ($gate ?? Raw::gate())->trusted(Raw::items($doc));
+	}
+
+	/** @return array{conf:?string,rc:string,daemons:list<string>,md5:array,skipped:bool} what apply() writes, without writing it; unconfirmed raw content is left out */
+	public static function plan(DOMDocument $doc, ?RawGate $gate = null): array {
+		$trusted = self::rawTrusted($doc, $gate);
+		$renderer = self::renderer($doc, $trusted);
 		$daemons = $renderer->daemons();
 		$rc = $daemons === [] ? '' : "frr_enable=\"YES\"\nfrr_vtysh_boot=\"YES\"\n";
 		foreach ($renderer->modules() as $daemon => $flags) {
 			$rc .= $daemon . '_flags="' . $flags . "\"\n";
 		}
 		return ['conf' => $renderer->render(), 'rc' => $daemons === [] ? '' : $rc . 'frr_daemons="' . implode(' ', $daemons) . "\"\n", 'daemons' => $daemons,
-			'md5' => $daemons === [] ? ['', ''] : $renderer->tcpMd5()];
+			'md5' => $daemons === [] ? ['', ''] : $renderer->tcpMd5(), 'skipped' => !$trusted];
 	}
 
 	/**
@@ -113,7 +124,7 @@ final readonly class Service {
 	 * arguments changed, otherwise reload in place.
 	 */
 	public function apply(DOMDocument $doc, bool $forceRestart = false): string {
-		$plan = self::plan($doc);
+		$plan = self::plan($doc, $this->gate);
 		if (!is_dir($this->etc) && !mkdir($this->etc, 0750, true)) {
 			throw new RuntimeException('Cannot create the FRR configuration directory.');
 		}
@@ -165,10 +176,10 @@ final readonly class Service {
 			}
 			(new AtomicTextFile())->write($this->rcConf, $plan['rc']);
 			$this->execute([$this->rcScript, 'onerestart']);
-			return 'FRR restarted with the saved configuration.';
+			return $plan['skipped'] ? self::WAITING : 'FRR restarted with the saved configuration.';
 		}
 		$this->execute(['/usr/local/sbin/frr-reload']);
-		return 'FRR reloaded the saved configuration.';
+		return $plan['skipped'] ? self::WAITING : 'FRR reloaded the saved configuration.';
 	}
 
 	/** Stop the daemons and take the rc settings away (package removal). */

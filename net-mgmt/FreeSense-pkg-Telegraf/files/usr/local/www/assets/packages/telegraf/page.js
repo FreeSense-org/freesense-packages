@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm} from '/assets/shared/commands.js';
-import {card, choices, el, errorOutput, formActions, hint, labeled, panel} from '/assets/shared/settings-form.js';
+import {card, choices, el, errorOutput, formActions, gateRawFields, hint, labeled, panel} from '/assets/shared/settings-form.js';
 import {message as translated} from '/assets/shared/language.js';
 
 const labels = {
@@ -115,6 +115,7 @@ function editor(target, values, descriptor, api, signal, saved) {
 	submit.disabled = true;
 	form.append(formActions(submit));
 	target.append(form);
+	gateRawFields(form, values.advanced, descriptor);
 	registerForm(form, {descriptor, computed, signal, async execute(body) {
 		await api.request(descriptor.path, {method: descriptor.method, command: 'package.telegraf.save', body, signal});
 		if (!signal.aborted) await saved('Telegraf draft saved.');
@@ -149,6 +150,15 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 		...(values.output === 'influxdb' ? [['Database', values.database], ['Transport', labels.transport[values.transport]]]
 			: [['Prefix', values.prefix], ['Timeout', values.timeout + ' seconds']])
 	]));
+	if (values.advanced && !values.advanced.held) {
+		target.append(el('p', translated('The additional configuration is read-only without the Telegraf advanced privilege.')));
+	}
+	for (const issue of values.issues ?? []) target.append(el('p', translated(issue)));
+	const confirm = operations['package.telegraf.confirmAdvanced'];
+	if (confirm && values.advanced?.held && values.advanced.present && !values.advanced.confirmed) {
+		settingsForm(target, {operation: 'package.telegraf.confirmAdvanced', descriptor: confirm, values: {revision: values.revision}, title: 'Confirm advanced content',
+			submit: confirm.label, api, signal, danger: true, saved: () => saved('The advanced content is confirmed. Apply the saved settings to use it.')});
+	}
 	const apply = operations['package.telegraf.apply'];
 	if (apply) settingsForm(target, {operation: 'package.telegraf.apply', descriptor: apply, values,
 		title: 'Apply saved settings', submit: 'Apply', api, signal, saved: () => saved('Telegraf settings applied.')});

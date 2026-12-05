@@ -8,6 +8,7 @@ use DOMElement;
 use FreeSense\Config\JsonInput;
 use FreeSense\Config\XmlFields;
 use FreeSense\Http\Packages\PackageRegistration;
+use FreeSense\Http\Packages\RawGate;
 use FreeSense\Network\Interfaces\InterfaceBinding;
 use FreeSense\Network\IpLiteral;
 use FreeSense\Validation\InvalidField;
@@ -29,7 +30,12 @@ final readonly class ProxyPolicy {
 		'server','serverport','hostname','listenip','listenport','proxymode','configfrequency','trappertimeout','starttrappers','startsnmptrapper',
 		'snmptrapperfile','sourceip','vaulttoken','vaulturl','vaultdbpath','vaulttlscertfile','vaulttlskeyfile','socketdir','enableremotecommands'];
 
-	private function __construct(public array $settings, public array $listeners) {}
+	private function __construct(public array $settings, public array $listeners, public bool $rawTrusted = false) {}
+
+	/** This policy with its raw content (advancedParams) released for rendering or withheld; a policy is withheld unless a holder confirmed its content. */
+	public function withTrust(bool $trusted): self { return new self($this->settings,$this->listeners,$trusted); }
+
+	public function trusting(RawGate $gate): self { return $this->withTrust($gate->trusted(Raw::items($this->settings))); }
 
 	public function usesPsk(): bool { return self::pskMode($this->settings); }
 	public function usesCertificate(): bool { return self::certMode($this->settings); }

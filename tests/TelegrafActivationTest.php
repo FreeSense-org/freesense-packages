@@ -6,7 +6,7 @@ use FreeSense\Packages\Telegraf\{Settings,TelegrafConfiguration,TelegrafCredenti
 
 require dirname(__DIR__,2) . '/freesense/src/usr/local/FreeSense/autoload.php';
 $lib = dirname(__DIR__) . '/net-mgmt/FreeSense-pkg-Telegraf/files/usr/local/FreeSense/lib/Packages/Telegraf';
-foreach (['TelegrafPolicy','TelegrafCredentials','Settings','TelegrafConfiguration','TelegrafWriter','TelegrafRuntime','TelegrafService'] as $name) require "$lib/$name.php";
+foreach (['Raw','TelegrafPolicy','TelegrafCredentials','Settings','TelegrafConfiguration','TelegrafWriter','TelegrafRuntime','TelegrafService'] as $name) require "$lib/$name.php";
 
 function checkExport(bool $ok, string $why): void { if (!$ok) throw new RuntimeException($why); }
 function refuseExport(callable $call, string $expected): void {

@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {addButton, tab, toolbar, toolbarFill, emptyState, tabs} from '/assets/shared/ui.js';
-import {editorDialog, iconButton, linkTabs, pillTabs, rowActions, rowCommand} from '/assets/shared/settings-form.js';
+import {editorDialog, gateRawFields, iconButton, linkTabs, pillTabs, rowActions, rowCommand} from '/assets/shared/settings-form.js';
 import {message as translated} from '/assets/shared/language.js';
 
 const glyphs = {frr: 'routing', 'frr-bgp': 'routing', 'frr-ospf': 'routing', 'frr-ospf6': 'routing', 'frr-rip': 'routing', 'frr-bfd': 'routing', 'frr-status': 'status'};
@@ -60,7 +60,7 @@ function hideId(host) {
 	id.closest('[data-field]')?.setAttribute('hidden', '');
 }
 
-function recordForm(context, id, layout, revision, suggestions, host) {
+function recordForm(context, id, layout, revision, suggestions, host, advanced) {
 	const command = 'package.' + context.detail.id + '.' + layout.save;
 	const descriptor = context.operations[command];
 	if (!descriptor) return;
@@ -69,6 +69,7 @@ function recordForm(context, id, layout, revision, suggestions, host) {
 		submit: descriptor.label, api: context.api, signal: context.signal, sections: sections(layout, tuned, false),
 		alwaysSubmit: Object.keys(tuned.fields).filter(name => name !== 'revision'), textareas: ['frr'],
 		saved: () => context.saved('Changes saved. Apply the saved settings to update the running routing daemons.')});
+	gateRawFields(host, advanced, tuned);
 }
 
 function listForm(context, id, layout, revision, suggestions, host) {
@@ -128,7 +129,7 @@ function configuration(context) {
 	const host = element('div');
 	target.append(host);
 	const layout = values.forms[chosen];
-	if (layout.kind === 'record') recordForm(context, chosen, layout, values.revision, values.suggestions, host);
+	if (layout.kind === 'record') recordForm(context, chosen, layout, values.revision, values.suggestions, host, values.advanced);
 	else listForm(context, chosen, layout, values.revision, values.suggestions, host);
 	const apply = context.operations['package.' + detail.id + '.apply'];
 	const footer = element('div');
@@ -137,6 +138,12 @@ function configuration(context) {
 		context.settingsForm(footer, {operation: 'package.' + detail.id + '.apply', descriptor: apply, values: {revision: values.revision}, title: translated('Apply saved settings'),
 			submit: apply.label, api: context.api, signal: context.signal, saved: receipt => context.saved(receipt?.message ?? 'Settings applied.')});
 	}
+	const confirm = context.operations['package.' + detail.id + '.confirmAdvanced'];
+	if (confirm && values.advanced?.held && values.advanced.present && !values.advanced.confirmed) {
+		context.settingsForm(footer, {operation: 'package.' + detail.id + '.confirmAdvanced', descriptor: confirm, values: {revision: values.revision}, title: translated('Confirm advanced content'),
+			submit: confirm.label, api: context.api, signal: context.signal, danger: true, saved: () => context.saved('The advanced content is confirmed. Apply the saved settings to use it.')});
+	}
+	for (const issue of values.issues ?? []) footer.append(element('p', translated(issue), 'quiet'));
 	const restart = context.operations['package.' + detail.id + '.restart'];
 	if (restart && chosen === 'global') {
 		context.settingsForm(footer, {operation: 'package.' + detail.id + '.restart', descriptor: restart, values: {revision: values.revision}, title: translated('Force Service Restart'),

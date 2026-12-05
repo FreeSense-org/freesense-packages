@@ -5,7 +5,7 @@ use FreeSense\Packages\Frr\{Editor,Service,StatusPage,Store};
 use FreeSense\Validation\InvalidField;
 
 require dirname(__DIR__, 2) . '/freesense/src/usr/local/FreeSense/autoload.php';
-foreach (glob(dirname(__DIR__) . '/net/FreeSense-pkg-frr/files/usr/local/FreeSense/lib/Packages/Frr/{Service,Store,Context,Renderer,Spec,Editor,Rules,StatusPage}.php', GLOB_BRACE) as $file) {
+foreach (glob(dirname(__DIR__) . '/net/FreeSense-pkg-frr/files/usr/local/FreeSense/lib/Packages/Frr/{Service,Store,Context,Raw,Renderer,Spec,Editor,Rules,StatusPage}.php', GLOB_BRACE) as $file) {
 	require_once $file;
 }
 

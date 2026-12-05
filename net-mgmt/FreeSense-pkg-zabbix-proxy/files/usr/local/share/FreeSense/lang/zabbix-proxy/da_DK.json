@@ -8,6 +8,9 @@
 		"status": "machine",
 		"version": 1
 	},
+	"The advanced parameters are saved but not used until a holder of the Zabbix Proxy advanced privilege confirms them.": "De avancerede parametre er gemt, men bruges først, når en indehaver af den avancerede Zabbix Proxy-rettighed bekræfter dem.",
+	"Confirming advanced parameters needs the Zabbix Proxy advanced privilege.": "Bekræftelse af avancerede parametre kræver den avancerede Zabbix Proxy-rettighed.",
+	"Confirm the advanced parameters as they are saved? They are written to the proxy configuration.": "Bekræft de avancerede parametre, som de er gemt? De skrives til proxykonfigurationen.",
 	"Zabbix Proxy 7.0 LTS": "Zabbix Proxy 7.0 LTS",
 	"Zabbix Proxy Collection Daemon": "Zabbix Proxy-indsamlingsdæmon",
 	"Zabbix Proxy status": "Status for Zabbix Proxy",

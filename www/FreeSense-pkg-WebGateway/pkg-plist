@@ -11,6 +11,7 @@ FreeSense/lib/Packages/WebGateway/IdentityPage.php
 FreeSense/lib/Packages/WebGateway/ListenersPage.php
 FreeSense/lib/Packages/WebGateway/PoliciesPage.php
 FreeSense/lib/Packages/WebGateway/ProxyProcess.php
+FreeSense/lib/Packages/WebGateway/Raw.php
 FreeSense/lib/Packages/WebGateway/Renderer.php
 FreeSense/lib/Packages/WebGateway/Rules.php
 FreeSense/lib/Packages/WebGateway/Service.php

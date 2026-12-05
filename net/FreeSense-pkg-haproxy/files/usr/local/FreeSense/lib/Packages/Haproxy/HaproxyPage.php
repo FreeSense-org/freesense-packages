@@ -29,7 +29,7 @@ abstract class HaproxyPage implements IdentityAwarePackagePage {
 
 	/** Whether the caller holds the grant for raw directives and Lua. */
 	protected function mayAdvanced(): bool {
-		return $this->identity?->holdsStrong(Raw::GRANT) === true;
+		return $this->trust()->gate()->held($this->identity);
 	}
 
 	/** The page id of {@see Spec}: haproxy, haproxy-frontends, haproxy-backends or haproxy-files. */
@@ -104,8 +104,7 @@ abstract class HaproxyPage implements IdentityAwarePackagePage {
 		}
 		return ['revision' => self::revision($doc), 'page' => $this->page(), 'forms' => $forms, 'suggestions' => $suggestions, 'catalog' => $this->catalog(),
 			'master' => Service::enabled($doc), 'service' => PHP_OS === 'FreeBSD' ? $this->service()->status($doc) : ['state' => 'unavailable', 'running' => false],
-			'advanced' => ['grant' => Raw::GRANT, 'held' => $this->mayAdvanced(), 'present' => Raw::items(Service::data($doc)) !== [],
-				'confirmed' => $this->trust()->trusted(Service::data($doc)), 'confirmedBy' => $this->trust()->confirmedBy(), 'fields' => Raw::fieldNames()],
+			'advanced' => $this->trust()->gate()->status(Raw::items(Service::data($doc)), $this->identity, Raw::fieldNames()),
 			'issues' => (new Renderer(Service::data($doc), $context, new Material(), '/', null, rawConfirmed: $this->trust()->trusted(Service::data($doc))))->render()->issues];
 	}
 
@@ -126,10 +125,8 @@ abstract class HaproxyPage implements IdentityAwarePackagePage {
 		}
 		unset($fields['revision']);
 		if ($operation === 'confirmAdvanced') {
-			if (!$this->mayAdvanced()) {
-				throw new PackageRefused('Confirming raw directives and Lua needs the HAProxy advanced privilege.');
-			}
-			$this->trust()->confirm(Service::data($doc), $this->identity->username);
+			$by = $this->trust()->gate()->requireHolder($this->identity, 'Confirming raw directives and Lua needs the HAProxy advanced privilege.');
+			$this->trust()->confirm(Service::data($doc), $by);
 			return ['revision' => self::revision($doc), 'confirmed' => true];
 		}
 		if ($operation === 'apply') {
@@ -144,7 +141,7 @@ abstract class HaproxyPage implements IdentityAwarePackagePage {
 				$wasTrusted = $this->trust()->trusted($before);
 				$raw = $this->mayAdvanced();
 				$form['kind'] === 'record' ? Editor::saveRecord($doc, $fields, $raw) : Editor::saveEntry($doc, $id, $fields, $raw);
-				$this->keepTrust($before, Service::data($doc), $wasTrusted, $raw);
+				$this->keepTrust($before, Service::data($doc), $wasTrusted);
 				return ['revision' => self::revision($doc), 'saved' => true];
 			}
 			if ($form['kind'] !== 'list') {
@@ -167,23 +164,15 @@ abstract class HaproxyPage implements IdentityAwarePackagePage {
 			} else {
 				continue;
 			}
-			$this->keepTrust($before, Service::data($doc), $wasTrusted, $this->mayAdvanced());
+			$this->keepTrust($before, Service::data($doc), $wasTrusted);
 			return ['revision' => self::revision($doc), 'saved' => true];
 		}
 		throw new InvalidArgumentException('Unknown HAProxy operation.');
 	}
 
-	/**
-	 * A save keeps the confirmation of the raw content only when the content was confirmed before it and either a holder of the grant made the
-	 * change or nothing was added. A holder's save never confirms content that was waiting for confirmation (for example from an import).
-	 */
-	private function keepTrust(array $before, array $after, bool $wasTrusted, bool $holder): void {
-		if (!$wasTrusted || Raw::items($before) === Raw::items($after)) {
-			return;
-		}
-		if ($holder || Raw::onlyRemoved($before, $after)) {
-			$this->trust()->confirm($after, $holder ? $this->identity->username : ($this->trust()->confirmedBy() ?? 'unknown'));
-		}
+	/** The shared rule of {@see RawGate::keep()} applied to the raw items of the forms. */
+	private function keepTrust(array $before, array $after, bool $wasTrusted): void {
+		$this->trust()->gate()->keep(Raw::items($before), Raw::items($after), $wasTrusted, $this->identity);
 	}
 
 	private function apply(DOMDocument $doc, bool $force): array {

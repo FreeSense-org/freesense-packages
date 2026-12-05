@@ -54,7 +54,8 @@ final class ProxyConfiguration {
 		if ($policy->usesPsk()) $lines[] = 'TLSPSKFile='.self::materialPath($slot,'psk');
 		array_push($lines,'StartSNMPTrapper='.($s['startSnmpTrapper'] ? 1 : 0),'SNMPTrapperFile='.$s['snmpTrapperFile']);
 		// Operator parameters follow the generated ones, as on the pinned release; the package-owned names were refused at save.
-		array_push($lines,...ProxyPolicy::advancedLines($s['advancedParams']));
+		// Raw parameters are emitted only while a holder confirmed exactly this content (Raw, RawGate).
+		if ($policy->rawTrusted) array_push($lines,...ProxyPolicy::advancedLines($s['advancedParams']));
 		return implode("\n",$lines)."\n";
 	}
 }

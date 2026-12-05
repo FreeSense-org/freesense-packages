@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {message} from '/assets/shared/language.js';
 import {recordList} from '/assets/shared/record-list.js';
-import {editorDialog, rowCommand} from '/assets/shared/settings-form.js';
+import {editorDialog, gateRawFields, rowCommand} from '/assets/shared/settings-form.js';
 import {actionLink, badge, el, iconButton} from '/assets/shared/ui.js';
 import {done, link, sectionTitle} from './common.js';
 
@@ -11,6 +11,7 @@ export function renderPage({target, detail, operations, settingsForm, saved, api
 	const values = detail.values, p = 'package.suricata-interfaces.';
 	const edit = new URLSearchParams(location.search).get('edit');
 	const row = values.interfaces.find(item => item.uuid === edit);
+	for (const issue of values.issues ?? []) target.append(el('p', message(issue)));
 	if (row) return editPage();
 	const create = p + 'create', toggle = p + 'toggle', remove = p + 'delete';
 	function add() {
@@ -47,6 +48,13 @@ export function renderPage({target, detail, operations, settingsForm, saved, api
 			const sections = values.sections.filter(s => values.groups[operation].includes(s.id)).map(s => ({title: sectionTitle(s.id), fields: s.fields.filter(f => present.has(f))}));
 			settingsForm(target, {operation: name, descriptor, values: full, title, submit: 'Save', api, signal, sections, accordion: 'suricata-' + operation, hidden: {uuid: () => row.uuid},
 				textareas: ['configpassthru'], saved: () => saved(message('Interface saved and applied.'))});
+		}
+		const save = operations[p + 'saveSettings'];
+		if (save) gateRawFields(target, values.advanced, save);
+		const confirm = operations[p + 'confirmAdvanced'];
+		if (confirm && values.advanced?.held && values.advanced.present && !values.advanced.confirmed) {
+			settingsForm(target, {operation: p + 'confirmAdvanced', descriptor: confirm, values: {revision: values.revision}, title: message('Confirm advanced content'),
+				submit: confirm.label, api, signal, danger: true, saved: () => saved(message('The advanced content is confirmed and applied.'))});
 		}
 	}
 }

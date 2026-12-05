@@ -98,6 +98,10 @@ final class Manifest {
 				'view' => ['type' => 'enum', 'required' => false, 'label' => 'View', 'choices' => ['', 'resolvers', 'table']],
 				'table' => ['type' => 'string', 'required' => false, 'label' => 'Stick-table', 'maxBytes' => 128]]];
 		}
+		if (in_array($id, ['haproxy', 'haproxy-frontends', 'haproxy-backends', 'haproxy-files'], true)) {
+			// The forms that save raw directives or Lua are gated by the shared raw-field mechanism (RawGate, grant page-services-haproxy-advanced).
+			$base['rawFields'] = Raw::fieldNames();
+		}
 		return $base + ['tab' => ['group' => 'haproxy', 'label' => $tabs[$id][0], 'order' => $tabs[$id][1]], 'operations' => $operations];
 	}
 

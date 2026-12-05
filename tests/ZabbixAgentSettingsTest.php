@@ -17,7 +17,8 @@ spl_autoload_register(static function (string $name): void {
 	}
 });
 $prefix = dirname(__DIR__).'/net-mgmt/FreeSense-pkg-zabbix-agent/files/usr/local';
-foreach (['AgentPolicy','Settings','AgentConfiguration','AgentMaterial'] as $class) require "$prefix/FreeSense/lib/Packages/ZabbixAgent/$class.php";
+require __DIR__.'/fixtures/RawGateFixture.php';
+foreach (['AgentPolicy','Settings','Raw','AgentConfiguration','AgentMaterial'] as $class) require "$prefix/FreeSense/lib/Packages/ZabbixAgent/$class.php";
 
 function zabbixCheck(bool $ok, string $message): void {
 	if (!$ok) throw new LogicException($message);
@@ -60,7 +61,8 @@ try {
 		.'<cert><refid>1123456789abc</refid><descr>Agent</descr><crt>Q0VSVA==</crt><prv>S0VZ</prv></cert>'
 		.'<cert><refid>2123456789abc</refid><descr>No key</descr><crt>Q0VSVA==</crt></cert>'
 		.'<installedpackages><other>preserve</other></installedpackages></freesense>');
-	$page = new Settings($store);
+	$gate = \FreeSense\Packages\ZabbixAgent\Raw::gate($directory.'/trust/raw-trust.json');
+	$page = (new Settings($store,$gate))->forIdentity(rgIdentity(['page-system-restapi-keys','page-services-zabbix-agent','page-services-zabbix-agent-advanced']));
 	$read = fn(): array => Settings::snapshot($store->document());
 	$save = fn(array $fields): array => $store->editDocument(fn(DOMDocument $doc): array=>$page->execute('save',$fields+['revision'=>$read()['revision']],$doc));
 	$initial = $page->values();
@@ -100,7 +102,7 @@ try {
 		&& $tlsSaved['tlsAccept'] === ['cert','unencrypted'] && $tlsSaved['hasPsk'] === false && !isset($tlsSaved['pskRef'])
 		&& array_keys($tlsSaved['availableCertificates']['cert']) === ['1123456789abc'],'Extended agent settings were not kept or offered correctly.');
 	$extendedPolicy = AgentPolicy::fromDocument($store->document());
-	$config = AgentConfiguration::render($extendedPolicy,'a');
+	$config = AgentConfiguration::render($extendedPolicy->trusting($gate),'a');
 	foreach (['ServerActive=192.0.2.21:10052,zbx.example.test:10051','RefreshActiveChecks=60','BufferSend=10','BufferSize=200','TLSConnect=cert','TLSAccept=cert,unencrypted',
 		'TLSCAFile=/var/run/freesense-zabbix-tls/a-ca.pem','TLSCertFile=/var/run/freesense-zabbix-tls/a-cert.pem','TLSKeyFile=/var/run/freesense-zabbix-tls/a-key.pem',
 		"AllowKey=users\n",'AllowKey=disk.free[*]',"DenyKey=*\nUserParameter=users,who | wc -l\nUserParameter=disk.free[*],df -k /\n"] as $line) {
@@ -117,7 +119,7 @@ try {
 		&& !str_contains($store->read(),str_repeat('Ab',16)),'The pre-shared key leaked into the draft or the configuration.');
 	$pskPolicy = AgentPolicy::fromDocument($store->document());
 	zabbixCheck((new AgentMaterial($store))->files($pskPolicy,$store->document())['psk'] === str_repeat('ab',16)."\n"
-		&& str_contains(AgentConfiguration::render($pskPolicy,'b'),"TLSPSKIdentity=edge-01\nTLSPSKFile=/var/run/freesense-zabbix-tls/b-psk.pem"),'The pre-shared key was not stored or rendered.');
+		&& str_contains(AgentConfiguration::render($pskPolicy->trusting($gate),'b'),"TLSPSKIdentity=edge-01\nTLSPSKFile=/var/run/freesense-zabbix-tls/b-psk.pem"),'The pre-shared key was not stored or rendered.');
 	unset($pskFields['psk']);
 	$kept = $save($pskFields);
 	zabbixCheck($kept['hasPsk'] === true && AgentPolicy::fromDocument($store->document())->record()['settings']['pskRef'] === $pskPolicy->record()['settings']['pskRef'],

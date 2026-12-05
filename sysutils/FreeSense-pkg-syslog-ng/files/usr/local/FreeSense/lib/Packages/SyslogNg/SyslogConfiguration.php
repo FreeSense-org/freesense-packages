@@ -12,9 +12,20 @@ final class SyslogConfiguration {
 		return $policy->settings['logDirectory'].'/'.$policy->settings['logFile'];
 	}
 
+	/** The custom objects that are rendered: none while they wait for the confirmation of a holder of the advanced grant. */
+	private static function emitted(SyslogPolicy $policy): array {
+		return $policy->objectsConfirmed ? $policy->settings['objects'] : [];
+	}
+
+	/** @return list<string> what the configuration leaves out */
+	public static function issues(SyslogPolicy $policy): array {
+		return $policy->settings['objects'] !== [] && !$policy->objectsConfirmed
+			? ['The custom objects are not used until a holder of the advanced privilege confirms them.'] : [];
+	}
+
 	/** The operator's objects in the pinned order: by object type, then name. */
 	private static function objects(SyslogPolicy $policy): array {
-		$objects = $policy->settings['objects'];
+		$objects = self::emitted($policy);
 		usort($objects,static fn(array $a, array $b): int => [$a['type'],$a['name']] <=> [$b['type'],$b['name']]);
 		$lines = [];
 		foreach ($objects as $object) {
@@ -29,7 +40,7 @@ final class SyslogConfiguration {
 		$s = $policy->settings;
 		$lines = ['@version: 4.2'];
 		if ($s['includeScl']) $lines[] = '@include "scl.conf"';
-		if (!array_filter($s['objects'],static fn(array $object): bool => $object['type'] === 'options')) {
+		if (!array_filter(self::emitted($policy),static fn(array $object): bool => $object['type'] === 'options')) {
 			$lines[] = 'options { flush-lines(1); keep-hostname(yes); use-dns(no); };';
 		}
 		$lines[] = 'source _DEFAULT { internal();';

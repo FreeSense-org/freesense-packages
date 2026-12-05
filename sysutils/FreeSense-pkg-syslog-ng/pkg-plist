@@ -3,6 +3,7 @@ FreeSense/lib/Packages/SyslogNg/LogCollection.php
 FreeSense/lib/Packages/SyslogNg/LogRows.php
 FreeSense/lib/Packages/SyslogNg/LogSnapshot.php
 FreeSense/lib/Packages/SyslogNg/LogViewer.php
+FreeSense/lib/Packages/SyslogNg/Raw.php
 FreeSense/lib/Packages/SyslogNg/Settings.php
 FreeSense/lib/Packages/SyslogNg/SyslogConfiguration.php
 FreeSense/lib/Packages/SyslogNg/SyslogPolicy.php

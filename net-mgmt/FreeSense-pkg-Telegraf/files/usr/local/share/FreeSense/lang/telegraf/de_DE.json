@@ -45,5 +45,9 @@
 	"Additional configuration": "Zusätzliche Konfiguration",
 	"Enter each ping host once.": "Geben Sie jeden Ping-Host nur einmal ein.",
 	"The additional configuration is text without control characters.": "Die zusätzliche Konfiguration ist Text ohne Steuerzeichen.",
-	"Certificate verification can only be skipped for an HTTPS collector.": "Die Zertifikatsprüfung kann nur bei einem HTTPS-Kollektor übersprungen werden."
+	"Certificate verification can only be skipped for an HTTPS collector.": "Die Zertifikatsprüfung kann nur bei einem HTTPS-Kollektor übersprungen werden.",
+	"Confirm the additional configuration as it is saved? Telegraf runs it as its service account and an exec input runs commands.": "Die zusätzliche Konfiguration in der gespeicherten Form bestätigen? Telegraf führt sie als Dienstkonto aus, und eine exec-Eingabe führt Befehle aus.",
+	"The additional configuration is read-only without the Telegraf advanced privilege.": "Die zusätzliche Konfiguration ist ohne das erweiterte Telegraf-Recht schreibgeschützt.",
+	"The additional configuration is not confirmed on this appliance and is left out. A user with the Telegraf advanced privilege must confirm it.": "Die zusätzliche Konfiguration ist auf diesem Gerät nicht bestätigt und wird weggelassen. Ein Benutzer mit dem erweiterten Telegraf-Recht muss sie bestätigen.",
+	"Confirming the additional configuration needs the Telegraf advanced privilege.": "Das Bestätigen der zusätzlichen Konfiguration erfordert das erweiterte Telegraf-Recht."
 }

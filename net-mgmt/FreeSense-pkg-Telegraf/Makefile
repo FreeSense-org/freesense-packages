@@ -28,7 +28,7 @@ PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 .include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-.for file in FreeSense/lib/Packages/Telegraf/Settings.php FreeSense/lib/Packages/Telegraf/TelegrafConfiguration.php \
+.for file in FreeSense/lib/Packages/Telegraf/Raw.php FreeSense/lib/Packages/Telegraf/Settings.php FreeSense/lib/Packages/Telegraf/TelegrafConfiguration.php \
 		FreeSense/lib/Packages/Telegraf/TelegrafCredentials.php FreeSense/lib/Packages/Telegraf/TelegrafPolicy.php \
 		FreeSense/lib/Packages/Telegraf/TelegrafRuntime.php FreeSense/lib/Packages/Telegraf/TelegrafService.php \
 		FreeSense/lib/Packages/Telegraf/TelegrafWriter.php \

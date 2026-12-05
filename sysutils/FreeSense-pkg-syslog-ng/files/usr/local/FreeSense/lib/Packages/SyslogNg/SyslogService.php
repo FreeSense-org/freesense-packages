@@ -7,6 +7,7 @@ use Closure;
 use DOMDocument;
 use DomainException;
 use FreeSense\Config\{ConfigurationStore,PrivateFile};
+use FreeSense\Http\Packages\RawGate;
 use FreeSense\Network\ListenerAddresses;
 use FreeSense\Network\Diagnostics\SnapshotCollector;
 use RuntimeException;
@@ -20,8 +21,10 @@ final readonly class SyslogService {
 	private Closure $observeSet;
 	private Closure $change;
 	private TlsMaterial $material;
+	private RawGate $gate;
 
-	public function __construct(?ConfigurationStore $store=null, ?Closure $snapshot=null, ?Closure $observe=null, ?Closure $change=null, ?Closure $observeSet=null) {
+	public function __construct(?ConfigurationStore $store=null, ?Closure $snapshot=null, ?Closure $observe=null, ?Closure $change=null, ?Closure $observeSet=null, ?RawGate $gate=null) {
+		$this->gate = $gate ?? Raw::gate();
 		$store ??= new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR') ?: '/cf/conf/freesense');
 		$this->receipt = $store->directory.'/syslog-ng-approved.json';
 		$this->material = new TlsMaterial();
@@ -36,6 +39,11 @@ final readonly class SyslogService {
 		return json_encode(['revision'=>$revision,'policy'=>$policy->record()],JSON_THROW_ON_ERROR)."\n";
 	}
 
+	/** The policy as it runs: its custom objects count only while a holder confirmed exactly this content. */
+	private function effective(SyslogPolicy $policy): SyslogPolicy {
+		return $policy->withObjectsConfirmed($this->gate->trusted(Raw::items($policy->settings['objects'])));
+	}
+
 	private function confirmed(): array {
 		$bytes = PrivateFile::read($this->receipt,262144);
 		if ($bytes === null) return [null,null,null];
@@ -44,7 +52,7 @@ final readonly class SyslogService {
 			|| !preg_match('/\A[0-9a-f]{64}\z/',$row['revision'])) throw new RuntimeException('Invalid receiver approval.');
 		$policy = SyslogPolicy::fromRecord($row['policy']);
 		if ($bytes !== self::bytes($row['revision'],$policy)) throw new RuntimeException('Noncanonical receiver approval.');
-		return [$bytes,$row['revision'],$policy];
+		return [$bytes,$row['revision'],$this->effective($policy)];
 	}
 
 	public function approvedPolicy(): ?SyslogPolicy { return $this->confirmed()[2]; }
@@ -75,7 +83,7 @@ final readonly class SyslogService {
 	}
 
 	public function apply(DOMDocument $doc, string $revision): array {
-		$desired = SyslogPolicy::fromDocument($doc);
+		$desired = $this->effective(SyslogPolicy::fromDocument($doc));
 		if (!hash_equals($desired->snapshot(SyslogPolicy::choices($doc))['revision'],$revision)) throw new DomainException(
 			'The receiver draft or interface assignments changed. Reload before applying.');
 		$this->ready($doc,$desired);

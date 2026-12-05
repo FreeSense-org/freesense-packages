@@ -354,5 +354,9 @@
 	"MD5 Password": "MD5-Passwort",
 	"Bidirectional SA": "Bidirektionale SA",
 	"SAVED frr.conf": "frr.conf GESPEICHERT",
-	"Restart all FRR daemons now?": "Alle FRR-Daemons jetzt neu starten?"
+	"Restart all FRR daemons now?": "Alle FRR-Daemons jetzt neu starten?",
+	"Confirm the raw routing configuration as it is saved? FRR runs it as root.": "Die Rohkonfiguration des Routings so bestätigen, wie sie gespeichert ist? FRR führt sie als root aus.",
+	"Confirming the raw configuration needs the FRR advanced privilege.": "Das Bestätigen der Rohkonfiguration erfordert das erweiterte FRR-Recht.",
+	"The raw configuration is waiting for confirmation and is not used.": "Die Rohkonfiguration wartet auf Bestätigung und wird nicht verwendet.",
+	"FRR applied the saved configuration without the raw configuration, which is waiting for confirmation.": "FRR hat die gespeicherte Konfiguration ohne die Rohkonfiguration angewendet, die auf Bestätigung wartet."
 }

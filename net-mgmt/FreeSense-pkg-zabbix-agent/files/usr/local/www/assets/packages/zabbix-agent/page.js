@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
-import {certificateField, el, labeled, multiselectField} from '/assets/shared/settings-form.js';
+import {certificateField, el, gateRawFields, labeled, multiselectField} from '/assets/shared/settings-form.js';
 import {message as translated} from '/assets/shared/language.js';
 
 const stateLabels = {running: 'Running', stopped: 'Stopped', disabled: 'Disabled', degraded: 'Degraded', unavailable: 'Unavailable'};
@@ -53,6 +53,12 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 		target.append(el('h2', translated('Active listeners')), table(['Interface', 'Address'],
 			status.listeners.map(row => [row.role.toUpperCase() + ' (' + row.device + ')', socket(row, row.port)])));
 	}
+	if (values.issues?.length) {
+		const list = el('ul');
+		list.className = 'quiet';
+		for (const issue of values.issues) list.append(el('li', translated(issue)));
+		target.append(list);
+	}
 	const save = operations['package.zabbix-agent.save'];
 	if (save) {
 		const certificates = values.availableCertificates ?? {};
@@ -72,6 +78,7 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 				tlsCrl: certificateField(pick(certificates.crl, 'crl'), {none, manage: '/system/certificates'}),
 				tlsCert: certificateField(pick(certificates.cert, 'cert'), {none, manage: '/system/certificates'})
 			}}, saved: () => saved('Zabbix Agent draft saved.')});
+		gateRawFields(target, values.advanced, descriptor);
 		serviceToggle(signal, {...form, field: 'enabled', name: 'Zabbix Agent', enabled: values.enabled === true,
 			running: {running: true, stopped: false}[status.state] ?? null, staged: true});
 	} else {
@@ -85,4 +92,10 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 	const apply = operations['package.zabbix-agent.apply'];
 	if (apply) settingsForm(target, {operation: 'package.zabbix-agent.apply', descriptor: apply, values,
 		title: 'Apply saved settings', submit: 'Apply', api, signal, saved: () => saved('Zabbix Agent settings applied.')});
+	const confirm = operations['package.zabbix-agent.confirmAdvanced'];
+	if (confirm && values.advanced?.held && values.advanced.present && !values.advanced.confirmed) {
+		settingsForm(target, {operation: 'package.zabbix-agent.confirmAdvanced', descriptor: confirm, values: {revision: values.revision},
+			title: translated('Confirm advanced content'), submit: confirm.label, api, signal, danger: true,
+			saved: () => saved('The advanced content is confirmed. Apply the saved settings to use it.')});
+	}
 }

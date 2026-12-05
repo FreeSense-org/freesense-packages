@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace FreeSense\Packages\Telegraf;
 
 use FreeSense\Config\{ConfigurationStore,PrivateFile};
+use FreeSense\Http\Packages\RawGate;
 use FreeSense\System\{CommandOutput,PrivateServiceState,RestartingProcess,SupervisedDaemon};
 use FreeSense\System\Native\{NetworkFacts,SystemInfo};
 use RuntimeException;
@@ -14,7 +15,7 @@ final readonly class TelegrafRuntime {
 	private const array ENVIRONMENT = ['PATH'=>'/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/bin:/usr/local/sbin','LC_ALL'=>'C','HOME'=>'/var/empty'];
 	private TelegrafConfiguration $config;
 
-	public function __construct(ConfigurationStore $store) { $this->config = new TelegrafConfiguration(new TelegrafCredentials($store)); }
+	public function __construct(ConfigurationStore $store, ?RawGate $gate = null) { $this->config = new TelegrafConfiguration(new TelegrafCredentials($store),$gate); }
 
 	private static function state(bool $create): ?PrivateServiceState {
 		if (@lstat(self::RUN) === false) {
@@ -49,7 +50,10 @@ final readonly class TelegrafRuntime {
 	private static function path(array $intent, string $part = 'config'): string {
 		return $part === 'writer' ? TelegrafWriter::target($intent['instance']) : self::RUN . '/agent-' . $intent['instance'] . '.conf';
 	}
-	private static function digest(TelegrafPolicy $policy): string { return hash('sha256',json_encode($policy->record(),JSON_THROW_ON_ERROR)); }
+	/** The generation digest; it also tells whether confirmed raw content went into the file, so a later confirmation renders a new generation. */
+	private static function digest(TelegrafPolicy $policy, bool $raw = false): string {
+		return hash('sha256',json_encode($policy->record() + ($raw ? ['rawRendered'=>true] : []),JSON_THROW_ON_ERROR));
+	}
 	private static function group(): int {
 		$result = CommandOutput::read(['/usr/bin/id','-g','telegraf'],32);
 		if ($result->exitCode !== 0 || !preg_match('/\A[1-9][0-9]{0,9}\z/',$id=trim($result->stdout))) throw new RuntimeException('The private telemetry account is unavailable.');
@@ -128,7 +132,7 @@ final readonly class TelegrafRuntime {
 			if ($active === null) return false;
 			$pid = self::process($state,$active)->pid();
 			if ($pid === null) return false;
-			if (!$approved?->record()['enabled'] || self::digest($approved) !== $active['policy']
+			if (!$approved?->record()['enabled'] || !in_array($active['policy'],[self::digest($approved),self::digest($approved,true)],true)
 				|| !self::intact($active) || !self::closed($pid)) throw new RuntimeException('The telemetry worker differs from its approved generation.');
 			return true;
 		});
@@ -151,7 +155,7 @@ final readonly class TelegrafRuntime {
 				if ($process !== null) { $process->stop(12); self::forget($state,'active',$active,true); }
 				return;
 			}
-			$digest = self::digest($desired);
+			$digest = self::digest($desired,$this->config->rawRendered($desired));
 			if ($active !== null && $active['policy'] === $digest && self::intact($active) && $pid !== null && self::closed($pid)) return;
 			$instance = bin2hex(random_bytes(16));
 			$files = ['config'=>$this->config->render($desired,$instance)];

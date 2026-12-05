@@ -13,6 +13,7 @@ FreeSense/lib/Packages/Suricata/OverviewPage.php
 FreeSense/lib/Packages/Suricata/PassListPage.php
 FreeSense/lib/Packages/Suricata/Paths.php
 FreeSense/lib/Packages/Suricata/PfTable.php
+FreeSense/lib/Packages/Suricata/Raw.php
 FreeSense/lib/Packages/Suricata/RuleBuilder.php
 FreeSense/lib/Packages/Suricata/Rules.php
 FreeSense/lib/Packages/Suricata/RulesPage.php

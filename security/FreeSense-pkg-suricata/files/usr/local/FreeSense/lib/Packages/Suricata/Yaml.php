@@ -6,10 +6,10 @@ namespace FreeSense\Packages\Suricata;
 /**
  * The `suricata.yaml` of one interface instance, built from the saved settings (Spec names) as data and written by one small
  * dumper: no setting is pasted into text, so a value cannot add keys of its own. Only the pass-through lines are taken as written
- * (each one is checked by Config).
+ * (each one is checked by Config) and only while `$ctx['passthru']` says a holder of the advanced privilege confirmed them ({@see Raw}); by default they are left out.
  */
 final class Yaml {
-	/** @param array $row the interface record @param array $global the global settings @param array{dir:string,logDir:string,device:string,home:list<string>,external:?list<string>,rulesFile:string,configDir:string} $ctx */
+	/** @param array $row the interface record @param array $global the global settings @param array{dir:string,logDir:string,device:string,home:list<string>,external:?list<string>,rulesFile:string,configDir:string,passthru?:bool} $ctx */
 	public static function render(array $row, array $global, array $ctx): string {
 		$bool = static fn(string $key): bool => (bool)$row[$key];
 		$home = '[' . implode(',', $ctx['home'] === [] ? ['192.168.0.0/16', '10.0.0.0/8', '172.16.0.0/12'] : $ctx['home']) . ']';
@@ -100,7 +100,7 @@ final class Yaml {
 			'reference-config-file' => $ctx['configDir'] . '/reference.config',
 			'threshold-file' => $ctx['dir'] . '/threshold.config',
 		];
-		return "%YAML 1.1\n---\n" . self::dump($conf, 0) . ($row['configpassthru'] === '' ? '' : "\n# Advanced pass-through\n" . implode("\n", Text::lines($row['configpassthru'])) . "\n");
+		return "%YAML 1.1\n---\n" . self::dump($conf, 0) . ($row['configpassthru'] === '' || !($ctx['passthru'] ?? false) ? '' : "\n# Advanced pass-through\n" . implode("\n", Text::lines($row['configpassthru'])) . "\n");
 	}
 
 	/** The `eve-log` body: output, alert, drop and anomaly settings and the logged protocols. */

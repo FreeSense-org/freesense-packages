@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm} from '/assets/shared/commands.js';
-import {certificateField, choices, el, errorOutput, labeled, linkTabs} from '/assets/shared/settings-form.js';
+import {certificateField, choices, el, errorOutput, gateRawFields, labeled, linkTabs} from '/assets/shared/settings-form.js';
 import {message as translated} from '/assets/shared/language.js';
 
 function tabs(active) {
@@ -56,7 +56,9 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 		const read = built.read;
 		return {...built, read: () => read() || undefined};
 	};
-	settingsForm(target, {operation: 'package.syslog-ng.save', descriptor, fieldEditors: {byName: {
+	const host = el('div');
+	target.append(host);
+	settingsForm(host, {operation: 'package.syslog-ng.save', descriptor, fieldEditors: {byName: {
 			dca: optional(certificateField(pick(certificates.ca, 'ca'), {none, manage: '/system/certificates'})),
 			certificate: optional(certificateField(pick(certificates.cert, 'cert'), {none, manage: '/system/certificates'}))
 		}},
@@ -72,6 +74,14 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 		],
 		saved: () => saved('Syslog-ng draft saved.')
 	});
+	gateRawFields(host, values.advanced, descriptor);
+	if (values.advanced && !values.advanced.held) target.append(el('p', translated('Custom objects are read-only without the Syslog-ng advanced privilege.')));
+	if (values.issues?.length) for (const issue of values.issues) target.append(el('p', translated(issue)));
+	const confirm = operations['package.syslog-ng.confirmAdvanced'];
+	if (confirm && values.advanced?.held && values.advanced.present && !values.advanced.confirmed) {
+		settingsForm(target, {operation: 'package.syslog-ng.confirmAdvanced', descriptor: confirm, values: {revision: values.revision}, title: translated('Confirm advanced content'),
+			submit: confirm.label, api, signal, danger: true, saved: () => saved('The advanced content is confirmed. Apply the saved settings to use it.')});
+	}
 	const apply = operations['package.syslog-ng.apply'];
 	if (apply) settingsForm(target, {operation: 'package.syslog-ng.apply', descriptor: apply, values,
 		title: 'Apply saved settings', submit: 'Apply', api, signal, saved: () => saved('Syslog-ng settings applied.')});
