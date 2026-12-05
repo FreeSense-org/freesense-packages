@@ -29,7 +29,7 @@ PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 do-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/SyslogNg ${STAGEDIR}${PREFIX}/etc/rc.d ${STAGEDIR}${PREFIX}/etc/cron.d \
 		${STAGEDIR}${PREFIX}/sbin ${STAGEDIR}${PREFIX}/www/assets/packages/syslog-ng ${STAGEDIR}${PREFIX}/share/FreeSense/web-packages
-.for file in LogArchive.php LogCollection.php LogRows.php LogSnapshot.php LogViewer.php Settings.php SyslogConfiguration.php SyslogPolicy.php SyslogRuntime.php SyslogService.php SyslogStorage.php
+.for file in LogArchive.php LogCollection.php LogRows.php LogSnapshot.php LogViewer.php Settings.php SyslogConfiguration.php SyslogPolicy.php SyslogRuntime.php SyslogService.php SyslogStorage.php TlsMaterial.php
 	${INSTALL_DATA} ${FILESDIR}/usr/local/FreeSense/lib/Packages/SyslogNg/${file} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/SyslogNg/
 .endfor
 .for name in syslog-ng syslog-ng-log

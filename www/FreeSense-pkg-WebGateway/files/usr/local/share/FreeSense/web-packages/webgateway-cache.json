@@ -1,0 +1,136 @@
+{
+    "id": "webgateway-cache",
+    "title": "Web Gateway cache and upstream",
+    "pagePath": "/services/webgateway/cache",
+    "tab": {
+        "group": "webgateway",
+        "label": "Cache and upstream",
+        "order": 6
+    },
+    "module": "webgateway-cache",
+    "provider": "FreeSense\\Packages\\WebGateway\\CachePage",
+    "pageGrant": "page-services-webgateway",
+    "area": "packages.webgateway-cache",
+    "operations": {
+        "save": {
+            "path": "settings",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "cache_profile": {
+                    "type": "enum",
+                    "label": "Profile",
+                    "required": true,
+                    "choices": [
+                        "disabled",
+                        "metadata",
+                        "downloads"
+                    ]
+                },
+                "cache_size_mb": {
+                    "type": "integer",
+                    "label": "Disk",
+                    "required": true,
+                    "min": 64,
+                    "max": 1048576
+                },
+                "memory_cache_mb": {
+                    "type": "integer",
+                    "label": "Memory",
+                    "required": true,
+                    "min": 16,
+                    "max": 65536
+                },
+                "max_object_mb": {
+                    "type": "integer",
+                    "label": "Maximum object",
+                    "required": true,
+                    "min": 1,
+                    "max": 10240
+                },
+                "bandwidth_profile": {
+                    "type": "enum",
+                    "label": "Bandwidth profile",
+                    "required": true,
+                    "choices": [
+                        "unlimited",
+                        "low_latency",
+                        "balanced",
+                        "bulk"
+                    ]
+                },
+                "upstream_enable": {
+                    "type": "boolean",
+                    "label": "Parent proxy",
+                    "required": true
+                },
+                "upstream_host": {
+                    "type": "string",
+                    "label": "Host",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 253
+                },
+                "upstream_port": {
+                    "type": "integer",
+                    "label": "Port",
+                    "required": true,
+                    "min": 1,
+                    "max": 65535
+                },
+                "upstream_user": {
+                    "type": "string",
+                    "label": "Username",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 128
+                },
+                "upstream_password": {
+                    "type": "string",
+                    "sensitive": true,
+                    "label": "Password",
+                    "required": false,
+                    "minBytes": 1,
+                    "maxBytes": 256
+                },
+                "upstream_password_clear": {
+                    "type": "boolean",
+                    "label": "Remove the saved password",
+                    "required": false
+                },
+                "upstream_never_direct": {
+                    "type": "boolean",
+                    "label": "Fallback",
+                    "required": true
+                },
+                "privacy_headers": {
+                    "type": "boolean",
+                    "label": "Forwarding headers",
+                    "required": true
+                },
+                "access_log": {
+                    "type": "boolean",
+                    "label": "Access log",
+                    "required": true
+                },
+                "log_anonymize": {
+                    "type": "boolean",
+                    "label": "Reports",
+                    "required": true
+                },
+                "custom_options": {
+                    "type": "string",
+                    "label": "Directives",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 16384
+                }
+            }
+        }
+    }
+}

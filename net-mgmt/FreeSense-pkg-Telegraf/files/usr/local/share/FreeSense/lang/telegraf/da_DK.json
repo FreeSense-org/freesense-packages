@@ -34,5 +34,17 @@
 	"Invalid approved Telegraf configuration.": "Ugyldig godkendt Telegraf-konfiguration.",
 	"Invalid telemetry generation.": "Ugyldig telemetrigeneration.",
 	"Unexpected credential in export settings.": "Uventede legitimationsoplysninger i eksportindstillingerne.",
-	"Unknown Telegraf operation or unexpected fields.": "Ukendt Telegraf-handling eller uventede felter."
+	"Unknown Telegraf operation or unexpected fields.": "Ukendt Telegraf-handling eller uventede felter.",
+	"Elasticsearch transport": "Elasticsearch-transport",
+	"Skip certificate verification": "Spring certifikatkontrol over",
+	"HAProxy port": "HAProxy-port",
+	"Enable Ping Monitor": "Aktivér ping-overvågning",
+	"Ping hosts": "Ping-værter",
+	"Additional configuration for Telegraf": "Yderligere konfiguration til Telegraf",
+	"Elasticsearch": "Elasticsearch",
+	"Monitors": "Overvågninger",
+	"Additional configuration": "Yderligere konfiguration",
+	"Enter each ping host once.": "Angiv hver ping-vært kun én gang.",
+	"The additional configuration is text without control characters.": "Den yderligere konfiguration er tekst uden kontroltegn.",
+	"Certificate verification can only be skipped for an HTTPS collector.": "Certifikatkontrol kan kun springes over for en HTTPS-indsamler."
 }

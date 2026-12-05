@@ -1,0 +1,102 @@
+{
+  "id": "tailscale",
+  "title": "Tailscale",
+  "menu": "VPN",
+  "menuTitle": "Tailscale",
+  "pagePath": "/vpn/tailscale",
+  "module": "tailscale",
+  "provider": "FreeSense\\Packages\\Tailscale\\Settings",
+  "pageGrant": "page-vpn-tailscale",
+  "area": "packages.tailscale",
+  "serviceLabel": "Tailscale Daemon",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "enabled": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable"
+        },
+        "listenport": {
+          "type": "integer",
+          "required": true,
+          "label": "Listen Port",
+          "min": 1,
+          "max": 65535
+        },
+        "statedir": {
+          "type": "string",
+          "required": true,
+          "label": "State Directory",
+          "minBytes": 2,
+          "maxBytes": 200
+        },
+        "keepconfig": {
+          "type": "boolean",
+          "required": true,
+          "label": "Keep Configuration"
+        },
+        "acceptdns": {
+          "type": "boolean",
+          "required": true,
+          "label": "Accept DNS"
+        },
+        "exitnode": {
+          "type": "boolean",
+          "required": true,
+          "label": "Advertise Exit Node"
+        },
+        "acceptroutes": {
+          "type": "boolean",
+          "required": true,
+          "label": "Accept Subnet Routes"
+        },
+        "routes": {
+          "type": "list",
+          "required": true,
+          "label": "Advertised Routes",
+          "maxItems": 64,
+          "items": {
+            "type": "record",
+            "fields": {
+              "route": {
+                "type": "string",
+                "required": true,
+                "label": "Subnet expressed using CIDR notation",
+                "minBytes": 3,
+                "maxBytes": 49
+              },
+              "description": {
+                "type": "string",
+                "required": false,
+                "label": "Administrative description (not parsed)",
+                "maxBytes": 128,
+                "format": "printableLine"
+              }
+            }
+          }
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        }
+      }
+    }
+  }
+}

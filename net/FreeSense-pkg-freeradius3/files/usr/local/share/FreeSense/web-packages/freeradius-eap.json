@@ -1,0 +1,266 @@
+{
+  "id": "freeradius-eap",
+  "title": "FreeRADIUS EAP",
+  "provider": "FreeSense\\Packages\\FreeRadius\\EapPage",
+  "pageGrant": "page-services-freeradius",
+  "area": "packages.freeradius-eap",
+  "pagePath": "/services/freeradius/eap",
+  "module": "freeradius",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "vareapconfdisableweakeaptypes": {
+          "type": "boolean",
+          "required": true,
+          "label": "Disable Weak EAP Types"
+        },
+        "vareapconfdefaulteaptype": {
+          "type": "enum",
+          "required": true,
+          "label": "Default EAP Type",
+          "choices": [
+            "md5",
+            "gtc",
+            "leap",
+            "tls",
+            "ttls",
+            "peap",
+            "mschapv2"
+          ]
+        },
+        "vareapconftimerexpire": {
+          "type": "string",
+          "required": true,
+          "label": "Expiration of EAP-Response / EAP-Request List",
+          "maxBytes": 255
+        },
+        "vareapconfignoreunknowneaptypes": {
+          "type": "enum",
+          "required": true,
+          "label": "Ignore Unknown EAP Types",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "vareapconfciscoaccountingusernamebug": {
+          "type": "enum",
+          "required": true,
+          "label": "CISCO Accounting Username Bug",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "vareapconfmaxsessions": {
+          "type": "string",
+          "required": true,
+          "label": "Maximum Sessions Tracking Per Server",
+          "maxBytes": 255
+        },
+        "vareapconftlsminversion": {
+          "type": "enum",
+          "required": true,
+          "label": "Minimum TLS version",
+          "choices": [
+            "1.0",
+            "1.1",
+            "1.2"
+          ]
+        },
+        "ssl_ca_cert": {
+          "type": "string",
+          "required": true,
+          "label": "SSL CA Certificate",
+          "maxBytes": 255
+        },
+        "ssl_ca_crl": {
+          "type": "string",
+          "required": true,
+          "label": "SSL Revocation List",
+          "maxBytes": 255
+        },
+        "ssl_server_cert": {
+          "type": "string",
+          "required": true,
+          "label": "SSL Server Certificate",
+          "maxBytes": 13
+        },
+        "vareapconfincludelength": {
+          "type": "enum",
+          "required": true,
+          "label": "Include Length",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "vareapconffragmentsize": {
+          "type": "string",
+          "required": true,
+          "label": "Fragment Size",
+          "maxBytes": 255
+        },
+        "vareapconfenablecheckcertissuer": {
+          "type": "boolean",
+          "required": true,
+          "label": "Check Cert Issuer"
+        },
+        "vareapconfcasubject": {
+          "type": "string",
+          "required": true,
+          "label": "CA Subject",
+          "maxBytes": 255
+        },
+        "vareapconfenablecheckcertcn": {
+          "type": "boolean",
+          "required": true,
+          "label": "Check Client Certificate CN"
+        },
+        "vareapconfcacheenablecache": {
+          "type": "enum",
+          "required": true,
+          "label": "Enable cache",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "vareapconfcachelifetime": {
+          "type": "string",
+          "required": true,
+          "label": "Lifetime",
+          "maxBytes": 255
+        },
+        "vareapconfcachemaxentries": {
+          "type": "string",
+          "required": true,
+          "label": "Max Entries",
+          "maxBytes": 255
+        },
+        "vareapconfocspenable": {
+          "type": "enum",
+          "required": true,
+          "label": "Enable OCSP",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "vareapconfocspoverridecerturl": {
+          "type": "enum",
+          "required": true,
+          "label": "Override OCSP Responder URL",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "vareapconfocspurl": {
+          "type": "string",
+          "required": true,
+          "label": "OCSP Responder",
+          "maxBytes": 255
+        },
+        "vareapconfttlsdefaulteaptype": {
+          "type": "enum",
+          "required": true,
+          "label": "Default EAP Type",
+          "choices": [
+            "md5",
+            "gtc",
+            "otp",
+            "tls",
+            "mschapv2"
+          ]
+        },
+        "vareapconfttlscopyrequesttotunnel": {
+          "type": "enum",
+          "required": true,
+          "label": "Copy Request to Tunnel",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "vareapconfttlsusetunneledreply": {
+          "type": "enum",
+          "required": true,
+          "label": "Use Tunneled Reply",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "vareapconfttlsincludelength": {
+          "type": "enum",
+          "required": true,
+          "label": "Include Length",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "vareapconfpeapdefaulteaptype": {
+          "type": "enum",
+          "required": true,
+          "label": "Default EAP Type",
+          "choices": [
+            "md5",
+            "gtc",
+            "otp",
+            "tls",
+            "mschapv2"
+          ]
+        },
+        "vareapconfpeapcopyrequesttotunnel": {
+          "type": "enum",
+          "required": true,
+          "label": "Copy Request to Tunnel",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "vareapconfpeapusetunneledreply": {
+          "type": "enum",
+          "required": true,
+          "label": "Use Tunneled Reply",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "vareapconfpeapsohenable": {
+          "type": "enum",
+          "required": true,
+          "label": "Microsoft Statement of Health (SoH) Support",
+          "choices": [
+            "Disable",
+            "Enable"
+          ]
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        }
+      }
+    }
+  }
+}

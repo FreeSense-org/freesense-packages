@@ -1,0 +1,228 @@
+{
+    "id": "suricata-logs",
+    "title": "Suricata logs",
+    "pagePath": "/status/suricata/logs",
+    "tab": {
+        "group": "suricata",
+        "label": "Logs",
+        "order": 11
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\LogsPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata-logs",
+    "queryFields": {
+        "uuid": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 20,
+            "required": false,
+            "label": "Interface"
+        },
+        "file": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 32,
+            "required": false,
+            "label": "File"
+        }
+    },
+    "operations": {
+        "save": {
+            "path": "settings",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "enable_log_mgmt": {
+                    "type": "boolean",
+                    "label": "Log management",
+                    "required": false
+                },
+                "suricataloglimit": {
+                    "type": "boolean",
+                    "label": "Log directory size limit",
+                    "required": false
+                },
+                "suricataloglimitsize": {
+                    "type": "integer",
+                    "label": "Log size limit (percent of the free log space)",
+                    "required": false,
+                    "min": 1,
+                    "max": 90
+                },
+                "alert_log_limit_size": {
+                    "type": "integer",
+                    "label": "Alerts log size limit (MB)",
+                    "required": false,
+                    "min": 0,
+                    "max": 100000
+                },
+                "alert_log_retention": {
+                    "type": "integer",
+                    "label": "Alerts log retention (hours)",
+                    "required": false,
+                    "min": 0,
+                    "max": 87600
+                },
+                "block_log_limit_size": {
+                    "type": "integer",
+                    "label": "Blocked hosts log size limit (MB)",
+                    "required": false,
+                    "min": 0,
+                    "max": 100000
+                },
+                "block_log_retention": {
+                    "type": "integer",
+                    "label": "Blocked hosts log retention (hours)",
+                    "required": false,
+                    "min": 0,
+                    "max": 87600
+                },
+                "eve_log_limit_size": {
+                    "type": "integer",
+                    "label": "EVE JSON log size limit (MB)",
+                    "required": false,
+                    "min": 0,
+                    "max": 100000
+                },
+                "eve_log_retention": {
+                    "type": "integer",
+                    "label": "EVE JSON log retention (hours)",
+                    "required": false,
+                    "min": 0,
+                    "max": 87600
+                },
+                "http_log_limit_size": {
+                    "type": "integer",
+                    "label": "HTTP log size limit (MB)",
+                    "required": false,
+                    "min": 0,
+                    "max": 100000
+                },
+                "http_log_retention": {
+                    "type": "integer",
+                    "label": "HTTP log retention (hours)",
+                    "required": false,
+                    "min": 0,
+                    "max": 87600
+                },
+                "tls_log_limit_size": {
+                    "type": "integer",
+                    "label": "TLS log size limit (MB)",
+                    "required": false,
+                    "min": 0,
+                    "max": 100000
+                },
+                "tls_log_retention": {
+                    "type": "integer",
+                    "label": "TLS log retention (hours)",
+                    "required": false,
+                    "min": 0,
+                    "max": 87600
+                },
+                "stats_log_limit_size": {
+                    "type": "integer",
+                    "label": "Statistics log size limit (MB)",
+                    "required": false,
+                    "min": 0,
+                    "max": 100000
+                },
+                "stats_log_retention": {
+                    "type": "integer",
+                    "label": "Statistics log retention (hours)",
+                    "required": false,
+                    "min": 0,
+                    "max": 87600
+                },
+                "sid_changes_log_limit_size": {
+                    "type": "integer",
+                    "label": "SID changes log size limit (MB)",
+                    "required": false,
+                    "min": 0,
+                    "max": 100000
+                },
+                "sid_changes_log_retention": {
+                    "type": "integer",
+                    "label": "SID changes log retention (hours)",
+                    "required": false,
+                    "min": 0,
+                    "max": 87600
+                },
+                "file_store_retention": {
+                    "type": "integer",
+                    "label": "File store retention (hours)",
+                    "required": false,
+                    "min": 0,
+                    "max": 87600
+                },
+                "pkt_capture_file_retention": {
+                    "type": "integer",
+                    "label": "Packet capture retention (hours)",
+                    "required": false,
+                    "min": 0,
+                    "max": 87600
+                },
+                "tls_certs_store_retention": {
+                    "type": "integer",
+                    "label": "Stored TLS certificate retention (hours)",
+                    "required": false,
+                    "min": 0,
+                    "max": 87600
+                }
+            }
+        },
+        "clear": {
+            "path": "clear",
+            "label": "Empty log",
+            "encoding": "json",
+            "fields": {
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "file": {
+                    "type": "string",
+                    "label": "File",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 32,
+                    "format": "printableLine"
+                }
+            },
+            "confirmation": "Empty this log file?"
+        },
+        "delete": {
+            "path": "delete",
+            "label": "Delete log",
+            "encoding": "json",
+            "fields": {
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "file": {
+                    "type": "string",
+                    "label": "File",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 32,
+                    "format": "printableLine"
+                }
+            },
+            "confirmation": "Delete this log file?"
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "freeradius-config",
+  "title": "FreeRADIUS View Config",
+  "pagePath": "/services/freeradius/view-config",
+  "module": "freeradius",
+  "provider": "FreeSense\\Packages\\FreeRadius\\ConfigPage",
+  "pageGrant": "page-services-freeradius",
+  "area": "packages.freeradius-config",
+  "operations": {}
+}

@@ -1,0 +1,3 @@
+FreeSense/lib/Packages/WebGatewayAv/Companion.php
+@(root,wheel,0555) etc/rc.d/freesense_webgateway_av
+@(root,wheel,0555) sbin/freesense-webgateway-av

@@ -1,6 +1,36 @@
 # Optional Packages the build publishes (build/optional in freesense-os-base): one port origin per line.
 # A port is listed once it works end to end on an installed system. Copyright (c) 2026 The FreeSense Project. Apache-2.0
+dns/FreeSense-pkg-bind
 emulators/FreeSense-pkg-Open-VM-Tools
 emulators/FreeSense-pkg-Qemu-Guest-Agent
+ftp/FreeSense-pkg-tftpd
+net-mgmt/FreeSense-pkg-ANDwatch
+net-mgmt/FreeSense-pkg-Telegraf
+net-mgmt/FreeSense-pkg-lldpd
+net-mgmt/FreeSense-pkg-net-snmp
+net-mgmt/FreeSense-pkg-softflowd
+net-mgmt/FreeSense-pkg-zabbix-agent
+net-mgmt/FreeSense-pkg-zabbix-agent7
+net/FreeSense-pkg-Avahi
 net/FreeSense-pkg-Status_Traffic_Totals
+net/FreeSense-pkg-WireGuard
+net/FreeSense-pkg-haproxy
+net/FreeSense-pkg-mDNS-Bridge
+net/FreeSense-pkg-mcast-bridge
+net/FreeSense-pkg-udpbroadcastrelay
+sysutils/FreeSense-pkg-Fleet
 sysutils/FreeSense-pkg-node_exporter
+sysutils/FreeSense-pkg-nut
+sysutils/FreeSense-pkg-syslog-ng
+net-mgmt/FreeSense-pkg-zabbix-proxy
+net-mgmt/FreeSense-pkg-zabbix-proxy7
+net/FreeSense-pkg-ntopng
+security/FreeSense-pkg-ThreatShield
+security/FreeSense-pkg-suricata
+security/FreeSense-pkg-CrowdSec
+www/FreeSense-pkg-WebGateway
+www/FreeSense-pkg-WebGateway-AV
+net/FreeSense-pkg-frr
+net/FreeSense-pkg-freeradius3
+net/FreeSense-pkg-ZeroTier
+security/FreeSense-pkg-Tailscale

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+[ "${PKG_ROOTDIR:-/}" = / ] || exit 0
+'%%LOCALBASE%%/sbin/freesense-tailscale' stop || exit 1
+exec '%%LOCALBASE%%/sbin/freesense-tailscale' purge

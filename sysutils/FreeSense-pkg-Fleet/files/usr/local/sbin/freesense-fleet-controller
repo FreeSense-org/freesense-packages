@@ -8,7 +8,7 @@ use FreeSense\Fleet\OverlayPlan;
 use FreeSense\Firewall\Activation\{PolicyActivation, SavedCandidate};
 use FreeSense\Management\ServerCertificate;
 use FreeSense\Packages\Fleet\{BackupArchive, ControllerAlerts, ControllerCatalog, ControllerEndpoint, ControllerPage, ControllerPolling,
-	ControllerSchedules, ControllerTransport, ControllerVault, SettingsTemplateSync, FactoryExport};
+	ControllerRecovery, ControllerSchedules, ControllerTransport, ControllerVault, ReplicaSync, SettingsTemplateSync, FactoryExport};
 use FreeSense\System\PrivateServiceState;
 
 require dirname(__DIR__) . '/FreeSense/autoload.php';
@@ -16,10 +16,11 @@ require dirname(__DIR__) . '/FreeSense/autoload.php';
 $operation = $argv[1] ?? '';
 $counts = [
 	'status'=>[2], 'configure'=>[4,5], 'disable'=>[2], 'start'=>[2], 'stop'=>[2], 'watch'=>[2], 'suspend'=>[2],
-	'poll'=>[2], 'schedules'=>[2], 'media'=>[3], 'invite'=>[4,5,6], 'factory'=>[5,6,7], 'factory-for'=>[6,7,8], 'managed-for'=>[6,7,8]
+	'poll'=>[2], 'schedules'=>[2], 'replicas'=>[2], 'recover'=>[3], 'media'=>[3], 'invite'=>[4,5,6], 'factory'=>[5,6,7], 'factory-for'=>[6,7,8], 'managed-for'=>[6,7,8]
 ];
 if (!in_array($argc, $counts[$operation] ?? [], true)) {
-	fwrite(STDERR, "Usage: freesense-fleet-controller status|start|stop|disable|watch|suspend|poll|schedules\n"
+	fwrite(STDERR, "Usage: freesense-fleet-controller status|start|stop|disable|watch|suspend|poll|schedules|replicas\n"
+		. "       freesense-fleet-controller recover ARCHIVE_PATH (recovery key on stdin)\n"
 		. "       freesense-fleet-controller configure PEER PORT [WIREGUARD_PORT] | media EXPORT_DIRECTORY_NAME\n"
 		. "       freesense-fleet-controller invite LABEL HOURS [SERIAL [INSTANCE]] | factory MODE LABEL HOURS [SERIAL [INSTANCE]]\n"
 		. "       freesense-fleet-controller (factory-for|managed-for) PEER MODE LABEL HOURS [SERIAL [INSTANCE]]\n");
@@ -89,6 +90,19 @@ try {
 				$count++;
 			}
 			$result = ['processed'=>$count];
+			break;
+		case 'replicas':
+			$result = ['peers'=>0];
+			if (!is_file($vault->directory . '/database.bin') || !ControllerTransport::isArmed($store, ControllerEndpoint::read($store->document()))) break;
+			$result = (new ReplicaSync($vault, $store->directory))->run(time());
+			break;
+		case 'recover':
+			if (stream_isatty(STDIN)) fwrite(STDERR, "Recovery key: ");
+			$key = rtrim((string)fgets(STDIN, 256), "
+");
+			$result = (new ControllerRecovery($vault))->recover($argv[2], $key);
+			fwrite(STDERR, "Recovered. Configure and apply the controller listener, then check each firewall on the Fleet pages.
+");
 			break;
 		case 'poll':
 			$result = ['processed'=>0];

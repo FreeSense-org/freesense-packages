@@ -1,0 +1,13 @@
+{
+  "id": "tailscale-status",
+  "title": "Tailscale Status",
+  "menu": "Status",
+  "menuTitle": "Tailscale",
+  "menuGroup": "vpn",
+  "pagePath": "/status/tailscale",
+  "module": "tailscale",
+  "provider": "FreeSense\\Packages\\Tailscale\\StatusPage",
+  "pageGrant": "page-status-tailscale",
+  "area": "packages.tailscale-status",
+  "operations": {}
+}

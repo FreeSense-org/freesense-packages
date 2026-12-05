@@ -1,0 +1,23 @@
+FreeSense/lib/Packages/CrowdSec/AlertsPage.php
+FreeSense/lib/Packages/CrowdSec/CollectionsPage.php
+FreeSense/lib/Packages/CrowdSec/CrowdSecCli.php
+FreeSense/lib/Packages/CrowdSec/CrowdSecFirewall.php
+FreeSense/lib/Packages/CrowdSec/CrowdSecRuntime.php
+FreeSense/lib/Packages/CrowdSec/CrowdSecService.php
+FreeSense/lib/Packages/CrowdSec/CrowdSecSettings.php
+FreeSense/lib/Packages/CrowdSec/CrowdSecState.php
+FreeSense/lib/Packages/CrowdSec/DecisionsPage.php
+FreeSense/lib/Packages/CrowdSec/SettingsPage.php
+etc/cron.d/freesense-crowdsec
+share/FreeSense/lang/crowdsec/da_DK.json
+share/FreeSense/lang/crowdsec/de_DE.json
+share/FreeSense/web-packages/crowdsec-alerts.json
+share/FreeSense/web-packages/crowdsec-collections.json
+share/FreeSense/web-packages/crowdsec-decisions.json
+share/FreeSense/web-packages/crowdsec.json
+www/assets/packages/crowdsec-alerts/page.js
+www/assets/packages/crowdsec-collections/page.js
+www/assets/packages/crowdsec-decisions/page.js
+www/assets/packages/crowdsec/page.js
+@(root,wheel,0555) etc/rc.d/freesense_crowdsec
+@(root,wheel,0555) sbin/freesense-crowdsec

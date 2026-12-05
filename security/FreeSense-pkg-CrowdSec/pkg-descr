@@ -1,0 +1,3 @@
+CrowdSec for FreeSense: collaborative intrusion detection whose active decisions
+are blocked by the packet filter through a FreeSense-managed table, with
+decisions, alerts, collections and console enrollment pages.

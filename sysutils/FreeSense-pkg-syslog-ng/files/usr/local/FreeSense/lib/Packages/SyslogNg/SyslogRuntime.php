@@ -15,8 +15,33 @@ final class SyslogRuntime {
 	public const string CONTROL = self::RUN.'/control';
 	private const array ENV = ['PATH'=>'/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin','HOME'=>'/var/empty','LC_ALL'=>'C'];
 
-	private static function generation(SyslogPolicy $policy): string {
-		return hash('sha256',json_encode($policy->listeners,JSON_THROW_ON_ERROR)."\n".SyslogConfiguration::render($policy));
+	private static function generation(SyslogPolicy $policy, string $material = ''): string {
+		return hash('sha256',json_encode($policy->listeners,JSON_THROW_ON_ERROR)."\n".SyslogConfiguration::render($policy)."\n".$material);
+	}
+
+	/** @param array<string,string> $files */
+	public static function materialDigest(array $files): string {
+		ksort($files);
+		return $files === [] ? '' : hash('sha256',json_encode($files,JSON_THROW_ON_ERROR));
+	}
+
+	/** The TLS files now in the service directory, as the digest the running generation was keyed with. */
+	private static function materialOnDisk(): string {
+		$files = [];
+		foreach (SyslogConfiguration::TLS_PARTS as $part) {
+			$bytes = PrivateFile::read(SyslogConfiguration::TLS.'.'.$part,16384);
+			if ($bytes !== null) $files[$part] = $bytes;
+		}
+		return self::materialDigest($files);
+	}
+
+	/** Write the selected files and remove the others (a receiver without TLS keeps none). @param array<string,string> $files */
+	private static function placeMaterial(array $files): void {
+		foreach (SyslogConfiguration::TLS_PARTS as $part) {
+			$path = SyslogConfiguration::TLS.'.'.$part;
+			if (isset($files[$part])) PrivateFile::replace($path,$files[$part]);
+			elseif (@lstat($path) !== false && !unlink($path)) throw new RuntimeException('Cannot remove the unused Syslog-ng TLS file.');
+		}
 	}
 	private static function config(string $key): string { return self::RUN.'/'.$key.'.conf'; }
 
@@ -53,7 +78,7 @@ final class SyslogRuntime {
 	}
 
 	public static function sockets(SyslogPolicy $policy, ?int $pid, bool $preflight=false, NetworkFacts $facts=new SystemInfo()): bool {
-		$protocol = $policy->settings['protocol'];
+		$protocol = $policy->settings['protocol'] === 'udp' ? 'udp' : 'tcp';
 		$port = $policy->settings['port'];
 		$expected = $seen = [];
 		foreach ($policy->listeners as $row) $expected[$row['address'].':'.$port] = true;
@@ -92,13 +117,13 @@ final class SyslogRuntime {
 				throw new RuntimeException('Cannot release a foreign Syslog-ng runtime entry.');
 			}
 		}
-		if (PrivateFile::read(self::config($key),16384) !== null && !unlink(self::config($key))) throw new RuntimeException('Cannot retire the old receiver configuration.');
+		if (PrivateFile::read(self::config($key),131072) !== null && !unlink(self::config($key))) throw new RuntimeException('Cannot retire the old receiver configuration.');
 		if (!unlink(self::RUN.'/intent')) throw new RuntimeException('Cannot retire the Syslog-ng process receipt.');
 	}
 
 	private static function verified(PrivateServiceState $state, ?SyslogPolicy $approved, bool $withArchives=false): ?array {
 		if (($key=self::intent()) === null || ($pid=self::process($state,$key)->pid()) === null) return null;
-		if (!$approved?->settings['enabled'] || self::generation($approved) !== $key || PrivateFile::read(self::config($key),16384) !== SyslogConfiguration::render($approved)
+		if (!$approved?->settings['enabled'] || self::generation($approved,self::materialOnDisk()) !== $key || PrivateFile::read(self::config($key),131072) !== SyslogConfiguration::render($approved)
 			|| !self::sockets($approved,$pid)) throw new RuntimeException('The running receiver differs from the approved listeners or configuration.');
 		$storage = new SyslogStorage($approved);
 		return $withArchives ? $storage->currentSet() : $storage->current();
@@ -116,18 +141,20 @@ final class SyslogRuntime {
 		return $state->exclusive(static fn(): ?array => self::verified($state,$approved,true));
 	}
 
-	public function reconcile(?SyslogPolicy $desired): void {
+	/** @param array<string,string> $material certificate, key and authority of the TLS receiver (see TlsMaterial) */
+	public function reconcile(?SyslogPolicy $desired, array $material = []): void {
 		if (!$desired?->settings['enabled'] && PrivateServiceState::absent(self::RUN)) return;
 		$state = new PrivateServiceState(self::RUN);
-		$state->exclusive(static function() use ($state,$desired): void {
+		$state->exclusive(static function() use ($state,$desired,$material): void {
 			$old = self::intent();
 			$pid = $old === null ? null : self::process($state,$old)->pid();
 			if (!$desired?->settings['enabled']) {
 				if ($old !== null) self::retire($state,$old);
+				self::placeMaterial([]);
 				return;
 			}
 			self::sockets($desired,$pid,true);
-			$key = self::generation($desired);
+			$key = self::generation($desired,self::materialDigest($material));
 			$file = self::config($key);
 			$config = SyslogConfiguration::render($desired);
 			$storage = new SyslogStorage($desired);
@@ -136,10 +163,11 @@ final class SyslogRuntime {
 				$old = $pid = null;
 			}
 			$storage->prepare();
-			$existing = PrivateFile::read($file,16384);
+			$existing = PrivateFile::read($file,131072);
 			if ($existing !== null && $existing !== $config) throw new RuntimeException('The private receiver configuration changed.');
 			if ($old === $key && $pid !== null && $existing === $config && self::sockets($desired,$pid)) return;
 			if ($old === $key) { self::retire($state,$old); $old = null; }
+			self::placeMaterial($material);
 			PrivateFile::replace($file,$config);
 			$checked = CommandOutput::read(['/usr/bin/timeout','-k','1','8',self::BINARY,'-s','-f',$file],16384,self::ENV);
 			if ($checked->exitCode !== 0) throw new RuntimeException('The native syslog-ng syntax check rejected the approved configuration.');

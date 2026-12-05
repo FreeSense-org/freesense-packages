@@ -1,0 +1,130 @@
+{
+  "id": "freeradius-interfaces",
+  "title": "FreeRADIUS Interfaces",
+  "provider": "FreeSense\\Packages\\FreeRadius\\InterfacesPage",
+  "pageGrant": "page-services-freeradius",
+  "area": "packages.freeradius-interfaces",
+  "pagePath": "/services/freeradius/interfaces",
+  "module": "freeradius",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "index": {
+          "type": "integer",
+          "required": false,
+          "label": "Entry",
+          "min": 0,
+          "max": 4095
+        },
+        "varinterfaceip": {
+          "type": "string",
+          "required": true,
+          "label": "Interface IP Address",
+          "maxBytes": 255
+        },
+        "varinterfaceport": {
+          "type": "string",
+          "required": true,
+          "label": "Port",
+          "maxBytes": 255
+        },
+        "varinterfacetype": {
+          "type": "enum",
+          "required": true,
+          "label": "Interface Type",
+          "choices": [
+            "auth",
+            "acct",
+            "proxy",
+            "detail",
+            "status",
+            "coa"
+          ]
+        },
+        "varinterfaceipversion": {
+          "type": "enum",
+          "required": true,
+          "label": "IP Version",
+          "choices": [
+            "ipaddr",
+            "ipv6addr"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "required": true,
+          "label": "Description",
+          "maxBytes": 255
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        }
+      }
+    },
+    "remove": {
+      "path": "remove",
+      "label": "Remove entry",
+      "encoding": "json",
+      "confirmation": "Remove this entry?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "index": {
+          "type": "integer",
+          "required": true,
+          "label": "Entry",
+          "min": 0,
+          "max": 4095
+        }
+      }
+    },
+    "move": {
+      "path": "move",
+      "label": "Move entry",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "index": {
+          "type": "integer",
+          "required": true,
+          "label": "Entry",
+          "min": 0,
+          "max": 4095
+        },
+        "direction": {
+          "type": "enum",
+          "required": true,
+          "label": "Direction",
+          "choices": [
+            "up",
+            "down"
+          ]
+        }
+      }
+    }
+  }
+}

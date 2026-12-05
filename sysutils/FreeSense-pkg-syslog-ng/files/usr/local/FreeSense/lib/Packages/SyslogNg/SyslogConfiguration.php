@@ -4,23 +4,43 @@ declare(strict_types=1);
 namespace FreeSense\Packages\SyslogNg;
 
 final class SyslogConfiguration {
+	/** Private files of the TLS receiver, written by the runtime from the certificate manager: certificate, key and authority. */
+	public const string TLS = '/var/run/freesense-syslog-ng/tls';
+	public const array TLS_PARTS = ['crt','key','ca'];
+
 	public static function file(SyslogPolicy $policy): string {
 		return $policy->settings['logDirectory'].'/'.$policy->settings['logFile'];
+	}
+
+	/** The operator's objects in the pinned order: by object type, then name. */
+	private static function objects(SyslogPolicy $policy): array {
+		$objects = $policy->settings['objects'];
+		usort($objects,static fn(array $a, array $b): int => [$a['type'],$a['name']] <=> [$b['type'],$b['name']]);
+		$lines = [];
+		foreach ($objects as $object) {
+			$body = rtrim($object['parameters']);
+			if (!str_ends_with($body,';')) $body .= ';';
+			$lines[] = in_array($object['type'],['log','options'],true) ? $object['type'].' '.$body : $object['type'].' '.$object['name'].' '.$body;
+		}
+		return $lines;
 	}
 
 	public static function render(SyslogPolicy $policy): string {
 		$s = $policy->settings;
 		$lines = ['@version: 4.2'];
 		if ($s['includeScl']) $lines[] = '@include "scl.conf"';
-		$lines[] = 'options { flush-lines(1); keep-hostname(yes); use-dns(no); };';
-		$lines[] = 'source s_default { internal();';
+		if (!array_filter($s['objects'],static fn(array $object): bool => $object['type'] === 'options')) {
+			$lines[] = 'options { flush-lines(1); keep-hostname(yes); use-dns(no); };';
+		}
+		$lines[] = 'source _DEFAULT { internal();';
+		$tls = $s['protocol'] === 'tls' ? sprintf(' tls(key-file("%1$s.key") cert-file("%1$s.crt") ca-file("%1$s.ca"))',self::TLS) : '';
 		foreach ($policy->listeners as $row) {
-			$lines[] = sprintf('  syslog(ip("%s") port(%d) transport("%s"));',$row['address'],$s['port'],$s['protocol']);
+			$lines[] = sprintf('  syslog(ip("%s") port(%d) transport("%s")%s);',$row['address'],$s['port'],$s['protocol'],$tls);
 		}
 		$lines[] = '};';
-		$lines[] = 'destination d_default { file("'.self::file($policy).'" create-dirs(no) owner(root) group(wheel) perm(0600)); };';
-		$lines[] = 'log { source(s_default); destination(d_default); };';
-		return implode("\n",$lines)."\n";
+		$lines[] = 'destination _DEFAULT { file("'.self::file($policy).'" create-dirs(no) owner(root) group(wheel) perm(0600)); };';
+		$lines[] = 'log { source(_DEFAULT); destination(_DEFAULT); };';
+		return implode("\n",[...$lines,...self::objects($policy)])."\n";
 	}
 
 	public static function rotation(SyslogPolicy $policy, string $shadow, string $next): string {

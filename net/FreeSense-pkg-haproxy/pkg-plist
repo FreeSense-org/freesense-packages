@@ -1,0 +1,32 @@
+FreeSense/lib/Packages/Haproxy/BackendsPage.php
+FreeSense/lib/Packages/Haproxy/Catalog.php
+FreeSense/lib/Packages/Haproxy/Context.php
+FreeSense/lib/Packages/Haproxy/Editor.php
+FreeSense/lib/Packages/Haproxy/FilesPage.php
+FreeSense/lib/Packages/Haproxy/FrontendsPage.php
+FreeSense/lib/Packages/Haproxy/HaproxyPage.php
+FreeSense/lib/Packages/Haproxy/Manifest.php
+FreeSense/lib/Packages/Haproxy/Material.php
+FreeSense/lib/Packages/Haproxy/Paths.php
+FreeSense/lib/Packages/Haproxy/Rendered.php
+FreeSense/lib/Packages/Haproxy/Renderer.php
+FreeSense/lib/Packages/Haproxy/Rules.php
+FreeSense/lib/Packages/Haproxy/Service.php
+FreeSense/lib/Packages/Haproxy/SettingsPage.php
+FreeSense/lib/Packages/Haproxy/Spec.php
+FreeSense/lib/Packages/Haproxy/StatsPage.php
+FreeSense/lib/Packages/Haproxy/Store.php
+FreeSense/lib/Packages/Haproxy/Templates.php
+FreeSense/lib/Packages/Haproxy/TemplatesPage.php
+etc/cron.d/freesense-haproxy
+share/FreeSense/lang/haproxy/da_DK.json
+share/FreeSense/lang/haproxy/de_DE.json
+share/FreeSense/web-packages/haproxy.json
+share/FreeSense/web-packages/haproxy-backends.json
+share/FreeSense/web-packages/haproxy-files.json
+share/FreeSense/web-packages/haproxy-frontends.json
+share/FreeSense/web-packages/haproxy-stats.json
+share/FreeSense/web-packages/haproxy-templates.json
+www/assets/packages/haproxy/page.js
+@(root,wheel,0555) etc/rc.d/freesense_haproxy
+@(root,wheel,0555) sbin/freesense-haproxy

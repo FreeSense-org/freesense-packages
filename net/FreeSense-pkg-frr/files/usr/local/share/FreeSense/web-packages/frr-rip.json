@@ -1,0 +1,503 @@
+{
+    "id": "frr-rip",
+    "title": "FRR RIP",
+    "provider": "FreeSense\\Packages\\Frr\\RipPage",
+    "pageGrant": "page-services-frr",
+    "area": "packages.frr",
+    "pagePath": "/services/frr/rip",
+    "module": "frr",
+    "menu": "Services",
+    "menuTitle": "FRR RIP",
+    "menuGroup": "routing",
+    "operations": {
+        "saveRip": {
+            "path": "rip",
+            "label": "Save rip",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "enable": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enable"
+                },
+                "row": {
+                    "type": "list",
+                    "required": false,
+                    "label": "RIP Networks",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "routevalue": {
+                                "type": "string",
+                                "required": false,
+                                "label": "RIP Subnet",
+                                "maxBytes": 128
+                            }
+                        }
+                    }
+                },
+                "redistributeconnectedsubnets": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Connected Networks"
+                },
+                "redistributeconnectedsubnets_metric": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Metric",
+                    "choices": [
+                        "",
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        "13",
+                        "14",
+                        "15",
+                        "16"
+                    ]
+                },
+                "redistributeconnectedsubnets_routemap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map",
+                    "maxBytes": 128
+                },
+                "redistributeconnectedsubnets_distlist": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Distribute List",
+                    "maxBytes": 128
+                },
+                "redistributekernel": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "FreeSense Kernel Routes"
+                },
+                "redistributekernel_metric": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Metric",
+                    "choices": [
+                        "",
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        "13",
+                        "14",
+                        "15",
+                        "16"
+                    ]
+                },
+                "redistributekernel_routemap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map",
+                    "maxBytes": 128
+                },
+                "redistributekernel_distlist": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Distribute List",
+                    "maxBytes": 128
+                },
+                "redistributebgp": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "BGP Routes"
+                },
+                "redistributebgp_metric": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Metric",
+                    "choices": [
+                        "",
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        "13",
+                        "14",
+                        "15",
+                        "16"
+                    ]
+                },
+                "redistributebgp_routemap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map",
+                    "maxBytes": 128
+                },
+                "redistributebgp_distlist": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Distribute List",
+                    "maxBytes": 128
+                },
+                "redistributeospf": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "OSPF Routes"
+                },
+                "redistributeospf_metric": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Metric",
+                    "choices": [
+                        "",
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        "13",
+                        "14",
+                        "15",
+                        "16"
+                    ]
+                },
+                "redistributeospf_routemap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map",
+                    "maxBytes": 128
+                },
+                "redistributeospf_distlist": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Distribute List",
+                    "maxBytes": 128
+                },
+                "redistributestatic": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "FRR Static Routes"
+                },
+                "redistributestatic_metric": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Metric",
+                    "choices": [
+                        "",
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        "13",
+                        "14",
+                        "15",
+                        "16"
+                    ]
+                },
+                "redistributestatic_routemap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map",
+                    "maxBytes": 128
+                },
+                "redistributestatic_distlist": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Distribute List",
+                    "maxBytes": 128
+                },
+                "redistributedefaultroute": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Redistribute Default"
+                },
+                "ripversion": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "RIP Version",
+                    "choices": [
+                        "2",
+                        "1"
+                    ]
+                },
+                "inoffsetlist": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Incoming Offset List",
+                    "maxBytes": 128
+                },
+                "inmetricvalue": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Metric",
+                    "choices": [
+                        "",
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        "13",
+                        "14",
+                        "15",
+                        "16"
+                    ]
+                },
+                "outoffsetlist": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Outgoing Offset List",
+                    "maxBytes": 128
+                },
+                "outmetricvalue": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Metric",
+                    "choices": [
+                        "",
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        "13",
+                        "14",
+                        "15",
+                        "16"
+                    ]
+                }
+            }
+        },
+        "saveRipInterfaces": {
+            "path": "rip-interfaces/save",
+            "label": "Save interfaces",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "interface": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Interface",
+                    "maxBytes": 128
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 80
+                },
+                "passive": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Interface is Passive"
+                },
+                "authtype": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Authentication Type",
+                    "choices": [
+                        "",
+                        "digest",
+                        "simple"
+                    ]
+                },
+                "password": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Password",
+                    "maxBytes": 16
+                },
+                "splithorizon": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Split Horizon",
+                    "choices": [
+                        "",
+                        "none",
+                        "splithorizon",
+                        "reversepoison"
+                    ]
+                },
+                "sendbroadcast": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Send Broadcast"
+                },
+                "sendversion": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Send Version",
+                    "choices": [
+                        "",
+                        "2",
+                        "1",
+                        "1 2",
+                        "none"
+                    ]
+                },
+                "receiveversion": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Receive Version",
+                    "choices": [
+                        "",
+                        "2",
+                        "1",
+                        "1 2",
+                        "none"
+                    ]
+                }
+            }
+        },
+        "removeRipInterfaces": {
+            "path": "rip-interfaces/remove",
+            "label": "Delete interface",
+            "encoding": "json",
+            "confirmation": "Delete the selected interface?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "saveRipNeighbors": {
+            "path": "rip-neighbors/save",
+            "label": "Save neighbors",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "neighbor": {
+                    "type": "string",
+                    "required": true,
+                    "label": "RIP Neighbor IPv4 Address",
+                    "maxBytes": 15
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 80
+                }
+            }
+        },
+        "removeRipNeighbors": {
+            "path": "rip-neighbors/remove",
+            "label": "Delete neighbor",
+            "encoding": "json",
+            "confirmation": "Delete the selected neighbor?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "apply": {
+            "path": "apply",
+            "label": "Apply saved settings",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            }
+        }
+    }
+}

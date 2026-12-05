@@ -1,0 +1,243 @@
+{
+  "id": "freeradius",
+  "title": "FreeRADIUS",
+  "provider": "FreeSense\\Packages\\FreeRadius\\UsersPage",
+  "pageGrant": "page-services-freeradius",
+  "area": "packages.freeradius",
+  "pagePath": "/services/freeradius",
+  "module": "freeradius",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "index": {
+          "type": "integer",
+          "required": false,
+          "label": "Entry",
+          "min": 0,
+          "max": 4095
+        },
+        "varusersusername": {
+          "type": "string",
+          "required": true,
+          "label": "Username",
+          "maxBytes": 255
+        },
+        "varuserspassword": {
+          "type": "string",
+          "required": false,
+          "label": "Password",
+          "maxBytes": 255,
+          "sensitive": true
+        },
+        "varuserspasswordencryption": {
+          "type": "enum",
+          "required": true,
+          "label": "Password Encryption",
+          "choices": [
+            "Cleartext-Password",
+            "MD5-Password",
+            "MD5-Password-hashed",
+            "NT-Password-hashed"
+          ]
+        },
+        "varuserswisprredirectionurl": {
+          "type": "string",
+          "required": true,
+          "label": "Redirection URL",
+          "maxBytes": 255
+        },
+        "varuserssimultaneousconnect": {
+          "type": "string",
+          "required": true,
+          "label": "Number of Simultaneous Connections",
+          "maxBytes": 255
+        },
+        "description": {
+          "type": "string",
+          "required": true,
+          "label": "Description",
+          "maxBytes": 255
+        },
+        "varusersframedipaddress": {
+          "type": "string",
+          "required": true,
+          "label": "IPv4 Address",
+          "maxBytes": 255
+        },
+        "varusersframedipnetmask": {
+          "type": "string",
+          "required": true,
+          "label": "Subnet Mask",
+          "maxBytes": 255
+        },
+        "varusersframedroute": {
+          "type": "string",
+          "required": true,
+          "label": "IPv4 Gateway",
+          "maxBytes": 255
+        },
+        "varusersframedip6address": {
+          "type": "string",
+          "required": true,
+          "label": "IPv6 Address",
+          "maxBytes": 255
+        },
+        "varusersframedip6route": {
+          "type": "string",
+          "required": true,
+          "label": "IPv6 Gateway",
+          "maxBytes": 255
+        },
+        "varusersvlanid": {
+          "type": "string",
+          "required": true,
+          "label": "VLAN ID",
+          "maxBytes": 255
+        },
+        "varusersexpiration": {
+          "type": "string",
+          "required": true,
+          "label": "Expiration Date",
+          "maxBytes": 255
+        },
+        "varuserssessiontimeout": {
+          "type": "string",
+          "required": true,
+          "label": "Session Timeout",
+          "maxBytes": 255
+        },
+        "varuserslogintime": {
+          "type": "string",
+          "required": true,
+          "label": "Possible Login Times",
+          "maxBytes": 255
+        },
+        "varusersamountoftime": {
+          "type": "string",
+          "required": true,
+          "label": "Amount of Time",
+          "maxBytes": 255
+        },
+        "varuserspointoftime": {
+          "type": "enum",
+          "required": true,
+          "label": "Time Period",
+          "choices": [
+            "Daily",
+            "Weekly",
+            "Monthly",
+            "Forever"
+          ]
+        },
+        "varusersmaxbandwidthdown": {
+          "type": "string",
+          "required": true,
+          "label": "Maximum Bandwidth Down",
+          "maxBytes": 255
+        },
+        "varusersmaxbandwidthup": {
+          "type": "string",
+          "required": true,
+          "label": "Maximum Bandwidth Up",
+          "maxBytes": 255
+        },
+        "varusersacctinteriminterval": {
+          "type": "string",
+          "required": true,
+          "label": "Accounting Interim Interval",
+          "maxBytes": 255
+        },
+        "varuserstopadditionaloptions": {
+          "type": "string",
+          "required": true,
+          "label": "Additional RADIUS Attributes on the TOP of this entry",
+          "maxBytes": 1024
+        },
+        "varuserscheckitemsadditionaloptions": {
+          "type": "string",
+          "required": true,
+          "label": "Additional RADIUS Attributes (CHECK-ITEM)",
+          "maxBytes": 1024
+        },
+        "varusersreplyitemsadditionaloptions": {
+          "type": "string",
+          "required": true,
+          "label": "Additional RADIUS Attributes (REPLY-ITEM)",
+          "maxBytes": 1024
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        }
+      }
+    },
+    "remove": {
+      "path": "remove",
+      "label": "Remove entry",
+      "encoding": "json",
+      "confirmation": "Remove this entry?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "index": {
+          "type": "integer",
+          "required": true,
+          "label": "Entry",
+          "min": 0,
+          "max": 4095
+        }
+      }
+    },
+    "move": {
+      "path": "move",
+      "label": "Move entry",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "index": {
+          "type": "integer",
+          "required": true,
+          "label": "Entry",
+          "min": 0,
+          "max": 4095
+        },
+        "direction": {
+          "type": "enum",
+          "required": true,
+          "label": "Direction",
+          "choices": [
+            "up",
+            "down"
+          ]
+        }
+      }
+    }
+  },
+  "menu": "Services",
+  "menuTitle": "FreeRADIUS",
+  "menuGroup": "security",
+  "serviceLabel": "FreeRADIUS Server"
+}

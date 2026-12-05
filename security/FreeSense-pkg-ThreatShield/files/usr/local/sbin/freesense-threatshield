@@ -1,0 +1,47 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Config\ConfigurationStore;
+use FreeSense\Packages\ThreatShield\{ShieldService,ShieldStore};
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__).'/FreeSense/autoload.php';
+$action=$argv[1]??'';
+if (!in_array($action,['start','stop','status','update','update-due'],true) || $argc!==2) {
+	fwrite(STDERR,"Usage: freesense-threatshield start | stop | status | update | update-due\n");
+	exit(64);
+}
+try {
+	LocalAdministrator::requireFreeBsd();
+	$store=new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR')?:'/cf/conf/freesense');
+	$shield=new ShieldStore($store);
+	$service=$shield->service;
+	switch ($action) {
+		case 'start':
+			$result=$store->withLockedDocument(static fn(DOMDocument $doc):array=>$service->apply($shield->config($doc),$doc));
+			break;
+		case 'stop':
+			$result=$store->withLockedDocument(static function(DOMDocument $doc) use($shield,$service):array {
+				(new FreeSense\Packages\ThreatShield\ShieldRuntime())->stop();
+				return $service->status($shield->config($doc));
+			});
+			break;
+		case 'update':
+			$result=$service->updateLists($shield->current());
+			break;
+		case 'update-due':
+			$config=$shield->current();
+			// Not enabled, or not yet due: nothing to do.
+			if (!$config->get('enable') || $service->dueIn($config)>0) exit(0);
+			$result=$service->updateLists($config);
+			break;
+		default:
+			$result=$service->status($shield->current());
+	}
+	echo json_encode($result,JSON_THROW_ON_ERROR),"\n";
+	exit($action==='status' && !$result['running'] ? 1 : 0);
+} catch (Throwable $error) {
+	fwrite(STDERR,$error->getMessage()."\n");
+	exit(1);
+}

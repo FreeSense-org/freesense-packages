@@ -1,0 +1,77 @@
+{
+    "id": "webgateway-threat",
+    "title": "Web Gateway threat protection",
+    "pagePath": "/services/webgateway/threat",
+    "tab": {
+        "group": "webgateway",
+        "label": "Threat protection",
+        "order": 4
+    },
+    "module": "webgateway-threat",
+    "provider": "FreeSense\\Packages\\WebGateway\\ThreatPage",
+    "pageGrant": "page-services-webgateway",
+    "area": "packages.webgateway-threat",
+    "operations": {
+        "save": {
+            "path": "settings",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "icap_enable": {
+                    "type": "boolean",
+                    "label": "External ICAP",
+                    "required": true
+                },
+                "icap_req_url": {
+                    "type": "string",
+                    "label": "REQMOD service URL",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 512
+                },
+                "icap_resp_url": {
+                    "type": "string",
+                    "label": "RESPMOD service URL",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 512
+                },
+                "icap_failure": {
+                    "type": "enum",
+                    "label": "If the service fails",
+                    "required": true,
+                    "choices": [
+                        "bypass",
+                        "closed"
+                    ]
+                },
+                "local_av_enable": {
+                    "type": "boolean",
+                    "label": "Scanning",
+                    "required": true
+                },
+                "av_failure": {
+                    "type": "enum",
+                    "label": "If the scanner fails",
+                    "required": true,
+                    "choices": [
+                        "closed",
+                        "bypass"
+                    ]
+                },
+                "av_max_mb": {
+                    "type": "integer",
+                    "label": "Maximum scanned object",
+                    "required": true,
+                    "min": 1,
+                    "max": 4096
+                }
+            }
+        }
+    }
+}

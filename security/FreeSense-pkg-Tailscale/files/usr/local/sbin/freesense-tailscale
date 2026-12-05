@@ -1,0 +1,45 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Config\ConfigurationStore;
+use FreeSense\Packages\Tailscale\TailscalePolicy;
+use FreeSense\Packages\Tailscale\TailscaleRuntime;
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__) . '/FreeSense/autoload.php';
+const ACTIONS = ['apply', 'status', 'stop', 'clean', 'purge'];
+if ($argc !== 2 || !in_array($argv[1], ACTIONS, true)) {
+	fwrite(STDERR, "Usage: freesense-tailscale apply|status|stop|clean|purge\n");
+	exit(64);
+}
+try {
+	LocalAdministrator::requireFreeBsd();
+	$store = new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR') ?: '/cf/conf/freesense');
+	$policy = $store->withLockedDocument(fn(DOMDocument $doc): TailscalePolicy => TailscalePolicy::fromDocument($doc));
+	$runtime = new TailscaleRuntime();
+	switch ($argv[1]) {
+		case 'apply':
+			$runtime->apply($policy);
+			break;
+		case 'stop':
+			$runtime->stop();
+			break;
+		case 'clean':
+			$runtime->clean($policy->stateDir);
+			break;
+		case 'purge':
+			// Package removal with "Keep Configuration" off: forget the machine and its state.
+			if (!$policy->keepConfig) {
+				$runtime->clean($policy->stateDir);
+			}
+			break;
+	}
+	$running = $runtime->running();
+	echo json_encode(['running' => $running], JSON_THROW_ON_ERROR), "\n";
+	exit($argv[1] === 'status' && !$running ? 1 : 0);
+} catch (Throwable $error) {
+	fwrite(STDERR, ($error instanceof InvalidArgumentException || $error::class === RuntimeException::class
+		? $error->getMessage() : 'Could not reconcile the Tailscale service.') . "\n");
+	exit(1);
+}

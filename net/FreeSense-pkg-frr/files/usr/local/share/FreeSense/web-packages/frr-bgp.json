@@ -1,0 +1,1223 @@
+{
+    "id": "frr-bgp",
+    "title": "FRR BGP",
+    "provider": "FreeSense\\Packages\\Frr\\BgpPage",
+    "pageGrant": "page-services-frr",
+    "area": "packages.frr",
+    "pagePath": "/services/frr/bgp",
+    "module": "frr",
+    "menu": "Services",
+    "menuTitle": "FRR BGP",
+    "menuGroup": "routing",
+    "operations": {
+        "saveBgp": {
+            "path": "bgp",
+            "label": "Save bgp",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "enable": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enable"
+                },
+                "adjacencylog": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Log Adjacency Changes"
+                },
+                "asnum": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Local AS",
+                    "maxBytes": 16
+                },
+                "routerid": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Router ID",
+                    "maxBytes": 15
+                },
+                "timers_keepalive": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Timers",
+                    "maxBytes": 10
+                },
+                "timers_holdtime": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Hold Time",
+                    "maxBytes": 10
+                },
+                "timers_updatedelay": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Update Delay",
+                    "maxBytes": 10
+                },
+                "timers_peerwait": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Peer Wait",
+                    "maxBytes": 10
+                },
+                "nodefipv4unicast": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Disable Default IPv4 Unicast"
+                },
+                "enablesnmpagentx": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enable SNMP AgentX"
+                },
+                "enablerpki": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enable BGP RPKI"
+                },
+                "shutdown": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Global Neighbor Shutdown"
+                },
+                "shutdownmessage": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Message",
+                    "maxBytes": 128
+                },
+                "grglobaldisable": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Disable BGP Graceful Restart"
+                },
+                "disablepreservefwstate": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Preserve FW State"
+                },
+                "grstalepathtime": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Timers",
+                    "maxBytes": 10
+                },
+                "grrestarttimetime": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Restart Time",
+                    "maxBytes": 10
+                },
+                "grselectdefertime": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Select Defer Time",
+                    "maxBytes": 10
+                },
+                "grribstaletime": {
+                    "type": "string",
+                    "required": false,
+                    "label": "RIB Stale Time",
+                    "maxBytes": 10
+                },
+                "gsenable": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enable BGP Graceful Shutdown"
+                },
+                "redistributeconnected": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Redistribute Local",
+                    "choices": [
+                        "no",
+                        "ipv4",
+                        "ipv6",
+                        "yes"
+                    ]
+                },
+                "redistributestatic": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Redistribute Static",
+                    "choices": [
+                        "no",
+                        "ipv4",
+                        "ipv6",
+                        "yes"
+                    ]
+                },
+                "redistributekernel": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Redistribute Kernel",
+                    "choices": [
+                        "no",
+                        "ipv4",
+                        "ipv6",
+                        "yes"
+                    ]
+                },
+                "redistributeospf": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Redistribute OSPF",
+                    "choices": [
+                        "no",
+                        "ipv4",
+                        "ipv6",
+                        "yes"
+                    ]
+                },
+                "redistributeospf6": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Redistribute OSPFv3",
+                    "choices": [
+                        "no",
+                        "ipv4",
+                        "ipv6",
+                        "yes"
+                    ]
+                },
+                "redistributerip": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Redistribute RIP",
+                    "choices": [
+                        "no",
+                        "ipv4",
+                        "ipv6",
+                        "yes"
+                    ]
+                },
+                "rpkipollingperiod": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Timers",
+                    "maxBytes": 10
+                },
+                "rpkiexpireinterval": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Expire Interval",
+                    "maxBytes": 10
+                },
+                "rpkiretryinterval": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Retry Interval",
+                    "maxBytes": 10
+                },
+                "row": {
+                    "type": "list",
+                    "required": false,
+                    "label": "Networks to Distribute",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "distributeroutevalue": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Subnet to Route",
+                                "maxBytes": 128
+                            },
+                            "distributeroutemap": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Route Map",
+                                "maxBytes": 128
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "saveBgpAdvanced": {
+            "path": "bgp-advanced",
+            "label": "Save advanced",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "default_localpref": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Default Local Preference",
+                    "maxBytes": 10
+                },
+                "tablemap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Table Map",
+                    "maxBytes": 128
+                },
+                "timers_coalesce": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Coalesce Timer",
+                    "maxBytes": 10
+                },
+                "timers_routemapdelay": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map Delay",
+                    "maxBytes": 10
+                },
+                "dampening_halflife": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Dampening",
+                    "maxBytes": 10
+                },
+                "dampening_reuse": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Reuse Route",
+                    "maxBytes": 10
+                },
+                "dampening_suppress": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Suppress Route",
+                    "maxBytes": 10
+                },
+                "dampening_suppressduration": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Suppress Duration",
+                    "maxBytes": 10
+                },
+                "fastexternalfailover": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Disable Fast External Failover"
+                },
+                "networkimportcheck": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Network Import Check"
+                },
+                "rejcectassetasconfedset": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Reject AS_SET/AS_CONFED_SET Routes"
+                },
+                "routereflectorallowoutboundpolicy": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Route Reflector Outbound"
+                },
+                "routereflectorclusterid": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Cluster ID",
+                    "maxBytes": 15
+                },
+                "routereflectorclienttoclient": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Disable Client-To-Client"
+                },
+                "row": {
+                    "type": "list",
+                    "required": false,
+                    "label": "Aggregate Addresses",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "aggregateaddr": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Aggregate Address",
+                                "maxBytes": 128
+                            },
+                            "aggregateasset": {
+                                "type": "boolean",
+                                "required": false,
+                                "label": "Generate AS Set"
+                            },
+                            "aggregatesummaryonly": {
+                                "type": "boolean",
+                                "required": false,
+                                "label": "Summary Only"
+                            }
+                        }
+                    }
+                },
+                "meddeterministic": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Deterministic MED"
+                },
+                "medalwayscompare": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Always Compare MED"
+                },
+                "maxmedadmin": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Max MED"
+                },
+                "maxmedadminvalue": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Definite Max MED",
+                    "maxBytes": 10
+                },
+                "maxmedstartup": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Startup Max MED Time",
+                    "maxBytes": 10
+                },
+                "maxmedstartupvalue": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Startup Max Med Value",
+                    "maxBytes": 10
+                },
+                "confedas": {
+                    "type": "string",
+                    "required": false,
+                    "label": "AS Confederation",
+                    "maxBytes": 16
+                },
+                "confedpeers": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Confederation Peers",
+                    "maxBytes": 128
+                },
+                "distanceadmin": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Administrative Distance",
+                    "maxBytes": 10
+                },
+                "distanceadminprefix": {
+                    "type": "string",
+                    "required": false,
+                    "label": "IP Source Prefix",
+                    "maxBytes": 128
+                },
+                "distanceadminacl": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Admin Distance ACL",
+                    "maxBytes": 128
+                },
+                "bgpdistanceext": {
+                    "type": "string",
+                    "required": false,
+                    "label": "BGP Distance",
+                    "maxBytes": 10
+                },
+                "bgpdistanceint": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Internal BGP Distance",
+                    "maxBytes": 10
+                },
+                "bgpdistancelocal": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Local BGP Distance",
+                    "maxBytes": 10
+                },
+                "bgpbestpathasconfed": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Compare Path with Confederation"
+                },
+                "bgpbestpathasignore": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Ignore AS Path"
+                },
+                "bgpbestpathasmulti": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Multipath Relax"
+                },
+                "bgpbestpathasmultigenasset": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Generate an AS_SET"
+                },
+                "bgpbestpathcomparerouterid": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Compare Router ID"
+                },
+                "bgpbestpathmedconfed": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "MED Confederation"
+                },
+                "bgpbestpathmedmissing": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Missing MED"
+                },
+                "disableebgpconnectedroutecheck": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "eBGP Nexthop Connected"
+                },
+                "enforcefirstas": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enforce First AS"
+                },
+                "disableebgprequirepolicy": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Disable eBGP Require Policy"
+                },
+                "subgrouppktqueuemax": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Subgroup Packet Queue",
+                    "maxBytes": 10
+                },
+                "writequanta": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Write Quanta",
+                    "maxBytes": 10
+                }
+            }
+        },
+        "saveBgpNeighbors": {
+            "path": "bgp-neighbors/save",
+            "label": "Save neighbors",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "peer": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Name/Address",
+                    "maxBytes": 64
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 80
+                },
+                "peergroup": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Peer Group",
+                    "maxBytes": 128
+                },
+                "password": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Password",
+                    "maxBytes": 80
+                },
+                "password_type": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Password Type",
+                    "choices": [
+                        "none",
+                        "both",
+                        "both-bidir",
+                        "frr",
+                        "setkey",
+                        "setkey-bidir"
+                    ]
+                },
+                "shutdown": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Shutdown"
+                },
+                "shutdownmessage": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Shutdown Message",
+                    "maxBytes": 128
+                },
+                "shutdownautortt": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Auto-Shutdown",
+                    "maxBytes": 10
+                },
+                "shutdownautokeepalive": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Auto-Shutdown Keepalive Count",
+                    "maxBytes": 10
+                },
+                "asnum": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Remote AS",
+                    "maxBytes": 16
+                },
+                "updatesource_type": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Update Source Type",
+                    "choices": [
+                        "ipv4",
+                        "ipv6"
+                    ]
+                },
+                "updatesource": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Update Source",
+                    "maxBytes": 128
+                },
+                "bothaf": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Address Family"
+                },
+                "defaultoriginate": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Default Originate",
+                    "choices": [
+                        "no",
+                        "ipv4",
+                        "ipv6",
+                        "yes"
+                    ]
+                },
+                "defaultoriginateroutemap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Default Originate Route Map",
+                    "maxBytes": 128
+                },
+                "sendcommunity": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Send Community",
+                    "choices": [
+                        "disabled",
+                        "enabled",
+                        "standard",
+                        "extended",
+                        "both"
+                    ]
+                },
+                "nexthopself": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Next Hop Self",
+                    "choices": [
+                        "disabled",
+                        "enabled",
+                        "force"
+                    ]
+                },
+                "softreconfigurationinbound": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Inbound Soft Reconfiguration"
+                },
+                "timers_keepalive": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Timers",
+                    "maxBytes": 10
+                },
+                "timers_holdtime": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Hold Time",
+                    "maxBytes": 10
+                },
+                "timers_connect": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Connect Timer",
+                    "maxBytes": 10
+                },
+                "distribute_in": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Distribute List Filter (in)",
+                    "maxBytes": 128
+                },
+                "distribute_out": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Distribute List Filter (out)",
+                    "maxBytes": 128
+                },
+                "prefixfilter_in": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Prefix List Filter (in)",
+                    "maxBytes": 128
+                },
+                "prefixfilter_out": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Prefix List Filter (out)",
+                    "maxBytes": 128
+                },
+                "aspathfilter_in": {
+                    "type": "string",
+                    "required": false,
+                    "label": "AS Path Filter (in)",
+                    "maxBytes": 128
+                },
+                "aspathfilter_out": {
+                    "type": "string",
+                    "required": false,
+                    "label": "AS Path Filter (out)",
+                    "maxBytes": 128
+                },
+                "routemap_in": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map Filter (in)",
+                    "maxBytes": 128
+                },
+                "routemap_out": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map Filter (out)",
+                    "maxBytes": 128
+                },
+                "unsuppressmap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Unsuppress Route Map",
+                    "maxBytes": 128
+                },
+                "bfdenable": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "BFD"
+                },
+                "bfd_check_control_plane_failure": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "BFD Check Control Plane Failure"
+                },
+                "bfd_peer": {
+                    "type": "string",
+                    "required": false,
+                    "label": "BFD Peer",
+                    "maxBytes": 128
+                },
+                "grmode": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Graceful Restart Mode",
+                    "choices": [
+                        "default",
+                        "restart",
+                        "helper",
+                        "disable"
+                    ]
+                },
+                "weight": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Weight",
+                    "maxBytes": 10
+                },
+                "passive": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Passive"
+                },
+                "addpathtxallpaths": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Path Advertise"
+                },
+                "addpathtxbestpathperas": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Path Transmit"
+                },
+                "advertisementinterval": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Advertisement Interval",
+                    "maxBytes": 10
+                },
+                "allowasin": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Allow AS Inbound",
+                    "choices": [
+                        "disabled",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "origin"
+                    ]
+                },
+                "asoverride": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "AS Override"
+                },
+                "attributeunchanged": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Attribute Unchanged"
+                },
+                "attributeunchanged_aspath": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "AS Path"
+                },
+                "attributeunchanged_med": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Med"
+                },
+                "attributeunchanged_nexthop": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Next Hop"
+                },
+                "capability": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Advertise Capability"
+                },
+                "capability_nexthop": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Advertise Capability Nexthop"
+                },
+                "capability_orf": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Advertise ORF Capability",
+                    "choices": [
+                        "disabled",
+                        "send",
+                        "receive",
+                        "both"
+                    ]
+                },
+                "dontcapabilitynegotiate": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Disable Capability Negotiation"
+                },
+                "overridecapability": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Override Capability Negotiation"
+                },
+                "ttlsecurityhops": {
+                    "type": "string",
+                    "required": false,
+                    "label": "TTL Security Hops",
+                    "maxBytes": 10
+                },
+                "disableconnectedcheck": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Disable Connected Check"
+                },
+                "ebgpmultihop": {
+                    "type": "string",
+                    "required": false,
+                    "label": "EBGP Multi-Hop",
+                    "maxBytes": 10
+                },
+                "enforcemultihop": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enforce EBGP Multi-Hop"
+                },
+                "localas_num": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Local AS",
+                    "maxBytes": 16
+                },
+                "localas_noprepend": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "No Prepend"
+                },
+                "localas_replaceas": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Replace AS"
+                },
+                "maximumprefix_num": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Maximum Prefix",
+                    "maxBytes": 10
+                },
+                "maximumprefix_threshold": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Warning Threshold",
+                    "maxBytes": 10
+                },
+                "maximumprefix_warnonly": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Warn Only"
+                },
+                "maximumprefix_restart": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Restart Interval",
+                    "maxBytes": 10
+                },
+                "maximumprefixout_num": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Maximum Prefix Out",
+                    "maxBytes": 10
+                },
+                "removeprivateas": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Remove Private AS"
+                },
+                "removeprivateas_all": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Apply to All"
+                },
+                "removeprivateas_replace": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Replace AS"
+                },
+                "routeclient_reflector": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Route Reflector Client"
+                },
+                "routeclient_server": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Route Server Client"
+                },
+                "solo": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Solo Peer"
+                }
+            }
+        },
+        "removeBgpNeighbors": {
+            "path": "bgp-neighbors/remove",
+            "label": "Delete neighbor",
+            "encoding": "json",
+            "confirmation": "Delete the selected neighbor?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "saveBgpAspaths": {
+            "path": "bgp-aspaths/save",
+            "label": "Save as paths",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Name",
+                    "maxBytes": 64
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 80
+                },
+                "row": {
+                    "type": "list",
+                    "required": false,
+                    "label": "AS Path Entries",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "seq": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Sequence",
+                                "maxBytes": 10
+                            },
+                            "action": {
+                                "type": "enum",
+                                "required": false,
+                                "label": "Action",
+                                "choices": [
+                                    "deny",
+                                    "permit"
+                                ]
+                            },
+                            "regex": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Regular Expression",
+                                "maxBytes": 128
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "removeBgpAspaths": {
+            "path": "bgp-aspaths/remove",
+            "label": "Delete AS path",
+            "encoding": "json",
+            "confirmation": "Delete the selected AS path?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "saveBgpCommunities": {
+            "path": "bgp-communities/save",
+            "label": "Save communities",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Name",
+                    "maxBytes": 64
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 80
+                },
+                "listtype": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Community List Type",
+                    "choices": [
+                        "standard",
+                        "expanded"
+                    ]
+                },
+                "row": {
+                    "type": "list",
+                    "required": false,
+                    "label": "Community List Entries",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "seq": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Sequence",
+                                "maxBytes": 10
+                            },
+                            "action": {
+                                "type": "enum",
+                                "required": false,
+                                "label": "Action",
+                                "choices": [
+                                    "deny",
+                                    "permit"
+                                ]
+                            },
+                            "community": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Community",
+                                "maxBytes": 128
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "removeBgpCommunities": {
+            "path": "bgp-communities/remove",
+            "label": "Delete community list",
+            "encoding": "json",
+            "confirmation": "Delete the selected community list?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "saveBgpRpki": {
+            "path": "bgp-rpki/save",
+            "label": "Save rpki cache servers",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "cacheserver": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Address",
+                    "maxBytes": 253
+                },
+                "port": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Port",
+                    "maxBytes": 10
+                },
+                "preference": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Preference",
+                    "maxBytes": 10
+                },
+                "username": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Username",
+                    "maxBytes": 64
+                },
+                "privkeypath": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Private Key Path",
+                    "maxBytes": 255
+                },
+                "pubkeypath": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Public Key Path",
+                    "maxBytes": 255
+                }
+            }
+        },
+        "removeBgpRpki": {
+            "path": "bgp-rpki/remove",
+            "label": "Delete cache server",
+            "encoding": "json",
+            "confirmation": "Delete the selected cache server?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "apply": {
+            "path": "apply",
+            "label": "Apply saved settings",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,78 @@
+{
+  "id": "threatshield-lists",
+  "title": "Threat Shield blocklists",
+  "pagePath": "/services/threatshield/lists",
+  "tab": {"group": "threatshield", "label": "Blocklists", "order": 1},
+  "module": "threatshield-lists",
+  "provider": "FreeSense\\Packages\\ThreatShield\\ListsPage",
+  "pageGrant": "page-services-threatshield",
+  "area": "packages.threatshield-lists",
+  "operations": {
+    "feedSave": {
+      "path": "list/save",
+      "label": "Save list",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "id": {"type": "string", "label": "List identifier", "required": false, "minBytes": 8, "maxBytes": 8},
+        "name": {"type": "string", "format": "printableLine", "label": "Name", "required": true, "minBytes": 1, "maxBytes": 120},
+        "url": {"type": "string", "format": "printableLine", "label": "Address (HTTPS)", "required": true, "minBytes": 12, "maxBytes": 2000},
+        "category": {"type": "string", "format": "printableLine", "label": "Category", "required": false, "minBytes": 1, "maxBytes": 60},
+        "kind": {"type": "enum", "label": "Type", "required": true, "choices": ["block", "allow"]}
+      }
+    },
+    "feedPreset": {
+      "path": "list/preset",
+      "label": "Add list",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "preset": {"type": "enum", "label": "Preset", "required": true, "choices": ["adguard_dns", "hagezi_light", "hagezi_multi", "hagezi_pro", "hagezi_proplus",
+          "oisd_small", "oisd_big", "phishing_army", "hagezi_tif", "hagezi_bypass", "stevenblack", "hagezi_referral"]}
+      }
+    },
+    "feedToggle": {
+      "path": "list/toggle",
+      "label": "Turn list on or off",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "id": {"type": "string", "label": "List identifier", "required": true, "minBytes": 8, "maxBytes": 8}
+      }
+    },
+    "feedDelete": {
+      "path": "list/delete",
+      "label": "Delete list",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "id": {"type": "string", "label": "List identifier", "required": true, "minBytes": 8, "maxBytes": 8}
+      }
+    },
+    "level": {
+      "path": "level",
+      "label": "Set protection level",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "level": {"type": "enum", "label": "Protection level", "required": true, "choices": ["light", "normal", "aggressive"]}
+      },
+      "confirmation": "Switch the catalogue lists to this level? Lists you added yourself stay as they are."
+    },
+    "options": {
+      "path": "options",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "feed_update_interval": {"type": "enum", "label": "Download", "required": true, "choices": ["6hours", "12hours", "daily", "weekly"]}
+      }
+    },
+    "update": {
+      "path": "update",
+      "label": "Update now",
+      "encoding": "json",
+      "fields": {}
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "crowdsec",
+  "title": "CrowdSec",
+  "menu": "Services",
+  "menuTitle": "CrowdSec",
+  "menuGroup": "security",
+  "pagePath": "/services/crowdsec",
+  "tab": {"group": "crowdsec", "label": "Overview", "order": 0},
+  "module": "crowdsec",
+  "provider": "FreeSense\\Packages\\CrowdSec\\SettingsPage",
+  "pageGrant": "page-services-crowdsec",
+  "area": "packages.crowdsec",
+  "serviceLabel": "CrowdSec Engine",
+  "pfHook": {
+    "tables": {"decisions": {"maxEntries": 100000}},
+    "blocks": [{"table": "decisions", "direction": "in", "family": "any"}]
+  },
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "enable": {"type": "boolean", "label": "Enable", "required": true},
+        "community": {"type": "boolean", "label": "Community blocklist", "required": true}
+      }
+    },
+    "enroll": {
+      "path": "enroll",
+      "label": "Enroll in the CrowdSec console",
+      "encoding": "json",
+      "fields": {
+        "token": {"type": "string", "label": "Enrollment token", "required": true, "sensitive": true, "minBytes": 10, "maxBytes": 512}
+      }
+    }
+  }
+}

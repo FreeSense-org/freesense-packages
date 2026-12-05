@@ -29,6 +29,7 @@ do-install:
 .for file in FreeSense/lib/Packages/ZabbixAgent/AgentPolicy.php \
 		FreeSense/lib/Packages/ZabbixAgent/Settings.php \
 		FreeSense/lib/Packages/ZabbixAgent/AgentConfiguration.php \
+		FreeSense/lib/Packages/ZabbixAgent/AgentMaterial.php \
 		FreeSense/lib/Packages/ZabbixAgent/AgentRuntime.php \
 		FreeSense/lib/Packages/ZabbixAgent/AgentSockets.php \
 		FreeSense/lib/Packages/ZabbixAgent/AgentService.php \

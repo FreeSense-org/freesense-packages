@@ -1,0 +1,39 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Config\ConfigurationStore;
+use FreeSense\Packages\Haproxy\Service;
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__) . '/FreeSense/autoload.php';
+$action = $argv[1] ?? '';
+if (!in_array($action, ['start', 'stop', 'restart', 'status', 'ocsp'], true) || $argc !== 2) {
+	fwrite(STDERR, "Usage: freesense-haproxy start | stop | restart | status | ocsp\n");
+	exit(64);
+}
+try {
+	LocalAdministrator::requireFreeBsd();
+	$store = new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR') ?: '/cf/conf/freesense');
+	$service = new Service();
+	switch ($action) {
+		case 'start':
+		case 'restart':
+			$result = $store->withLockedDocument(static fn(DOMDocument $doc): array => $service->apply($doc));
+			break;
+		case 'stop':
+			$service->stop();
+			$result = $service->status($store->document());
+			break;
+		case 'ocsp':
+			$result = ['lines' => $service->ocspRefresh($store->document())];
+			break;
+		default:
+			$result = $service->status($store->document());
+	}
+	echo json_encode($result, JSON_THROW_ON_ERROR), "\n";
+	exit($action === 'status' && !$result['running'] ? 1 : 0);
+} catch (Throwable $error) {
+	fwrite(STDERR, $error->getMessage() . "\n");
+	exit(1);
+}

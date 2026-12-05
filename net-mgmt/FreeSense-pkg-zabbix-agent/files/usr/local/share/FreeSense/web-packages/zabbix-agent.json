@@ -90,6 +90,143 @@
           "required": true,
           "min": 1,
           "max": 100
+        },
+        "serverActive": {
+          "type": "list",
+          "label": "Server Active",
+          "required": false,
+          "maxItems": 16,
+          "items": {
+            "type": "record",
+            "fields": {
+              "host": {
+                "type": "string",
+                "label": "Host",
+                "required": true,
+                "format": "routedEndpoint",
+                "minBytes": 1,
+                "maxBytes": 253
+              },
+              "port": {
+                "type": "integer",
+                "label": "Port",
+                "required": false,
+                "min": 1,
+                "max": 65535
+              }
+            }
+          }
+        },
+        "refreshActiveChecks": {
+          "type": "integer",
+          "label": "Refresh Active Checks",
+          "required": false,
+          "min": 1,
+          "max": 86400
+        },
+        "bufferSend": {
+          "type": "integer",
+          "label": "Buffer Send",
+          "required": false,
+          "min": 1,
+          "max": 3600
+        },
+        "bufferSize": {
+          "type": "integer",
+          "label": "Buffer Size",
+          "required": false,
+          "min": 2,
+          "max": 65535
+        },
+        "tlsConnect": {
+          "type": "enum",
+          "label": "TLS Connect",
+          "required": false,
+          "choices": [
+            "unencrypted",
+            "psk",
+            "cert"
+          ]
+        },
+        "tlsAccept": {
+          "type": "list",
+          "label": "TLS Accept",
+          "required": false,
+          "minItems": 1,
+          "maxItems": 3,
+          "unique": true,
+          "items": {
+            "type": "enum",
+            "choices": [
+              "unencrypted",
+              "psk",
+              "cert"
+            ]
+          }
+        },
+        "tlsCa": {
+          "type": "string",
+          "label": "TLS CA",
+          "required": false,
+          "maxBytes": 32
+        },
+        "tlsCaSystem": {
+          "type": "boolean",
+          "label": "TLS CA System",
+          "required": false
+        },
+        "tlsCrl": {
+          "type": "string",
+          "label": "TLS CRL",
+          "required": false,
+          "maxBytes": 32
+        },
+        "tlsCert": {
+          "type": "string",
+          "label": "TLS Cert",
+          "required": false,
+          "maxBytes": 32
+        },
+        "tlsPskIdentity": {
+          "type": "string",
+          "label": "TLS PSK Identity",
+          "required": false,
+          "maxBytes": 128,
+          "format": "printableLine",
+          "minBytes": 1
+        },
+        "psk": {
+          "type": "string",
+          "label": "TLS PSK",
+          "required": false,
+          "sensitive": true,
+          "minBytes": 32,
+          "maxBytes": 512
+        },
+        "userParameters": {
+          "type": "list",
+          "label": "User Parameters",
+          "required": false,
+          "maxItems": 32,
+          "items": {
+            "type": "record",
+            "fields": {
+              "key": {
+                "type": "string",
+                "label": "Key",
+                "required": true,
+                "minBytes": 1,
+                "maxBytes": 70
+              },
+              "command": {
+                "type": "string",
+                "label": "Command",
+                "required": true,
+                "minBytes": 1,
+                "maxBytes": 1024
+              }
+            }
+          }
         }
       },
       "checks": [

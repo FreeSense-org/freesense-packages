@@ -1,0 +1,52 @@
+{
+  "id": "threatshield-status",
+  "title": "Threat Shield status",
+  "menu": "Status",
+  "menuTitle": "Threat Shield",
+  "menuGroup": "security",
+  "pagePath": "/status/threatshield",
+  "tab": {"group": "threatshield", "label": "Status", "order": 5},
+  "module": "threatshield-status",
+  "provider": "FreeSense\\Packages\\ThreatShield\\StatusPage",
+  "pageGrant": "page-services-threatshield",
+  "area": "packages.threatshield-status",
+  "queryFields": {
+    "page": {"type": "integer", "min": 1, "max": 100000, "required": false, "label": "Page"},
+    "q": {"type": "string", "format": "printableLine", "maxBytes": 128, "required": false, "label": "Search"},
+    "status": {"type": "enum", "choices": ["all", "blocked", "allowed", "processed"], "required": false, "label": "Result"}
+  },
+  "operations": {
+    "allowDomain": {
+      "path": "domain/allow",
+      "label": "Allow domain",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "domain": {"type": "string", "format": "printableLine", "label": "Domain", "required": true, "minBytes": 1, "maxBytes": 253}
+      }
+    },
+    "blockDomain": {
+      "path": "domain/block",
+      "label": "Block domain",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "domain": {"type": "string", "format": "printableLine", "label": "Domain", "required": true, "minBytes": 1, "maxBytes": 253}
+      }
+    },
+    "clearLog": {
+      "path": "log/clear",
+      "label": "Clear query log",
+      "encoding": "json",
+      "fields": {},
+      "confirmation": "Delete the whole query log?"
+    },
+    "clearStats": {
+      "path": "stats/clear",
+      "label": "Clear statistics",
+      "encoding": "json",
+      "fields": {},
+      "confirmation": "Reset the statistics and the top lists?"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+# Download the DNS lists when they are due (the interval is a setting); a no-op while Threat Shield is off.
+*/15 * * * * root /usr/bin/lockf -t 0 /var/run/freesense-threatshield.update.lock /usr/local/sbin/freesense-threatshield update-due >/dev/null

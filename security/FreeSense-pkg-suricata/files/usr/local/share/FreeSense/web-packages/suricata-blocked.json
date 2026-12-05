@@ -1,0 +1,72 @@
+{
+    "id": "suricata-blocked",
+    "title": "Suricata blocked hosts",
+    "pagePath": "/status/suricata/blocked",
+    "tab": {
+        "group": "suricata",
+        "label": "Blocked hosts",
+        "order": 10
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\BlockedPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata-blocked",
+    "queryFields": {
+        "page": {
+            "type": "integer",
+            "min": 1,
+            "max": 100000,
+            "required": false,
+            "label": "Page"
+        },
+        "q": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 128,
+            "required": false,
+            "label": "Search"
+        }
+    },
+    "operations": {
+        "hook": {
+            "path": "hook",
+            "label": "Firewall blocking",
+            "encoding": "json",
+            "fields": {
+                "enable": {
+                    "type": "boolean",
+                    "label": "Let the firewall block these hosts",
+                    "required": true
+                }
+            }
+        },
+        "remove": {
+            "path": "remove",
+            "label": "Unblock hosts",
+            "encoding": "json",
+            "fields": {
+                "addresses": {
+                    "type": "list",
+                    "label": "Hosts",
+                    "required": true,
+                    "minItems": 1,
+                    "maxItems": 256,
+                    "unique": true,
+                    "items": {
+                        "type": "string",
+                        "minBytes": 2,
+                        "maxBytes": 45,
+                        "format": "printableLine"
+                    }
+                }
+            }
+        },
+        "clear": {
+            "path": "clear",
+            "label": "Unblock all hosts",
+            "encoding": "json",
+            "fields": {},
+            "confirmation": "Unblock every host?"
+        }
+    }
+}

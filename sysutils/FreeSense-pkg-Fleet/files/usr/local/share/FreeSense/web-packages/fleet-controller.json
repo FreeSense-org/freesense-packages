@@ -18,7 +18,12 @@
       "path": "notifications", "label": "Save Fleet notifications", "encoding": "json",
       "fields": {
         "revision": {"type":"revision","required":true},
-        "notify": {"type":"boolean","required":true,"label":"Send Fleet alerts to System notifications"}
+        "notify": {"type":"boolean","required":true,"label":"Send Fleet alerts to System notifications"},
+        "minSeverity": {"type":"enum","choices":["info","warning","critical"],"required":true,"label":"Lowest severity to send"},
+        "report": {"type":"boolean","required":true,"label":"Send a daily report (counts only)"},
+        "emailEvents": {"type":"list","items":{"type":"string","format":"printableLine","minBytes":1,"maxBytes":24},"maxItems":16,"unique":true,"required":true,"label":"Events sent by e-mail"},
+        "telegramEvents": {"type":"list","items":{"type":"string","format":"printableLine","minBytes":1,"maxBytes":24},"maxItems":16,"unique":true,"required":true,"label":"Events sent to Telegram"},
+        "webhookEvents": {"type":"list","items":{"type":"string","format":"printableLine","minBytes":1,"maxBytes":24},"maxItems":16,"unique":true,"required":true,"label":"Events sent to the webhook"}
       }
     },
     "remove": {

@@ -42,5 +42,19 @@
 	"Invalid log viewer bounds or filter.": "Ugyldige grænser eller filter i logvisningen.",
 	"Invalid saved Syslog-ng configuration.": "Ugyldig gemt Syslog-ng-konfiguration.",
 	"The Syslog-ng viewer is read-only.": "Syslog-ng-visningen er skrivebeskyttet.",
-	"Unknown Syslog-ng settings operation.": "Ukendt Syslog-ng-indstillingshandling."
+	"Unknown Syslog-ng settings operation.": "Ukendt Syslog-ng-indstillingshandling.",
+	"Objects": "Objekter",
+	"Object Type": "Objekttype",
+	"Object Name": "Objektnavn",
+	"Object Parameters": "Objektparametre",
+	"An object name starts with a letter or underscore and holds letters, digits and underscores.": "Et objektnavn starter med et bogstav eller en understregning og indeholder bogstaver, cifre og understregninger.",
+	"The name _DEFAULT belongs to the default receiver objects.": "Navnet _DEFAULT tilhører standardmodtagerobjekterne.",
+	"Enter each object type and name once.": "Angiv hver objekttype og hvert navn kun én gang.",
+	"Object parameters are text without control characters.": "Objektparametre er tekst uden kontroltegn.",
+	"Object parameters cannot contain @ directives.": "Objektparametre må ikke indeholde @-direktiver.",
+	"Choose a listed receiver certificate.": "Vælg et angivet certifikat.",
+	"Choose a current certificate manager entry for the receiver.": "Vælg en aktuel post i certifikathåndteringen.",
+	"A certificate selected for the receiver is no longer in the certificate manager.": "Et certifikat valgt til modtageren findes ikke længere i certifikathåndteringen.",
+	"Invalid saved Syslog-ng objects.": "Ugyldige gemte Syslog-ng-objekter.",
+	"Expected a saved Syslog-ng object.": "Et gemt Syslog-ng-objekt var forventet."
 }

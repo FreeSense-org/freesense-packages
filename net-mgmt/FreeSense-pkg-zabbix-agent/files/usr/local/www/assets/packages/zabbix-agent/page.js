@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
-import {el, labeled} from '/assets/shared/settings-form.js';
+import {certificateField, el, labeled, multiselectField} from '/assets/shared/settings-form.js';
 import {message as translated} from '/assets/shared/language.js';
 
 const stateLabels = {running: 'Running', stopped: 'Stopped', disabled: 'Disabled', degraded: 'Degraded', unavailable: 'Unavailable'};
@@ -40,6 +40,8 @@ function agentName(value, spec) {
 	return {group, read: () => input.value || undefined};
 }
 
+const pick = (rows, kind) => Object.entries(rows ?? {}).map(([refid, descr]) => ({refid, descr, kind}));
+
 export function renderPage({target, detail, operations, api, signal, settingsForm, serviceToggle, facts, table, saved}) {
 	const values = detail.values;
 	const status = values.status ?? {};
@@ -53,9 +55,22 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 	}
 	const save = operations['package.zabbix-agent.save'];
 	if (save) {
-		const form = settingsForm(target, {operation: 'package.zabbix-agent.save', descriptor: save, values, title: 'Agent settings',
-			submit: 'Save', api, signal, alwaysSubmit: ['hostname'], fieldEditors: {byName: {
-				hostname: agentName, bindings: (initial, spec) => assignedAddresses(initial, spec, values.availableBindings)
+		const certificates = values.availableCertificates ?? {};
+		const none = translated('None');
+		const descriptor = {...save, choiceLabels: {tlsConnect: {unencrypted: 'unencrypted', psk: 'psk', cert: 'cert'},
+			tlsAccept: {unencrypted: 'unencrypted', psk: 'psk', cert: 'cert'}}};
+		const form = settingsForm(target, {operation: 'package.zabbix-agent.save', descriptor, values, title: 'Agent settings',
+			submit: 'Save', api, signal, alwaysSubmit: ['hostname'], textareas: [], sections: [
+				{title: 'Zabbix Agent Settings', fields: ['enabled', 'servers', 'serverActive', 'hostname', 'bindings', 'listenPort',
+					'refreshActiveChecks', 'timeout', 'bufferSend', 'bufferSize', 'startAgents']},
+				{title: 'TLS-RELATED Parameters', fields: ['tlsConnect', 'tlsAccept', 'tlsCa', 'tlsCaSystem', 'tlsCrl', 'tlsCert', 'tlsPskIdentity', 'psk']},
+				{title: 'User Parameters', fields: ['userParameters']}],
+			fieldEditors: {byName: {
+				hostname: agentName, bindings: (initial, spec) => assignedAddresses(initial, spec, values.availableBindings),
+				tlsAccept: multiselectField(), 
+				tlsCa: certificateField(pick(certificates.ca, 'ca'), {none, manage: '/system/certificates'}),
+				tlsCrl: certificateField(pick(certificates.crl, 'crl'), {none, manage: '/system/certificates'}),
+				tlsCert: certificateField(pick(certificates.cert, 'cert'), {none, manage: '/system/certificates'})
 			}}, saved: () => saved('Zabbix Agent draft saved.')});
 		serviceToggle(signal, {...form, field: 'enabled', name: 'Zabbix Agent', enabled: values.enabled === true,
 			running: {running: true, stopped: false}[status.state] ?? null, staged: true});

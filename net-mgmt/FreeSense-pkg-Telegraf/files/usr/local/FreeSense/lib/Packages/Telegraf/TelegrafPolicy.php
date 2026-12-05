@@ -20,7 +20,9 @@ final readonly class TelegrafPolicy {
 		'enabled'=>false, 'interval'=>10, 'shortHostname'=>false, 'hostname'=>'', 'netstat'=>false,
 		'output'=>'influxdb', 'host'=>'', 'port'=>8086, 'transport'=>'http', 'database'=>'telegraf',
 		'username'=>'', 'credential'=>'', 'prefix'=>'', 'timeout'=>2,
+		'insecureSkipVerify'=>false, 'haproxy'=>false, 'haproxyPort'=>2200, 'ping'=>false, 'pingHosts'=>[], 'rawConfig'=>'',
 	];
+	private const array HOSTS = ['pingHosts'];
 
 	private function __construct(private array $settings) {}
 
@@ -33,6 +35,13 @@ final readonly class TelegrafPolicy {
 		if (isset($fields['host'])) {
 			$fields['host'] = IpLiteral::parse($fields['host'])?->selector() ?? strtolower(rtrim($fields['host'],'.'));
 		}
+		if (isset($fields['pingHosts'])) {
+			$fields['pingHosts'] = array_map(static fn(string $host): string => IpLiteral::parse($host)?->selector() ?? strtolower(rtrim($host,'.')),$fields['pingHosts']);
+			if (count(array_unique($fields['pingHosts'])) !== count($fields['pingHosts'])) throw new InvalidField('pingHosts','Enter each ping host once.');
+		}
+		if (isset($fields['rawConfig']) && preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/',$fields['rawConfig'])) {
+			throw new InvalidField('rawConfig','The additional configuration is text without control characters.');
+		}
 		return $fields;
 	}
 
@@ -40,10 +49,17 @@ final readonly class TelegrafPolicy {
 	private static function assemble(array $fields, string $hostname, string $credential): self {
 		if (isset($fields['password'])) throw new InvalidArgumentException('Unexpected credential in export settings.');
 		$graphite = $fields['output'] === 'graphite';
+		$elastic = $fields['output'] === 'elasticsearch';
+		$transport = $graphite ? 'tcp' : ($elastic ? $fields['elasticsearchTransport'] : $fields['transport']);
+		unset($fields['elasticsearchTransport']);
 		$record = array_replace(self::DEFAULTS,$fields,[
-			'hostname'=>$hostname, 'credential'=>$credential, 'transport'=>$graphite ? 'tcp' : $fields['transport'],
-			'database'=>$graphite ? '' : $fields['database'], 'prefix'=>$graphite ? ($fields['prefix'] ?? 'monitor') : '',
+			'hostname'=>$hostname, 'credential'=>$credential, 'transport'=>$transport,
+			'database'=>$graphite || $elastic ? '' : $fields['database'], 'prefix'=>$graphite ? ($fields['prefix'] ?? 'monitor') : '',
 		]);
+		if ($record['insecureSkipVerify'] && ($graphite || $transport !== 'https')) {
+			throw new InvalidField('insecureSkipVerify','Certificate verification can only be skipped for an HTTPS collector.');
+		}
+		if (!$record['haproxy']) $record['haproxyPort'] = self::DEFAULTS['haproxyPort'];
 		if ($record['shortHostname'] ? !TextFormat::DnsLabel->accepts($hostname) : $hostname !== '') {
 			throw new InvalidField('shortHostname','Configure a valid System hostname before using its short name.');
 		}
@@ -61,10 +77,16 @@ final readonly class TelegrafPolicy {
 			|| !is_string($record['hostname']) || !is_string($record['credential'])) {
 			throw new InvalidArgumentException('Invalid approved Telegraf configuration.');
 		}
-		$fields = array_intersect_key($record,array_flip(['enabled','interval','shortHostname','netstat','output','port']));
+		$fields = array_intersect_key($record,array_flip(['enabled','interval','shortHostname','netstat','output','port','haproxy','ping']));
 		if ($record['host'] !== '') $fields['host'] = $record['host'];
+		if ($record['haproxy']) $fields['haproxyPort'] = $record['haproxyPort'];
+		if ($record['pingHosts'] !== []) $fields['pingHosts'] = $record['pingHosts'];
+		if ($record['rawConfig'] !== '') $fields['rawConfig'] = $record['rawConfig'];
+		if ($record['insecureSkipVerify']) $fields['insecureSkipVerify'] = true;
 		if ($record['output'] === 'graphite') {
 			$fields += ['prefix'=>$record['prefix'],'timeout'=>$record['timeout']];
+		} elseif ($record['output'] === 'elasticsearch') {
+			$fields['elasticsearchTransport'] = $record['transport'];
 		} else {
 			$fields += ['transport'=>$record['transport'],'database'=>$record['database']];
 			if ($record['username'] !== '') $fields['username'] = $record['username'];
@@ -120,7 +142,7 @@ final readonly class TelegrafPolicy {
 	public static function fromDocument(DOMDocument $doc): self {
 		$section = self::section($doc);
 		if ($section === null) return new self(self::DEFAULTS);
-		$record = JsonInput::decode(XmlFields::text($section),8192);
+		$record = JsonInput::decode(XmlFields::text($section),65536);
 		if (!$record instanceof \stdClass) throw new InvalidArgumentException('Expected a saved Telegraf configuration.');
 		return self::fromRecord(get_object_vars($record));
 	}

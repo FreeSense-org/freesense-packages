@@ -1,0 +1,12 @@
+FreeSense/lib/Packages/ZeroTier/PeersPage.php
+FreeSense/lib/Packages/ZeroTier/Settings.php
+FreeSense/lib/Packages/ZeroTier/ZeroTierCli.php
+FreeSense/lib/Packages/ZeroTier/ZeroTierPolicy.php
+FreeSense/lib/Packages/ZeroTier/ZeroTierService.php
+etc/rc.d/freesense_zerotier
+sbin/freesense-zerotier
+share/FreeSense/web-packages/zerotier-peers.json
+share/FreeSense/web-packages/zerotier.json
+share/FreeSense/lang/zerotier/de_DE.json
+share/FreeSense/lang/zerotier/da_DK.json
+www/assets/packages/zerotier/page.js

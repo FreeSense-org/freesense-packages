@@ -35,7 +35,8 @@ final readonly class ControllerPage implements ConfirmedPackagePage, PackageQuer
 
 	public function execute(string $operation,array $fields,DOMDocument $doc):array {
 		if ($operation === 'notifications') {
-			(new ControllerAlerts(new ControllerVault($this->store->directory)))->configure($fields['revision'], $fields['notify']);
+			(new ControllerAlerts(new ControllerVault($this->store->directory)))->configure($fields['revision'], $fields['notify'],
+				['email'=>$fields['emailEvents'],'telegram'=>$fields['telegramEvents'],'webhook'=>$fields['webhookEvents']], $fields['minSeverity'], $fields['report']);
 			return ['saved'=>true];
 		}
 		if ($operation==='remove') {

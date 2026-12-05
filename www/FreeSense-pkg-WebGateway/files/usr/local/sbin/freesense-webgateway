@@ -1,0 +1,81 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Config\ConfigurationStore;
+use FreeSense\Packages\WebGateway\{Feeds,Gateway,Hook};
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__).'/FreeSense/autoload.php';
+$actions=['start','stop','status','hook','watch','update-due','retire'];
+$action=$argv[1]??'';
+if (!in_array($action,$actions,true) || $argc!==2) {
+	fwrite(STDERR,'Usage: freesense-webgateway '.implode(' | ',$actions)."\n");
+	exit(64);
+}
+try {
+	LocalAdministrator::requireFreeBsd();
+	$store=new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR')?:'/cf/conf/freesense');
+	$gateway=new Gateway($store);
+	$service=$gateway->service;
+	$result=[];
+	switch ($action) {
+		case 'start':
+			$result=$store->withLockedDocument(static function(DOMDocument $doc) use($gateway,$service):array {
+				[$settings,$context]=$gateway->load($doc);
+				return $settings['enable']==='on' ? $service->apply($settings,$context) : $service->status($settings);
+			});
+			Hook::sync($store,$service);
+			break;
+		case 'stop':
+			$result=$store->withLockedDocument(static function(DOMDocument $doc) use($gateway,$service):array {
+				[$settings]=$gateway->load($doc);
+				return $service->stop($settings);
+			});
+			Hook::sync($store,$service);
+			break;
+		case 'status':
+			$result=$service->status(\FreeSense\Packages\WebGateway\Store::read($store->document()));
+			break;
+		case 'hook':
+			$reason=Hook::sync($store,$service);
+			$result=['hook'=>$reason===null?'applied':'refused','reason'=>$reason];
+			break;
+		case 'watch':
+			// Restart a proxy that died, then make the firewall redirects follow its health (fail open or closed).
+			$store->withLockedDocument(static function(DOMDocument $doc) use($gateway,$service):array {
+				[$settings,$context]=$gateway->load($doc);
+				if ($settings['enable']==='on' && !$service->status($settings)['running']) {
+					try {
+						$service->apply($settings,$context);
+					} catch (Throwable) {
+						// The failure policy decides what the firewall does while the proxy stays down.
+					}
+				}
+				return [];
+			});
+			$reason=Hook::sync($store,$service);
+			$result=['hook'=>$reason===null?'applied':'refused','reason'=>$reason];
+			break;
+		case 'update-due':
+			[$settings]=$gateway->load($store->document());
+			$feeds=$service->feeds();
+			if (!$feeds->due($settings)) exit(0);
+			$result=$feeds->update($settings);
+			$store->withLockedDocument(static function(DOMDocument $doc) use($gateway,$service):array {
+				[$settings,$context]=$gateway->load($doc);
+				return $settings['enable']==='on' ? $service->apply($settings,$context) : [];
+			});
+			break;
+		case 'retire':
+			$service->stop(\FreeSense\Packages\WebGateway\Store::read($store->document()));
+			$result=['hook'=>Hook::forget($store)];
+			$service->retire();
+			break;
+	}
+	echo json_encode($result,JSON_THROW_ON_ERROR),"\n";
+	exit($action==='status' && !($result['running']??false) ? 1 : 0);
+} catch (Throwable $error) {
+	fwrite(STDERR,$error->getMessage()."\n");
+	exit(1);
+}

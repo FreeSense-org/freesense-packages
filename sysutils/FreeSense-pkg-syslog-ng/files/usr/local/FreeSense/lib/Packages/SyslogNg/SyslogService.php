@@ -19,10 +19,12 @@ final readonly class SyslogService {
 	private Closure $observe;
 	private Closure $observeSet;
 	private Closure $change;
+	private TlsMaterial $material;
 
 	public function __construct(?ConfigurationStore $store=null, ?Closure $snapshot=null, ?Closure $observe=null, ?Closure $change=null, ?Closure $observeSet=null) {
 		$store ??= new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR') ?: '/cf/conf/freesense');
 		$this->receipt = $store->directory.'/syslog-ng-approved.json';
+		$this->material = new TlsMaterial();
 		$runtime = new SyslogRuntime();
 		$this->snapshot = $snapshot ?? (new SnapshotCollector())->collect(...);
 		$this->observe = $observe ?? $runtime->observed(...);
@@ -35,7 +37,7 @@ final readonly class SyslogService {
 	}
 
 	private function confirmed(): array {
-		$bytes = PrivateFile::read($this->receipt,32768);
+		$bytes = PrivateFile::read($this->receipt,262144);
 		if ($bytes === null) return [null,null,null];
 		$row = json_decode($bytes,true,flags:JSON_THROW_ON_ERROR);
 		if (!is_array($row) || array_keys($row) !== ['revision','policy'] || !is_string($row['revision'])
@@ -65,7 +67,7 @@ final readonly class SyslogService {
 	private function restore(DOMDocument $doc, ?SyslogPolicy $approved): void {
 		try {
 			$this->ready($doc,$approved);
-			($this->change)($approved);
+			($this->change)($approved,$this->material->files($approved,$doc));
 		} catch (Throwable $failure) {
 			if (!$this->active($doc,$approved)) ($this->change)(null);
 			throw $failure;
@@ -80,13 +82,13 @@ final readonly class SyslogService {
 		[$previous,,$approved] = $this->confirmed();
 		$proposed = self::bytes($revision,$desired);
 		try {
-			($this->change)($desired);
+			($this->change)($desired,$this->material->files($desired,$doc));
 			if ((($this->observe)($desired) !== null) !== $desired->settings['enabled']) throw new RuntimeException('The owned syslog receiver did not reach its approved state.');
 			if ($previous !== $proposed) PrivateFile::replace($this->receipt,$proposed);
 			return $this->status();
 		} catch (Throwable $failure) {
 			try {
-				if (PrivateFile::read($this->receipt,32768) !== $previous) {
+				if (PrivateFile::read($this->receipt,262144) !== $previous) {
 					if ($previous !== null) PrivateFile::replace($this->receipt,$previous);
 					elseif (!unlink($this->receipt)) throw new RuntimeException('Cannot withdraw the unconfirmed syslog receiver.');
 				}

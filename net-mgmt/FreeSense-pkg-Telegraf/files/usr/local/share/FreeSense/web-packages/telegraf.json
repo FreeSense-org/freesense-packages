@@ -37,6 +37,7 @@
           "required": true,
           "choices": [
             "influxdb",
+            "elasticsearch",
             "graphite"
           ]
         },
@@ -89,6 +90,20 @@
           "minBytes": 1,
           "maxBytes": 128
         },
+        "elasticsearchTransport": {
+          "type": "enum",
+          "label": "Elasticsearch transport",
+          "required": false,
+          "choices": [
+            "http",
+            "https"
+          ]
+        },
+        "insecureSkipVerify": {
+          "type": "boolean",
+          "label": "Skip certificate verification",
+          "required": false
+        },
         "shortHostname": {
           "type": "boolean",
           "label": "Short Hostname",
@@ -113,6 +128,43 @@
           "type": "boolean",
           "label": "Enable Netstat Monitor",
           "required": true
+        },
+        "haproxy": {
+          "type": "boolean",
+          "label": "HAProxy",
+          "required": false
+        },
+        "haproxyPort": {
+          "type": "integer",
+          "label": "HAProxy port",
+          "required": false,
+          "min": 1,
+          "max": 65535
+        },
+        "ping": {
+          "type": "boolean",
+          "label": "Enable Ping Monitor",
+          "required": false
+        },
+        "pingHosts": {
+          "type": "list",
+          "label": "Ping hosts",
+          "required": false,
+          "maxItems": 4,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "routedEndpoint",
+            "minBytes": 1,
+            "maxBytes": 253
+          }
+        },
+        "rawConfig": {
+          "type": "string",
+          "label": "Additional configuration for Telegraf",
+          "required": false,
+          "minBytes": 1,
+          "maxBytes": 16384
         }
       },
       "checks": [
@@ -186,6 +238,32 @@
           "field": "timeout",
           "other": "output",
           "equals": "graphite"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "elasticsearchTransport",
+          "other": "output",
+          "equals": "elasticsearch"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "elasticsearchTransport",
+          "other": "output",
+          "equals": "elasticsearch"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "haproxyPort",
+          "other": "haproxy",
+          "equals": true
+        },
+        {
+          "kind": "countWhen",
+          "field": "pingHosts",
+          "other": "ping",
+          "equals": true,
+          "min": 1,
+          "max": 4
         }
       ]
     },

@@ -1,0 +1,65 @@
+{
+    "id": "webgateway-tls",
+    "title": "Web Gateway TLS inspection",
+    "pagePath": "/services/webgateway/tls",
+    "tab": {
+        "group": "webgateway",
+        "label": "TLS inspection",
+        "order": 1
+    },
+    "module": "webgateway-tls",
+    "provider": "FreeSense\\Packages\\WebGateway\\TlsPage",
+    "pageGrant": "page-services-webgateway",
+    "area": "packages.webgateway-tls",
+    "fileDownload": true,
+    "operations": {
+        "save": {
+            "path": "settings",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "tls_mode": {
+                    "type": "enum",
+                    "label": "Mode",
+                    "required": true,
+                    "choices": [
+                        "tunnel",
+                        "selective",
+                        "full"
+                    ]
+                },
+                "tls_ack": {
+                    "type": "boolean",
+                    "label": "Acknowledgement",
+                    "required": true
+                },
+                "caref": {
+                    "type": "string",
+                    "label": "Signing CA",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 128
+                },
+                "inspect_domains": {
+                    "type": "string",
+                    "label": "Inspect in selective mode",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                },
+                "splice_domains": {
+                    "type": "string",
+                    "label": "Always splice",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                }
+            }
+        }
+    }
+}

@@ -9,6 +9,7 @@ use FreeSense\Config\ConfigurationStore;
 use FreeSense\Http\Packages\PackageServiceStatus;
 use FreeSense\Network\Interfaces\InterfaceBinding;
 use FreeSense\System\LocalAdministrator;
+use FreeSense\Validation\InvalidField;
 use InvalidArgumentException;
 
 final readonly class Settings implements PackageServiceStatus {
@@ -19,7 +20,7 @@ final readonly class Settings implements PackageServiceStatus {
 	}
 
 	public static function snapshot(DOMDocument $doc): array {
-		return AgentPolicy::fromDocument($doc)->snapshot(InterfaceBinding::internalListenerAddresses($doc));
+		return AgentPolicy::fromDocument($doc)->snapshot(InterfaceBinding::internalListenerAddresses($doc),AgentMaterial::choices($doc));
 	}
 
 	private function runtime(): array {
@@ -36,19 +37,25 @@ final readonly class Settings implements PackageServiceStatus {
 		return self::snapshot($this->store->document()) + ['status'=>$this->runtime()];
 	}
 
-	public function execute(string $operation, array $fields, DOMDocument $doc): array {
+	public function execute(string $operation, #[\SensitiveParameter] array $fields, DOMDocument $doc): array {
 		$previous = AgentPolicy::fromDocument($doc);
 		$choices = InterfaceBinding::internalListenerAddresses($doc);
 		$revision = $fields['revision'] ?? null;
-		if ($previous->snapshot($choices)['revision'] !== $revision) throw new DomainException('Zabbix settings or interface assignments changed. Reload before saving or applying.');
+		if (Settings::snapshot($doc)['revision'] !== $revision) throw new DomainException('Zabbix settings or interface assignments changed. Reload before saving or applying.');
 		unset($fields['revision']);
 		if ($operation === 'apply' && !$fields) {
 			LocalAdministrator::requireFreeBsd();
 			return (new AgentService($this->store))->apply($doc,$revision);
 		}
 		if ($operation !== 'save') throw new InvalidArgumentException('Unknown Zabbix operation or extra fields.');
-		$policy = $previous->draft($fields,$choices);
+		$psk = $fields['psk'] ?? null;
+		unset($fields['psk']);
+		$material = new AgentMaterial($this->store);
+		if ($psk !== null && !AgentMaterial::validPsk($psk)) throw new InvalidField('psk','Enter 32 to 512 hexadecimal digits.');
+		$reference = $psk !== null ? bin2hex(random_bytes(16)) : $previous->settings['pskRef'];
+		$policy = $previous->draft($fields,$choices,AgentMaterial::choices($doc),$reference);
+		if ($psk !== null && $policy->settings['pskRef'] !== '') $material->installPsk($reference,$psk);
 		$policy->write($doc);
-		return $policy->snapshot($choices);
+		return $policy->snapshot($choices,AgentMaterial::choices($doc));
 	}
 }

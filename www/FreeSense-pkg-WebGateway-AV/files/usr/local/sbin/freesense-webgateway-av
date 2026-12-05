@@ -1,0 +1,37 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Config\ConfigurationStore;
+use FreeSense\Packages\WebGateway\Store;
+use FreeSense\Packages\WebGatewayAv\Companion;
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__).'/FreeSense/autoload.php';
+$action=$argv[1]??'';
+if (!in_array($action,['start','stop','status'],true) || $argc!==2) {
+	fwrite(STDERR,"Usage: freesense-webgateway-av start | stop | status\n");
+	exit(64);
+}
+try {
+	LocalAdministrator::requireFreeBsd();
+	$companion=new Companion();
+	switch ($action) {
+		case 'start':
+			$store=new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR')?:'/cf/conf/freesense');
+			$settings=Store::read($store->document());
+			$companion->start((int)$settings['av_max_mb']);
+			break;
+		case 'stop':
+			$companion->stop();
+			break;
+		default:
+			$state=$companion->status();
+			echo json_encode($state,JSON_THROW_ON_ERROR),"\n";
+			exit(in_array(false,$state,true) ? 1 : 0);
+	}
+	exit(0);
+} catch (Throwable $error) {
+	fwrite(STDERR,$error->getMessage()."\n");
+	exit(1);
+}

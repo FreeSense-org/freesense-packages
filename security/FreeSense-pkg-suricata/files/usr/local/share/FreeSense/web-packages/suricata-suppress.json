@@ -1,0 +1,78 @@
+{
+    "id": "suricata-suppress",
+    "title": "Suricata suppress lists",
+    "pagePath": "/services/suricata/suppress",
+    "tab": {
+        "group": "suricata",
+        "label": "Suppress lists",
+        "order": 8
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\SuppressPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata-suppress",
+    "operations": {
+        "listSave": {
+            "path": "list/save",
+            "label": "Save the list",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "index": {
+                    "type": "integer",
+                    "label": "List",
+                    "required": false,
+                    "min": 0,
+                    "max": 1000
+                },
+                "name": {
+                    "type": "string",
+                    "label": "Name",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 64,
+                    "format": "printableLine"
+                },
+                "descr": {
+                    "type": "string",
+                    "label": "Description",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 200,
+                    "format": "printableLine"
+                },
+                "rules": {
+                    "type": "string",
+                    "label": "Entries",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 1048576
+                }
+            }
+        },
+        "listDelete": {
+            "path": "list/delete",
+            "label": "Remove list",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "index": {
+                    "type": "integer",
+                    "label": "List",
+                    "required": true,
+                    "min": 0,
+                    "max": 1000
+                }
+            },
+            "confirmation": "Remove this suppress list?"
+        }
+    }
+}

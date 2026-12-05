@@ -1,0 +1,108 @@
+{
+    "id": "suricata-passlist",
+    "title": "Suricata pass lists",
+    "pagePath": "/services/suricata/passlists",
+    "tab": {
+        "group": "suricata",
+        "label": "Pass lists",
+        "order": 7
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\PassListPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata-passlist",
+    "operations": {
+        "listSave": {
+            "path": "list/save",
+            "label": "Save the list",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "index": {
+                    "type": "integer",
+                    "label": "List",
+                    "required": false,
+                    "min": 0,
+                    "max": 1000
+                },
+                "name": {
+                    "type": "string",
+                    "label": "Name",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 64,
+                    "format": "printableLine"
+                },
+                "descr": {
+                    "type": "string",
+                    "label": "Description",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 200,
+                    "format": "printableLine"
+                },
+                "addresses": {
+                    "type": "string",
+                    "label": "Addresses",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                },
+                "localnets": {
+                    "type": "boolean",
+                    "label": "Local networks",
+                    "required": true
+                },
+                "wanips": {
+                    "type": "boolean",
+                    "label": "WAN addresses",
+                    "required": true
+                },
+                "wangateips": {
+                    "type": "boolean",
+                    "label": "WAN gateways",
+                    "required": true
+                },
+                "wandnsips": {
+                    "type": "boolean",
+                    "label": "WAN DNS servers",
+                    "required": true
+                },
+                "vips": {
+                    "type": "boolean",
+                    "label": "Virtual IPs",
+                    "required": true
+                },
+                "vpnips": {
+                    "type": "boolean",
+                    "label": "VPN addresses",
+                    "required": true
+                }
+            }
+        },
+        "listDelete": {
+            "path": "list/delete",
+            "label": "Remove list",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "index": {
+                    "type": "integer",
+                    "label": "List",
+                    "required": true,
+                    "min": 0,
+                    "max": 1000
+                }
+            },
+            "confirmation": "Remove this pass list?"
+        }
+    }
+}

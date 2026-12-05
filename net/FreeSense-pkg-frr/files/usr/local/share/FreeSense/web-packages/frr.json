@@ -1,0 +1,699 @@
+{
+    "id": "frr",
+    "title": "FRR Global/Zebra",
+    "provider": "FreeSense\\Packages\\Frr\\GlobalPage",
+    "pageGrant": "page-services-frr",
+    "area": "packages.frr",
+    "pagePath": "/services/frr",
+    "module": "frr",
+    "menu": "Services",
+    "menuTitle": "FRR Global/Zebra",
+    "menuGroup": "routing",
+    "operations": {
+        "saveGlobal": {
+            "path": "global",
+            "label": "Save global settings",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "enable": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enable"
+                },
+                "routerid": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Default Router ID",
+                    "maxBytes": 128
+                },
+                "password": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Master Password",
+                    "maxBytes": 64
+                },
+                "passwordencrypt": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Encrypt Password"
+                },
+                "ignoreipsecrestart": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Ignore IPsec Restart"
+                },
+                "carpstatusvid": {
+                    "type": "string",
+                    "required": false,
+                    "label": "CARP Status IP",
+                    "maxBytes": 128
+                },
+                "logging": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Syslog Logging"
+                },
+                "pkgloglevel": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Package Logging Level",
+                    "choices": [
+                        "none",
+                        "info"
+                    ]
+                },
+                "enablesnmpagentx": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enable SNMP AgentX"
+                },
+                "row": {
+                    "type": "list",
+                    "required": false,
+                    "label": "Routes",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "acceptfilter": {
+                                "type": "boolean",
+                                "required": false,
+                                "label": "Do Not Accept"
+                            },
+                            "nullroute": {
+                                "type": "boolean",
+                                "required": false,
+                                "label": "Null Route"
+                            },
+                            "routevalue": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Subnet",
+                                "maxBytes": 128
+                            },
+                            "routetarget": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Static Route Target",
+                                "maxBytes": 128
+                            }
+                        }
+                    }
+                },
+                "nht": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Resolve via default route",
+                    "choices": [
+                        "none",
+                        "ipv4",
+                        "ipv6",
+                        "both"
+                    ]
+                }
+            }
+        },
+        "saveAcls": {
+            "path": "acls/save",
+            "label": "Save access lists",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "type": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Type",
+                    "choices": [
+                        "standard",
+                        "extended",
+                        "zebra"
+                    ]
+                },
+                "iptype": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "IP Type",
+                    "choices": [
+                        "IPv4",
+                        "IPv6"
+                    ]
+                },
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Name",
+                    "maxBytes": 64
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 100
+                },
+                "row": {
+                    "type": "list",
+                    "required": false,
+                    "label": "Access List Entries",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "seq": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Sequence",
+                                "maxBytes": 10
+                            },
+                            "action": {
+                                "type": "enum",
+                                "required": false,
+                                "label": "Action",
+                                "choices": [
+                                    "deny",
+                                    "permit"
+                                ]
+                            },
+                            "source": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Source Network",
+                                "maxBytes": 128
+                            },
+                            "sourceany": {
+                                "type": "boolean",
+                                "required": false,
+                                "label": "Source Any"
+                            },
+                            "destination": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Destination Network",
+                                "maxBytes": 128
+                            },
+                            "destinationany": {
+                                "type": "boolean",
+                                "required": false,
+                                "label": "Destination Any"
+                            },
+                            "exactmatch": {
+                                "type": "boolean",
+                                "required": false,
+                                "label": "Exact"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "removeAcls": {
+            "path": "acls/remove",
+            "label": "Delete access list",
+            "encoding": "json",
+            "confirmation": "Delete the selected access list?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "savePrefixes": {
+            "path": "prefixes/save",
+            "label": "Save prefix lists",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "iptype": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "IP Type",
+                    "choices": [
+                        "IPv4",
+                        "IPv6"
+                    ]
+                },
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Name",
+                    "maxBytes": 64
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 80
+                },
+                "row": {
+                    "type": "list",
+                    "required": false,
+                    "label": "Prefix List Entries",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "seq": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Sequence",
+                                "maxBytes": 10
+                            },
+                            "action": {
+                                "type": "enum",
+                                "required": false,
+                                "label": "Action",
+                                "choices": [
+                                    "deny",
+                                    "permit"
+                                ]
+                            },
+                            "source": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Network",
+                                "maxBytes": 128
+                            },
+                            "any": {
+                                "type": "boolean",
+                                "required": false,
+                                "label": "Any"
+                            },
+                            "ge": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Minimum Prefix",
+                                "maxBytes": 10
+                            },
+                            "le": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Maximum Prefix",
+                                "maxBytes": 10
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "removePrefixes": {
+            "path": "prefixes/remove",
+            "label": "Delete prefix list",
+            "encoding": "json",
+            "confirmation": "Delete the selected prefix list?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "saveRoutemaps": {
+            "path": "routemaps/save",
+            "label": "Save route maps",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Name",
+                    "maxBytes": 64
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 80
+                },
+                "action": {
+                    "type": "enum",
+                    "required": true,
+                    "label": "Action",
+                    "choices": [
+                        "deny",
+                        "permit"
+                    ]
+                },
+                "seq": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Sequence",
+                    "maxBytes": 10
+                },
+                "call": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Call Route Map",
+                    "maxBytes": 128
+                },
+                "exitaction": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Exit Action",
+                    "maxBytes": 128
+                },
+                "acl_match": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Match ACL",
+                    "maxBytes": 128
+                },
+                "prefix_match": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Match Prefix List",
+                    "maxBytes": 128
+                },
+                "nexthop_action": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Next Hop Action",
+                    "choices": [
+                        "none",
+                        "match-peer",
+                        "match-acl",
+                        "match-pl",
+                        "set"
+                    ]
+                },
+                "nexthop_peer": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Peer",
+                    "maxBytes": 128
+                },
+                "nexthop_acl": {
+                    "type": "string",
+                    "required": false,
+                    "label": "ACL",
+                    "maxBytes": 128
+                },
+                "nexthop_pl": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Prefix List",
+                    "maxBytes": 128
+                },
+                "metric_action": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Metric Action",
+                    "choices": [
+                        "none",
+                        "match",
+                        "set",
+                        "settype1",
+                        "settype2"
+                    ]
+                },
+                "metric_value": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Metric Value",
+                    "maxBytes": 10
+                },
+                "weight": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Weight",
+                    "maxBytes": 10
+                },
+                "localpref_action": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Local Pref Action",
+                    "choices": [
+                        "none",
+                        "match",
+                        "set"
+                    ]
+                },
+                "localpref_value": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Local Preference",
+                    "maxBytes": 10
+                },
+                "aspath_action": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "AS Path Action",
+                    "choices": [
+                        "none",
+                        "match",
+                        "setexclude",
+                        "setprepend",
+                        "setprependlast"
+                    ]
+                },
+                "aspath_match": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Match AS Path",
+                    "maxBytes": 128
+                },
+                "aspath_value": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Set AS List",
+                    "maxBytes": 128
+                },
+                "community_action": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Community Action",
+                    "choices": [
+                        "none",
+                        "match",
+                        "matchexact",
+                        "set"
+                    ]
+                },
+                "community_match": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Match Community",
+                    "maxBytes": 128
+                },
+                "community_set": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Set Community",
+                    "maxBytes": 128
+                },
+                "community_additive": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Additive"
+                },
+                "origin_action": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Origin Action",
+                    "choices": [
+                        "none",
+                        "match",
+                        "set"
+                    ]
+                },
+                "origin_value": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Origin Name",
+                    "choices": [
+                        "none",
+                        "egp",
+                        "igp",
+                        "incomplete"
+                    ]
+                },
+                "source_proto": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Match Source Protocol",
+                    "choices": [
+                        "none",
+                        "bgp",
+                        "connected",
+                        "isis",
+                        "kernel",
+                        "ospf",
+                        "ospf6",
+                        "rip",
+                        "ripng",
+                        "static",
+                        "system"
+                    ]
+                },
+                "tag_action": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Tag Action",
+                    "choices": [
+                        "none",
+                        "match",
+                        "set"
+                    ]
+                },
+                "tag_value": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Tag Value",
+                    "maxBytes": 10
+                },
+                "rpki_state": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Validate BGP Updates",
+                    "choices": [
+                        "none",
+                        "notfound",
+                        "invalid",
+                        "valid"
+                    ]
+                }
+            }
+        },
+        "removeRoutemaps": {
+            "path": "routemaps/remove",
+            "label": "Delete route map entry",
+            "encoding": "json",
+            "confirmation": "Delete the selected route map entry?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "saveRaw": {
+            "path": "raw",
+            "label": "Save raw config",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "row": {
+                    "type": "list",
+                    "required": false,
+                    "label": "TCP MD5 Peers",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "tcpsigsrc": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Local Source Address",
+                                "maxBytes": 128
+                            },
+                            "tcpsigdst": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Remote Peer Address",
+                                "maxBytes": 128
+                            },
+                            "tcpsigpw": {
+                                "type": "string",
+                                "required": false,
+                                "label": "MD5 Password",
+                                "maxBytes": 80
+                            },
+                            "tcpsigbidir": {
+                                "type": "boolean",
+                                "required": false,
+                                "label": "Bidirectional SA"
+                            }
+                        }
+                    }
+                },
+                "frr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "SAVED frr.conf",
+                    "maxBytes": 262144
+                }
+            }
+        },
+        "apply": {
+            "path": "apply",
+            "label": "Apply saved settings",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            }
+        },
+        "restart": {
+            "path": "restart",
+            "label": "Force service restart",
+            "encoding": "json",
+            "confirmation": "Restart all FRR daemons now?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            }
+        }
+    }
+}

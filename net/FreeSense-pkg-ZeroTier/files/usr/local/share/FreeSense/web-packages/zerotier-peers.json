@@ -1,0 +1,13 @@
+{
+  "id": "zerotier-peers",
+  "title": "ZeroTier Peers",
+  "menu": "Status",
+  "menuTitle": "ZeroTier Peers",
+  "menuGroup": "vpn",
+  "pagePath": "/status/zerotier-peers",
+  "module": "zerotier",
+  "provider": "FreeSense\\Packages\\ZeroTier\\PeersPage",
+  "pageGrant": "page-status-zerotier-peers",
+  "area": "packages.zerotier-peers",
+  "operations": {}
+}

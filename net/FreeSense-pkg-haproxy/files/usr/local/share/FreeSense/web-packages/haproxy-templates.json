@@ -1,0 +1,73 @@
+{
+    "id": "haproxy-templates",
+    "title": "HAProxy Templates",
+    "provider": "FreeSense\\Packages\\Haproxy\\TemplatesPage",
+    "pageGrant": "page-services-haproxy",
+    "area": "packages.haproxy",
+    "pagePath": "/services/haproxy/templates",
+    "module": "haproxy",
+    "tab": {
+        "group": "haproxy",
+        "label": "Templates",
+        "order": 4
+    },
+    "operations": {
+        "createDomains": {
+            "path": "create-domains",
+            "label": "Create configuration",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "interface": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Listen address",
+                    "maxBytes": 128
+                }
+            }
+        },
+        "createStats": {
+            "path": "create-stats",
+            "label": "Create configuration",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "interface": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Listen address",
+                    "maxBytes": 128
+                },
+                "port": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Port",
+                    "maxBytes": 5
+                },
+                "certificate": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Certificate",
+                    "maxBytes": 128
+                }
+            }
+        },
+        "createErrorfile": {
+            "path": "create-errorfile",
+            "label": "Create configuration",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            }
+        }
+    }
+}

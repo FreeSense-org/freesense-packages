@@ -70,7 +70,7 @@ final readonly class BackupArchive {
 		});
 	}
 
-	private static function peer(array $db,string $node): array {
+	public static function peer(array $db,string $node): array {
 		$peer=$db['nodes'][$node] ?? null;
 		if (($peer['role'] ?? '')!=='managed') throw new DomainException('Choose an enrolled managed firewall.');
 		return ['authority'=>ControllerKeys::callbackAuthority($db['identity']['prefix'],$peer['host']),'fingerprint'=>$peer['fingerprint'],'callback'=>$peer['callback']];

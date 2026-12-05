@@ -1,0 +1,28 @@
+{
+    "id": "webgateway-diagnostics",
+    "title": "Web Gateway diagnostics",
+    "pagePath": "/status/webgateway/diagnostics",
+    "tab": {
+        "group": "webgateway",
+        "label": "Diagnostics",
+        "order": 8
+    },
+    "module": "webgateway-diagnostics",
+    "provider": "FreeSense\\Packages\\WebGateway\\DiagnosticsPage",
+    "pageGrant": "page-services-webgateway",
+    "area": "packages.webgateway-diagnostics",
+    "operations": {
+        "test": {
+            "path": "test",
+            "label": "Check the configuration",
+            "encoding": "json",
+            "fields": {}
+        },
+        "hook": {
+            "path": "hook",
+            "label": "Apply the firewall redirects",
+            "encoding": "json",
+            "fields": {}
+        }
+    }
+}

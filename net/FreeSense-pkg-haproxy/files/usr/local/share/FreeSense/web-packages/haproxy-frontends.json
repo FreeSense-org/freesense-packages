@@ -1,0 +1,575 @@
+{
+    "id": "haproxy-frontends",
+    "title": "HAProxy Frontends",
+    "provider": "FreeSense\\Packages\\Haproxy\\FrontendsPage",
+    "pageGrant": "page-services-haproxy",
+    "area": "packages.haproxy",
+    "pagePath": "/services/haproxy/frontends",
+    "module": "haproxy",
+    "tab": {
+        "group": "haproxy",
+        "label": "Frontend",
+        "order": 1
+    },
+    "operations": {
+        "saveFrontends": {
+            "path": "frontends/save",
+            "label": "Save frontend",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "name": {
+                    "type": "string",
+                    "maxBytes": 64,
+                    "label": "Name",
+                    "required": true
+                },
+                "descr": {
+                    "type": "string",
+                    "maxBytes": 256,
+                    "label": "Description",
+                    "required": false
+                },
+                "status": {
+                    "type": "enum",
+                    "choices": [
+                        "active",
+                        "disabled"
+                    ],
+                    "label": "Status",
+                    "required": false
+                },
+                "secondary": {
+                    "type": "boolean",
+                    "label": "Shared Frontend",
+                    "required": false
+                },
+                "primary_frontend": {
+                    "type": "string",
+                    "maxBytes": 128,
+                    "label": "Primary frontend",
+                    "required": false
+                },
+                "a_extaddr": {
+                    "type": "list",
+                    "maxItems": 50,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "extaddr": {
+                                "type": "string",
+                                "maxBytes": 128,
+                                "label": "Listen address",
+                                "required": false
+                            },
+                            "extaddr_custom": {
+                                "type": "string",
+                                "maxBytes": 255,
+                                "label": "Custom address",
+                                "required": false
+                            },
+                            "extaddr_port": {
+                                "type": "string",
+                                "maxBytes": 255,
+                                "label": "Port",
+                                "required": false
+                            },
+                            "extaddr_ssl": {
+                                "type": "boolean",
+                                "label": "SSL Offloading",
+                                "required": false
+                            },
+                            "extaddr_advanced": {
+                                "type": "string",
+                                "maxBytes": 512,
+                                "label": "Advanced",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "External address",
+                    "required": false
+                },
+                "max_connections": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Max connections",
+                    "required": false
+                },
+                "type": {
+                    "type": "enum",
+                    "choices": [
+                        "http",
+                        "https",
+                        "tcp"
+                    ],
+                    "label": "Type",
+                    "required": false
+                },
+                "ha_acls": {
+                    "type": "list",
+                    "maxItems": 100,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "name": {
+                                "type": "string",
+                                "maxBytes": 64,
+                                "label": "Name",
+                                "required": false
+                            },
+                            "expression": {
+                                "type": "enum",
+                                "choices": [
+                                    "host_starts_with",
+                                    "host_ends_with",
+                                    "host_matches",
+                                    "host_regex",
+                                    "host_contains",
+                                    "path_starts_with",
+                                    "path_ends_with",
+                                    "path_matches",
+                                    "path_regex",
+                                    "path_contains",
+                                    "path_dir",
+                                    "url_parameter",
+                                    "ssl_c_verify_code",
+                                    "ssl_c_verify",
+                                    "ssl_c_ca_commonname",
+                                    "source_ip",
+                                    "backendservercount",
+                                    "traffic_is_http",
+                                    "traffic_is_ssl",
+                                    "ssl_sni_matches",
+                                    "ssl_sni_contains",
+                                    "ssl_sni_starts_with",
+                                    "ssl_sni_ends_with",
+                                    "ssl_sni_regex",
+                                    "custom"
+                                ],
+                                "label": "Expression",
+                                "required": false
+                            },
+                            "casesensitive": {
+                                "type": "boolean",
+                                "label": "CS",
+                                "required": false
+                            },
+                            "not": {
+                                "type": "boolean",
+                                "label": "Not",
+                                "required": false
+                            },
+                            "value": {
+                                "type": "string",
+                                "maxBytes": 1024,
+                                "label": "Value",
+                                "required": false
+                            },
+                            "p1": {
+                                "type": "string",
+                                "maxBytes": 256,
+                                "label": "Parameter",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "Access Control lists",
+                    "required": false
+                },
+                "a_actionitems": {
+                    "type": "list",
+                    "maxItems": 100,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "action": {
+                                "type": "enum",
+                                "choices": [
+                                    "use_backend",
+                                    "custom",
+                                    "http-request_allow",
+                                    "http-request_deny",
+                                    "http-request_tarpit",
+                                    "http-request_auth",
+                                    "http-request_redirect",
+                                    "http-request_lua",
+                                    "http-request_use-service",
+                                    "http-request_add-header",
+                                    "http-request_set-header",
+                                    "http-request_del-header",
+                                    "http-request_replace-header",
+                                    "http-request_replace-path",
+                                    "http-request_replace-value",
+                                    "http-request_set-method",
+                                    "http-request_set-path",
+                                    "http-request_set-query",
+                                    "http-request_set-uri",
+                                    "http-response_allow",
+                                    "http-response_deny",
+                                    "http-response_lua",
+                                    "http-response_add-header",
+                                    "http-response_set-header",
+                                    "http-response_del-header",
+                                    "http-response_replace-header",
+                                    "http-response_replace-value",
+                                    "http-response_set-status",
+                                    "http-after-response_add-header",
+                                    "http-after-response_set-header",
+                                    "http-after-response_del-header",
+                                    "http-after-response_replace-header",
+                                    "http-after-response_replace-value",
+                                    "http-after-response_set-status",
+                                    "tcp-request_connection_accept",
+                                    "tcp-request_connection_reject",
+                                    "tcp-request_content_accept",
+                                    "tcp-request_content_reject",
+                                    "tcp-request_content_lua",
+                                    "tcp-request_content_use-service",
+                                    "tcp-response_content_accept",
+                                    "tcp-response_content_close",
+                                    "tcp-response_content_reject"
+                                ],
+                                "label": "Action",
+                                "required": false
+                            },
+                            "acl": {
+                                "type": "string",
+                                "maxBytes": 256,
+                                "label": "Condition acl names",
+                                "required": false
+                            },
+                            "p1": {
+                                "type": "string",
+                                "maxBytes": 1024,
+                                "label": "Parameter 1",
+                                "required": false
+                            },
+                            "p2": {
+                                "type": "string",
+                                "maxBytes": 1024,
+                                "label": "Parameter 2",
+                                "required": false
+                            },
+                            "p3": {
+                                "type": "string",
+                                "maxBytes": 1024,
+                                "label": "Parameter 3",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "Actions",
+                    "required": false
+                },
+                "backend_serverpool": {
+                    "type": "string",
+                    "maxBytes": 128,
+                    "label": "Default Backend",
+                    "required": false
+                },
+                "socket_stats": {
+                    "type": "boolean",
+                    "label": "Separate sockets",
+                    "required": false
+                },
+                "dontlognull": {
+                    "type": "boolean",
+                    "label": "Don't log null",
+                    "required": false
+                },
+                "dontlog_normal": {
+                    "type": "boolean",
+                    "label": "Don't log normal",
+                    "required": false
+                },
+                "log_separate_errors": {
+                    "type": "boolean",
+                    "label": "Raise level for errors",
+                    "required": false
+                },
+                "log_detailed": {
+                    "type": "boolean",
+                    "label": "Detailed logging",
+                    "required": false
+                },
+                "a_errorfiles": {
+                    "type": "list",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "errorcode": {
+                                "type": "string",
+                                "maxBytes": 64,
+                                "label": "errorcode(s)",
+                                "required": false
+                            },
+                            "errorfile": {
+                                "type": "string",
+                                "maxBytes": 128,
+                                "label": "Error Page",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "Error files",
+                    "required": false
+                },
+                "client_timeout": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Client timeout",
+                    "required": false
+                },
+                "forwardfor": {
+                    "type": "boolean",
+                    "label": "Use \"forwardfor\" option",
+                    "required": false
+                },
+                "httpclose": {
+                    "type": "enum",
+                    "choices": [
+                        "http-keep-alive",
+                        "http-tunnel",
+                        "httpclose",
+                        "http-server-close",
+                        "forceclose"
+                    ],
+                    "label": "Use \"httpclose\" option",
+                    "required": false
+                },
+                "advanced_bind": {
+                    "type": "string",
+                    "maxBytes": 1024,
+                    "label": "Bind pass thru",
+                    "required": false
+                },
+                "advanced": {
+                    "type": "string",
+                    "maxBytes": 65536,
+                    "label": "Advanced pass thru",
+                    "required": false
+                },
+                "ssloffload": {
+                    "type": "boolean",
+                    "label": "Use Offloading",
+                    "required": false
+                },
+                "sslsnifilter": {
+                    "type": "string",
+                    "maxBytes": 1024,
+                    "label": "SNI Filter",
+                    "required": false
+                },
+                "ssloffloadcert": {
+                    "type": "string",
+                    "maxBytes": 128,
+                    "label": "Certificate",
+                    "required": false
+                },
+                "ssloffloadacl": {
+                    "type": "boolean",
+                    "label": "Add ACL for certificate CommonName",
+                    "required": false
+                },
+                "ssloffloadacl_an": {
+                    "type": "boolean",
+                    "label": "Add ACL for certificate Subject Alternative Names",
+                    "required": false
+                },
+                "sslocsp": {
+                    "type": "boolean",
+                    "label": "OCSP",
+                    "required": false
+                },
+                "ha_certificates": {
+                    "type": "list",
+                    "maxItems": 50,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "ssl_certificate": {
+                                "type": "string",
+                                "maxBytes": 128,
+                                "label": "Certificates",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "Additional certificates",
+                    "required": false
+                },
+                "ssloffloadacladditional": {
+                    "type": "boolean",
+                    "label": "Add ACL for additional certificate CommonName",
+                    "required": false
+                },
+                "ssloffloadacladditional_an": {
+                    "type": "boolean",
+                    "label": "Add ACL for additional certificate Subject Alternative Names",
+                    "required": false
+                },
+                "dcertadv": {
+                    "type": "string",
+                    "maxBytes": 1024,
+                    "label": "Advanced ssl options",
+                    "required": false
+                },
+                "ssl_crtlist_advanced": {
+                    "type": "string",
+                    "maxBytes": 1024,
+                    "label": "Advanced certificate specific ssl options",
+                    "required": false
+                },
+                "sslclientcert_none": {
+                    "type": "boolean",
+                    "label": "Without client cert",
+                    "required": false
+                },
+                "sslclientcert_invalid": {
+                    "type": "boolean",
+                    "label": "Allow invalid cert",
+                    "required": false
+                },
+                "clientcert_ca": {
+                    "type": "list",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "cert_ca": {
+                                "type": "string",
+                                "maxBytes": 128,
+                                "label": "Certificates authorities",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "Client verification CA certificates",
+                    "required": false
+                },
+                "clientcert_crl": {
+                    "type": "list",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "cert_crl": {
+                                "type": "string",
+                                "maxBytes": 128,
+                                "label": "Certificate revocation lists",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "Client verification CRL",
+                    "required": false
+                }
+            }
+        },
+        "removeFrontends": {
+            "path": "frontends/remove",
+            "label": "Delete frontend",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            },
+            "confirmation": "Delete the selected frontend?"
+        },
+        "copyFrontends": {
+            "path": "frontends/copy",
+            "label": "Copy frontend",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "moveFrontends": {
+            "path": "frontends/move",
+            "label": "Move frontend",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "direction": {
+                    "type": "enum",
+                    "required": true,
+                    "label": "Direction",
+                    "choices": [
+                        "up",
+                        "down"
+                    ]
+                }
+            }
+        },
+        "toggleFrontends": {
+            "path": "frontends/toggle",
+            "label": "Switch frontend on or off",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "apply": {
+            "path": "apply",
+            "label": "Apply saved settings",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            }
+        }
+    }
+}

@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {message as t} from '/assets/shared/language.js';
 import {recordList} from '/assets/shared/record-list.js';
-import {editorDialog, rowCommand} from '/assets/shared/settings-form.js';
+import {editorDialog, multiselectField, rowCommand} from '/assets/shared/settings-form.js';
 import {actionLink, badge, button, card, choices, el, iconButton, labeled, rowActions, stepper} from '/assets/shared/ui.js';
 
 const views = {approvals:'Pending approvals', firewalls:'Enrolled firewalls', invitations:'Open invitations', settings:'Controller settings',guide:'Setup guide'};
@@ -142,8 +142,11 @@ export function renderPage({target, detail, operations, settingsForm, table, api
 		target.append(settings);
 		if (has('notifications')) settingsForm(target, {
 			operation:op('notifications'), descriptor:operations[op('notifications')],
-			values:{revision:values.alertRevision, notify:values.notify}, title:t('Fleet notifications'),
-			submit:t('Save Fleet notifications'), api, signal, saved:done
+			values:{revision:values.alertRevision, notify:values.notify, minSeverity:values.alertMinSeverity, report:values.alertReport,
+				emailEvents:values.alertSubscriptions.email, telegramEvents:values.alertSubscriptions.telegram, webhookEvents:values.alertSubscriptions.webhook},
+			fieldEditors:{byName:Object.fromEntries(['email','telegram','webhook'].map(channel => [channel + 'Events',
+				multiselectField(values.alertEvents.map(event => [event.id, t(event.label)]))]))},
+			title:t('Fleet notifications'), submit:t('Save Fleet notifications'), api, signal, saved:done
 		});
 	} else {
 		records(views.approvals, values.requests, [label,host,role,['State',r=>t(r.state)]],

@@ -1,0 +1,290 @@
+{
+    "id": "haproxy",
+    "title": "HAProxy Settings",
+    "provider": "FreeSense\\Packages\\Haproxy\\SettingsPage",
+    "pageGrant": "page-services-haproxy",
+    "area": "packages.haproxy",
+    "pagePath": "/services/haproxy",
+    "module": "haproxy",
+    "menu": "Services",
+    "menuTitle": "HAProxy",
+    "menuGroup": "proxy",
+    "tab": {
+        "group": "haproxy",
+        "label": "Settings",
+        "order": 0
+    },
+    "operations": {
+        "saveGlobal": {
+            "path": "global",
+            "label": "Save settings",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "enable": {
+                    "type": "boolean",
+                    "label": "Enable HAProxy",
+                    "required": false
+                },
+                "maxconn": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Maximum connections",
+                    "required": false
+                },
+                "nbthread": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Number of threads to start per process",
+                    "required": false
+                },
+                "terminate_on_reload": {
+                    "type": "boolean",
+                    "label": "Reload behaviour",
+                    "required": false
+                },
+                "hard_stop_after": {
+                    "type": "string",
+                    "maxBytes": 32,
+                    "label": "Reload stop behaviour",
+                    "required": false
+                },
+                "localstatsport": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Internal stats port",
+                    "required": false
+                },
+                "localstats_refreshtime": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Internal stats refresh rate",
+                    "required": false
+                },
+                "localstats_sticktable_refreshtime": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Sticktable page refresh rate",
+                    "required": false
+                },
+                "remotesyslog": {
+                    "type": "string",
+                    "maxBytes": 256,
+                    "label": "Remote syslog host",
+                    "required": false
+                },
+                "logfacility": {
+                    "type": "enum",
+                    "choices": [
+                        "kern",
+                        "user",
+                        "mail",
+                        "daemon",
+                        "auth",
+                        "syslog",
+                        "lpr",
+                        "news",
+                        "uucp",
+                        "cron",
+                        "auth2",
+                        "ftp",
+                        "ntp",
+                        "audit",
+                        "alert",
+                        "cron2",
+                        "local0",
+                        "local1",
+                        "local2",
+                        "local3",
+                        "local4",
+                        "local5",
+                        "local6",
+                        "local7"
+                    ],
+                    "label": "Syslog facility",
+                    "required": false
+                },
+                "loglevel": {
+                    "type": "enum",
+                    "choices": [
+                        "emerg",
+                        "alert",
+                        "crit",
+                        "err",
+                        "warning",
+                        "notice",
+                        "info",
+                        "debug"
+                    ],
+                    "label": "Syslog level",
+                    "required": false
+                },
+                "log_send_hostname": {
+                    "type": "string",
+                    "maxBytes": 255,
+                    "label": "Log hostname",
+                    "required": false
+                },
+                "dns_resolvers": {
+                    "type": "list",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "name": {
+                                "type": "string",
+                                "maxBytes": 64,
+                                "label": "Name",
+                                "required": false
+                            },
+                            "server": {
+                                "type": "string",
+                                "maxBytes": 255,
+                                "label": "DNSserver",
+                                "required": false
+                            },
+                            "port": {
+                                "type": "string",
+                                "maxBytes": 10,
+                                "label": "DNSport",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "DNS servers",
+                    "required": false
+                },
+                "resolver_retries": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Retries",
+                    "required": false
+                },
+                "resolver_timeoutretry": {
+                    "type": "string",
+                    "maxBytes": 32,
+                    "label": "Retry timeout",
+                    "required": false
+                },
+                "resolver_holdvalid": {
+                    "type": "string",
+                    "maxBytes": 32,
+                    "label": "Interval",
+                    "required": false
+                },
+                "email_mailers": {
+                    "type": "list",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "name": {
+                                "type": "string",
+                                "maxBytes": 64,
+                                "label": "Name",
+                                "required": false
+                            },
+                            "mailserver": {
+                                "type": "string",
+                                "maxBytes": 255,
+                                "label": "Mailserver",
+                                "required": false
+                            },
+                            "mailserverport": {
+                                "type": "string",
+                                "maxBytes": 10,
+                                "label": "Mailserverport",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "Mailer servers",
+                    "required": false
+                },
+                "email_level": {
+                    "type": "enum",
+                    "choices": [
+                        "",
+                        "emerg",
+                        "alert",
+                        "crit",
+                        "err",
+                        "warning",
+                        "notice",
+                        "info",
+                        "debug"
+                    ],
+                    "label": "Mail level",
+                    "required": false
+                },
+                "email_myhostname": {
+                    "type": "string",
+                    "maxBytes": 255,
+                    "label": "Mail myhostname",
+                    "required": false
+                },
+                "email_from": {
+                    "type": "string",
+                    "maxBytes": 255,
+                    "label": "Mail from",
+                    "required": false
+                },
+                "email_to": {
+                    "type": "string",
+                    "maxBytes": 255,
+                    "label": "Mail to",
+                    "required": false
+                },
+                "sslcompatibilitymode": {
+                    "type": "enum",
+                    "choices": [
+                        "auto",
+                        "modern",
+                        "intermediate",
+                        "old"
+                    ],
+                    "label": "SSL/TLS Compatibility Mode",
+                    "required": false
+                },
+                "ssldefaultdhparam": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Max SSL Diffie-Hellman size",
+                    "required": false
+                },
+                "advanced": {
+                    "type": "string",
+                    "maxBytes": 65536,
+                    "label": "Custom options",
+                    "required": false
+                }
+            }
+        },
+        "apply": {
+            "path": "apply",
+            "label": "Apply saved settings",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            }
+        },
+        "restart": {
+            "path": "restart",
+            "label": "Force service restart",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            },
+            "confirmation": "Restart HAProxy and forget the saved server states?"
+        }
+    }
+}

@@ -1,0 +1,244 @@
+{
+  "id": "freeradius-ldap",
+  "title": "FreeRADIUS LDAP",
+  "provider": "FreeSense\\Packages\\FreeRadius\\LdapPage",
+  "pageGrant": "page-services-freeradius",
+  "area": "packages.freeradius-ldap",
+  "pagePath": "/services/freeradius/ldap",
+  "module": "freeradius",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "varmodulesldapenableauthorize": {
+          "type": "boolean",
+          "required": true,
+          "label": "LDAP Authorization Support"
+        },
+        "varmodulesldapenableauthenticate": {
+          "type": "boolean",
+          "required": true,
+          "label": "LDAP Authentication Support"
+        },
+        "varmodulesldapserver": {
+          "type": "string",
+          "required": true,
+          "label": "Server Address",
+          "maxBytes": 255
+        },
+        "varmodulesldapserverport": {
+          "type": "string",
+          "required": true,
+          "label": "Server Port",
+          "maxBytes": 255
+        },
+        "varmodulesldapidentity": {
+          "type": "string",
+          "required": true,
+          "label": "Identity",
+          "maxBytes": 255
+        },
+        "varmodulesldappassword": {
+          "type": "string",
+          "required": false,
+          "label": "Password",
+          "maxBytes": 255,
+          "sensitive": true
+        },
+        "varmodulesldapbasedn": {
+          "type": "string",
+          "required": true,
+          "label": "Base DN",
+          "maxBytes": 255
+        },
+        "varmodulesldapfilter": {
+          "type": "string",
+          "required": true,
+          "label": "Filter",
+          "maxBytes": 255
+        },
+        "varmodulesldapbasefilter": {
+          "type": "string",
+          "required": true,
+          "label": "Base Filter",
+          "maxBytes": 255
+        },
+        "varmodulesldapldapconnectionsnumber": {
+          "type": "string",
+          "required": true,
+          "label": "LDAP Connections Number",
+          "maxBytes": 255
+        },
+        "varmodulesldaptimeout": {
+          "type": "string",
+          "required": true,
+          "label": "Timeout",
+          "maxBytes": 255
+        },
+        "varmodulesldaptimelimit": {
+          "type": "string",
+          "required": true,
+          "label": "Time Limit",
+          "maxBytes": 255
+        },
+        "varmodulesldapnettimeout": {
+          "type": "string",
+          "required": true,
+          "label": "Network Timeout",
+          "maxBytes": 255
+        },
+        "varmodulesldapmsadcompatibilityenable": {
+          "type": "enum",
+          "required": true,
+          "label": "Active Directory Compatibility",
+          "choices": [
+            "Disable",
+            "Enable"
+          ]
+        },
+        "varmodulesldapdmiscenable": {
+          "type": "boolean",
+          "required": true,
+          "label": "Misc Configuration - Server 1"
+        },
+        "varmodulesldapdefaultprofile": {
+          "type": "string",
+          "required": true,
+          "label": "Default Profile",
+          "maxBytes": 255
+        },
+        "varmodulesldapprofileattribute": {
+          "type": "string",
+          "required": true,
+          "label": "Profile Attribute",
+          "maxBytes": 255
+        },
+        "varmodulesldapaccessattr": {
+          "type": "string",
+          "required": true,
+          "label": "Access Attribute",
+          "maxBytes": 255
+        },
+        "varmodulesldapgroupenable": {
+          "type": "boolean",
+          "required": true,
+          "label": "Group Membership Options"
+        },
+        "varmodulesldapgroupnameattribute": {
+          "type": "string",
+          "required": true,
+          "label": "Groupname Attribute",
+          "maxBytes": 255
+        },
+        "varmodulesldapgroupmembershipfilter": {
+          "type": "string",
+          "required": true,
+          "label": "Group Membership Filter",
+          "maxBytes": 255
+        },
+        "varmodulesldapgroupmembershipattribute": {
+          "type": "string",
+          "required": true,
+          "label": "Group Membership Attribute",
+          "maxBytes": 255
+        },
+        "varmodulesldapcomparecheckitems": {
+          "type": "enum",
+          "required": true,
+          "label": "Compare Check Items",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "varmodulesldapdoxlat": {
+          "type": "enum",
+          "required": true,
+          "label": "Do XLAT",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "varmodulesldapaccessattrusedforallow": {
+          "type": "enum",
+          "required": true,
+          "label": "Access Attribute Used For Allow",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "varmodulesldapkeepaliveidle": {
+          "type": "string",
+          "required": true,
+          "label": "LDAP OPT X KeepAlive Idle",
+          "maxBytes": 255
+        },
+        "varmodulesldapkeepaliveprobes": {
+          "type": "string",
+          "required": true,
+          "label": "LDAP OPT X KeepAlive Probes",
+          "maxBytes": 255
+        },
+        "varmodulesldapkeepaliveinterval": {
+          "type": "string",
+          "required": true,
+          "label": "LDAP OPT X KeepAlive Interval",
+          "maxBytes": 255
+        },
+        "varmodulesldapenabletlssupport": {
+          "type": "boolean",
+          "required": true,
+          "label": "TLS Support"
+        },
+        "varmodulesldapenablestarttls": {
+          "type": "boolean",
+          "required": true,
+          "label": "Use STARTTLS"
+        },
+        "ssl_ca_cert1": {
+          "type": "string",
+          "required": true,
+          "label": "SSL CA Certificate",
+          "maxBytes": 255
+        },
+        "ssl_server_cert1": {
+          "type": "string",
+          "required": true,
+          "label": "SSL Server Certificate",
+          "maxBytes": 13
+        },
+        "varmodulesldaprequirecert": {
+          "type": "enum",
+          "required": true,
+          "label": "Choose Certificate Verification Method",
+          "choices": [
+            "never",
+            "allow",
+            "demand"
+          ]
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        }
+      }
+    }
+  }
+}

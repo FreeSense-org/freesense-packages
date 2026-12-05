@@ -1,0 +1,86 @@
+{
+    "id": "haproxy-files",
+    "title": "HAProxy Files",
+    "provider": "FreeSense\\Packages\\Haproxy\\FilesPage",
+    "pageGrant": "page-services-haproxy",
+    "area": "packages.haproxy",
+    "pagePath": "/services/haproxy/files",
+    "module": "haproxy",
+    "tab": {
+        "group": "haproxy",
+        "label": "Files",
+        "order": 3
+    },
+    "operations": {
+        "saveFiles": {
+            "path": "files/save",
+            "label": "Save file",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "name": {
+                    "type": "string",
+                    "maxBytes": 64,
+                    "label": "Name",
+                    "required": true
+                },
+                "type": {
+                    "type": "enum",
+                    "choices": [
+                        "",
+                        "luascript",
+                        "writetodisk"
+                    ],
+                    "label": "Type",
+                    "required": false
+                },
+                "content": {
+                    "type": "string",
+                    "maxBytes": 262144,
+                    "label": "content",
+                    "required": false
+                }
+            }
+        },
+        "removeFiles": {
+            "path": "files/remove",
+            "label": "Delete file",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            },
+            "confirmation": "Delete the selected file?"
+        },
+        "apply": {
+            "path": "apply",
+            "label": "Apply saved settings",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            }
+        }
+    }
+}

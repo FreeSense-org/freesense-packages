@@ -1,0 +1,2 @@
+Run a Zabbix 7 proxy on FreeSense, in active or passive mode, bound to assigned
+interface addresses, with TLS or a pre-shared key towards the Zabbix server.

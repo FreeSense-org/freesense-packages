@@ -20,7 +20,9 @@ final class AgentSockets {
 				throw new RuntimeException('Cannot inspect the Zabbix worker tree.');
 			}
 			$children = array_column($found,'pid');
-			if (!$preflight && count($children) !== 1 + $policy->settings['startAgents']) return false;
+			// Each ServerActive entry adds its own active-check worker beside the collector and the passive workers.
+			$expected = 1 + $policy->settings['startAgents'];
+			if (!$preflight && ($policy->settings['serverActive'] ? count($children) < $expected : count($children) !== $expected)) return false;
 			$owners = array_fill_keys([$pid,...$children],true);
 		}
 		try {

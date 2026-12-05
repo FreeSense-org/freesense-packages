@@ -1,0 +1,67 @@
+{
+    "id": "webgateway-feeds",
+    "title": "Web Gateway feeds",
+    "pagePath": "/services/webgateway/feeds",
+    "tab": {
+        "group": "webgateway",
+        "label": "Feeds",
+        "order": 5
+    },
+    "module": "webgateway-feeds",
+    "provider": "FreeSense\\Packages\\WebGateway\\FeedsPage",
+    "pageGrant": "page-services-webgateway",
+    "area": "packages.webgateway-feeds",
+    "operations": {
+        "save": {
+            "path": "settings",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "feeds_enable": {
+                    "type": "boolean",
+                    "label": "Scheduled updates",
+                    "required": true
+                },
+                "feed_urls": {
+                    "type": "string",
+                    "label": "HTTPS feed URLs",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                },
+                "feed_interval": {
+                    "type": "integer",
+                    "label": "Interval",
+                    "required": true,
+                    "min": 1,
+                    "max": 720
+                },
+                "feed_max_mb": {
+                    "type": "integer",
+                    "label": "Maximum download",
+                    "required": true,
+                    "min": 1,
+                    "max": 1024
+                },
+                "feed_max_entries": {
+                    "type": "integer",
+                    "label": "Maximum entries",
+                    "required": true,
+                    "min": 1,
+                    "max": 5000000
+                }
+            }
+        },
+        "update": {
+            "path": "update",
+            "label": "Update feeds now",
+            "encoding": "json",
+            "fields": {}
+        }
+    }
+}

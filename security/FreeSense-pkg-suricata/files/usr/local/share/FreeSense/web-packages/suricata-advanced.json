@@ -1,0 +1,284 @@
+{
+    "id": "suricata-advanced",
+    "title": "Suricata advanced settings",
+    "pagePath": "/services/suricata/advanced",
+    "tab": {
+        "group": "suricata",
+        "label": "Advanced",
+        "order": 4
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\GlobalPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata-advanced",
+    "operations": {
+        "save": {
+            "path": "settings",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "enable_etopen_rules": {
+                    "type": "boolean",
+                    "label": "Install ETOpen Emerging Threats rules",
+                    "required": false
+                },
+                "enable_etpro_rules": {
+                    "type": "boolean",
+                    "label": "Install ETPro Emerging Threats rules",
+                    "required": false
+                },
+                "etprocode": {
+                    "type": "string",
+                    "label": "ET Pro subscription code",
+                    "required": false,
+                    "maxBytes": 128
+                },
+                "enable_vrt_rules": {
+                    "type": "boolean",
+                    "label": "Install Snort rules",
+                    "required": false
+                },
+                "snort_rules_file": {
+                    "type": "string",
+                    "label": "Snort rules file name",
+                    "required": false,
+                    "maxBytes": 128
+                },
+                "oinkcode": {
+                    "type": "string",
+                    "label": "Snort Oinkmaster code",
+                    "required": false,
+                    "maxBytes": 128
+                },
+                "snortcommunityrules": {
+                    "type": "boolean",
+                    "label": "Install Snort GPLv2 Community rules",
+                    "required": false
+                },
+                "enable_feodo_botnet_c2_rules": {
+                    "type": "boolean",
+                    "label": "Install Feodo Tracker Suricata Botnet C2 IP rules",
+                    "required": false
+                },
+                "enable_abuse_ssl_blacklist_rules": {
+                    "type": "boolean",
+                    "label": "Install ABUSE.ch SSL Blacklist rules",
+                    "required": false
+                },
+                "enable_etopen_custom_url": {
+                    "type": "boolean",
+                    "label": "Enable ETOpen Custom Download URL",
+                    "required": false
+                },
+                "etopen_custom_rule_url": {
+                    "type": "string",
+                    "label": "ET Open URL",
+                    "required": false,
+                    "maxBytes": 512
+                },
+                "enable_etpro_custom_url": {
+                    "type": "boolean",
+                    "label": "Enable ETPro Custom Download URL",
+                    "required": false
+                },
+                "etpro_custom_rule_url": {
+                    "type": "string",
+                    "label": "ET Pro URL",
+                    "required": false,
+                    "maxBytes": 512
+                },
+                "enable_snort_custom_url": {
+                    "type": "boolean",
+                    "label": "Enable Snort Custom Download URL",
+                    "required": false
+                },
+                "snort_custom_url": {
+                    "type": "string",
+                    "label": "Snort URL",
+                    "required": false,
+                    "maxBytes": 512
+                },
+                "enable_gplv2_custom_url": {
+                    "type": "boolean",
+                    "label": "Enable Snort GPLv2 Custom Download URL",
+                    "required": false
+                },
+                "gplv2_custom_url": {
+                    "type": "string",
+                    "label": "GPLv2 URL",
+                    "required": false,
+                    "maxBytes": 512
+                },
+                "hide_deprecated_rules": {
+                    "type": "boolean",
+                    "label": "Hide deprecated rule categories",
+                    "required": false
+                },
+                "enable_extra_rules": {
+                    "type": "boolean",
+                    "label": "Download extra rule files",
+                    "required": false
+                },
+                "autoruleupdate": {
+                    "type": "enum",
+                    "label": "Update interval",
+                    "required": false,
+                    "choices": [
+                        "never_up",
+                        "6h_up",
+                        "12h_up",
+                        "1d_up",
+                        "4d_up",
+                        "7d_up",
+                        "28d_up"
+                    ]
+                },
+                "autoruleupdatetime": {
+                    "type": "string",
+                    "label": "Start time",
+                    "required": false,
+                    "maxBytes": 5
+                },
+                "live_swap_updates": {
+                    "type": "boolean",
+                    "label": "Live rule swap",
+                    "required": false
+                },
+                "autogeoipupdate": {
+                    "type": "boolean",
+                    "label": "GeoLite2 updates",
+                    "required": false
+                },
+                "maxmind_geoipdb_uid": {
+                    "type": "string",
+                    "label": "MaxMind account ID",
+                    "required": false,
+                    "maxBytes": 32
+                },
+                "maxmind_geoipdb_key": {
+                    "type": "string",
+                    "label": "MaxMind license key",
+                    "required": false,
+                    "maxBytes": 128
+                },
+                "rm_blocked": {
+                    "type": "enum",
+                    "label": "Remove blocked hosts after",
+                    "required": false,
+                    "choices": [
+                        "never_b",
+                        "15m_b",
+                        "30m_b",
+                        "1h_b",
+                        "3h_b",
+                        "6h_b",
+                        "12h_b",
+                        "1d_b",
+                        "4d_b",
+                        "7d_b",
+                        "28d_b"
+                    ]
+                },
+                "log_to_systemlog": {
+                    "type": "boolean",
+                    "label": "Log to system log",
+                    "required": false
+                },
+                "log_to_systemlog_facility": {
+                    "type": "enum",
+                    "label": "Log facility",
+                    "required": false,
+                    "choices": [
+                        "auth",
+                        "authpriv",
+                        "daemon",
+                        "kern",
+                        "security",
+                        "syslog",
+                        "user",
+                        "local0",
+                        "local1",
+                        "local2",
+                        "local3",
+                        "local4",
+                        "local5",
+                        "local6",
+                        "local7"
+                    ]
+                },
+                "log_to_systemlog_priority": {
+                    "type": "enum",
+                    "label": "Log priority",
+                    "required": false,
+                    "choices": [
+                        "debug",
+                        "config",
+                        "perf",
+                        "error",
+                        "warning",
+                        "notice",
+                        "info"
+                    ]
+                },
+                "update_notify": {
+                    "type": "boolean",
+                    "label": "Notify about updates",
+                    "required": false
+                },
+                "rule_categories_notify": {
+                    "type": "boolean",
+                    "label": "Notify about new rule categories",
+                    "required": false
+                },
+                "forcekeepsettings": {
+                    "type": "boolean",
+                    "label": "Keep settings when the package is removed",
+                    "required": false
+                },
+                "clearblocks": {
+                    "type": "boolean",
+                    "label": "Clear blocked hosts when the package is removed",
+                    "required": false
+                },
+                "extra_rules": {
+                    "type": "list",
+                    "label": "Extra rule files",
+                    "required": false,
+                    "minItems": 0,
+                    "maxItems": 16,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "name": {
+                                "type": "string",
+                                "label": "Name",
+                                "required": true,
+                                "minBytes": 1,
+                                "maxBytes": 32,
+                                "format": "printableLine"
+                            },
+                            "url": {
+                                "type": "string",
+                                "label": "HTTPS URL",
+                                "required": true,
+                                "minBytes": 1,
+                                "maxBytes": 512,
+                                "format": "printableLine"
+                            },
+                            "md5": {
+                                "type": "boolean",
+                                "label": "Verify with an MD5 file",
+                                "required": true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

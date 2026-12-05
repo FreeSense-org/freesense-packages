@@ -1,0 +1,7 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+[ "${PKG_ROOTDIR:-/}" = / ] || exit 0
+[ -f /cf/conf/freesense/config.xml ] || exit 0
+rc='%%LOCALBASE%%/etc/rc.d/freesense_webgateway'
+"$rc" enabled >/dev/null || exit 0
+exec "$rc" start

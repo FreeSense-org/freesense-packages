@@ -6,6 +6,14 @@ use FreeSense\Http\Packages\PackageRegistration;
 
 require dirname(__DIR__, 2) . '/freesense/src/usr/local/FreeSense/autoload.php';
 
+// An installed package page may extend a sibling class of its own port, as it does on a device where /usr/local/FreeSense/lib is one tree.
+spl_autoload_register(static function (string $name): void {
+	$file = '/FreeSense/lib/' . str_replace('\\', '/', substr($name, strlen('FreeSense\\'))) . '.php';
+	foreach (glob(dirname(__DIR__) . '/*/*/files/usr/local' . $file) ?: [] as $found) {
+		require_once $found;
+	}
+});
+
 // A broken local registration is isolated at runtime. Catch each such omission before admitting a port.
 $ids = [];
 $paths = [];

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+[ "${PKG_ROOTDIR:-/}" = / ] || exit 0
+[ -x /usr/local/etc/rc.d/frr ] || exit 0
+/usr/local/etc/rc.d/frr onestop >/dev/null 2>&1
+exit 0

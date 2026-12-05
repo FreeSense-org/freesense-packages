@@ -1,0 +1,107 @@
+{
+    "id": "webgateway-policies",
+    "title": "Web Gateway policies",
+    "pagePath": "/services/webgateway/policies",
+    "tab": {
+        "group": "webgateway",
+        "label": "Web policies",
+        "order": 2
+    },
+    "module": "webgateway-policies",
+    "provider": "FreeSense\\Packages\\WebGateway\\PoliciesPage",
+    "pageGrant": "page-services-webgateway",
+    "area": "packages.webgateway-policies",
+    "queryFields": {
+        "host": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 253,
+            "required": false,
+            "label": "Destination"
+        }
+    },
+    "operations": {
+        "save": {
+            "path": "settings",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "policy_mode": {
+                    "type": "enum",
+                    "label": "Policy mode",
+                    "required": true,
+                    "choices": [
+                        "standard",
+                        "allowlist"
+                    ]
+                },
+                "allowed_domains": {
+                    "type": "string",
+                    "label": "Always allowed",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                },
+                "blocked_domains": {
+                    "type": "string",
+                    "label": "Blocked",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                },
+                "blocked_regex": {
+                    "type": "string",
+                    "label": "Blocked URL expressions",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                },
+                "blocked_user_agents": {
+                    "type": "string",
+                    "label": "Blocked user agents",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                },
+                "blocked_mime_types": {
+                    "type": "string",
+                    "label": "Blocked response types",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                },
+                "schedules": {
+                    "type": "string",
+                    "label": "Blocked schedules",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                },
+                "max_upload_mb": {
+                    "type": "integer",
+                    "label": "Maximum upload",
+                    "required": true,
+                    "min": 0,
+                    "max": 102400
+                },
+                "max_download_mb": {
+                    "type": "integer",
+                    "label": "Maximum download",
+                    "required": true,
+                    "min": 0,
+                    "max": 102400
+                },
+                "youtube_restrict": {
+                    "type": "boolean",
+                    "label": "YouTube",
+                    "required": true
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,32 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Config\ConfigurationStore;
+use FreeSense\Packages\FreeRadius\RadiusRuntime;
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__) . '/FreeSense/autoload.php';
+if ($argc !== 2 || !in_array($argv[1], ['apply', 'status', 'stop'], true)) {
+	fwrite(STDERR, "Usage: freesense-freeradius apply|status|stop\n");
+	exit(64);
+}
+try {
+	LocalAdministrator::requireFreeBsd();
+	$runtime = new RadiusRuntime();
+	if ($argv[1] === 'apply') {
+		$store = new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR') ?: '/cf/conf/freesense');
+		foreach ($store->withLockedDocument(fn(DOMDocument $doc): array => $runtime->apply($doc)) as $warning) {
+			fwrite(STDERR, $warning . "\n");
+		}
+	} elseif ($argv[1] === 'stop') {
+		$runtime->stop();
+	}
+	$running = $runtime->running();
+	echo json_encode(['running' => $running], JSON_THROW_ON_ERROR), "\n";
+	exit($argv[1] === 'status' && !$running ? 1 : 0);
+} catch (Throwable $error) {
+	fwrite(STDERR, ($error instanceof InvalidArgumentException || $error::class === RuntimeException::class
+		? $error->getMessage() : 'Could not reconcile the FreeRADIUS service.') . "\n");
+	exit(1);
+}

@@ -1,0 +1,75 @@
+{
+    "id": "webgateway-identity",
+    "title": "Web Gateway authentication",
+    "pagePath": "/services/webgateway/identity",
+    "tab": {
+        "group": "webgateway",
+        "label": "Authentication",
+        "order": 3
+    },
+    "module": "webgateway-identity",
+    "provider": "FreeSense\\Packages\\WebGateway\\IdentityPage",
+    "pageGrant": "page-services-webgateway",
+    "area": "packages.webgateway-identity",
+    "operations": {
+        "save": {
+            "path": "settings",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "auth_mode": {
+                    "type": "enum",
+                    "label": "Provider",
+                    "required": true,
+                    "choices": [
+                        "none",
+                        "local",
+                        "ldap",
+                        "radius",
+                        "kerberos"
+                    ]
+                },
+                "auth_server": {
+                    "type": "string",
+                    "label": "Server",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 128
+                },
+                "auth_realm": {
+                    "type": "string",
+                    "label": "Realm",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 128
+                },
+                "auth_ttl": {
+                    "type": "integer",
+                    "label": "Credential TTL",
+                    "required": true,
+                    "min": 1,
+                    "max": 1440
+                },
+                "kerberos_principal": {
+                    "type": "string",
+                    "label": "Service principal",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 253
+                },
+                "kerberos_keytab": {
+                    "type": "string",
+                    "label": "Keytab path",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 253
+                }
+            }
+        }
+    }
+}

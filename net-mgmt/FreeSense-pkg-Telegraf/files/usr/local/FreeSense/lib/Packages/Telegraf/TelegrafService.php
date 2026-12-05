@@ -29,7 +29,7 @@ final readonly class TelegrafService {
 	}
 
 	private function confirmed(): array {
-		$bytes = PrivateFile::read($this->file,16384);
+		$bytes = PrivateFile::read($this->file,65536);
 		if ($bytes === null) return [null,null,null];
 		$data = json_decode($bytes,true,flags:JSON_THROW_ON_ERROR);
 		if (!is_array($data) || array_keys($data) !== ['revision','policy'] || !is_string($data['revision'])
@@ -61,7 +61,7 @@ final readonly class TelegrafService {
 			if ($after !== $previous) PrivateFile::replace($this->file,$after);
 		} catch (Throwable $failure) {
 			try {
-				if (PrivateFile::read($this->file,16384) !== $previous) {
+				if (PrivateFile::read($this->file,65536) !== $previous) {
 					if ($previous !== null) PrivateFile::replace($this->file,$previous);
 					elseif (!unlink($this->file)) throw new RuntimeException('Cannot withdraw the unsuccessful telemetry approval.');
 				}

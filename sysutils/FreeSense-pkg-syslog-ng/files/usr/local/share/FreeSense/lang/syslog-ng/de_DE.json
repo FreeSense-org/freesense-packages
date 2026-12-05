@@ -41,5 +41,19 @@
 	"Invalid log viewer bounds or filter.": "Ungültige Grenzen oder ungültiger Filter der Protokollansicht.",
 	"Invalid saved Syslog-ng configuration.": "Ungültige gespeicherte Syslog-ng-Konfiguration.",
 	"The Syslog-ng viewer is read-only.": "Die Syslog-ng-Ansicht ist schreibgeschützt.",
-	"Unknown Syslog-ng settings operation.": "Unbekannter Syslog-ng-Einstellungsvorgang."
+	"Unknown Syslog-ng settings operation.": "Unbekannter Syslog-ng-Einstellungsvorgang.",
+	"Objects": "Objekte",
+	"Object Type": "Objekttyp",
+	"Object Name": "Objektname",
+	"Object Parameters": "Objektparameter",
+	"An object name starts with a letter or underscore and holds letters, digits and underscores.": "Ein Objektname beginnt mit einem Buchstaben oder Unterstrich und enthält Buchstaben, Ziffern und Unterstriche.",
+	"The name _DEFAULT belongs to the default receiver objects.": "Der Name _DEFAULT gehört zu den Standard-Empfängerobjekten.",
+	"Enter each object type and name once.": "Geben Sie jeden Objekttyp und -namen nur einmal ein.",
+	"Object parameters are text without control characters.": "Objektparameter sind Text ohne Steuerzeichen.",
+	"Object parameters cannot contain @ directives.": "Objektparameter dürfen keine @-Direktiven enthalten.",
+	"Choose a listed receiver certificate.": "Wählen Sie ein aufgeführtes Zertifikat.",
+	"Choose a current certificate manager entry for the receiver.": "Wählen Sie einen aktuellen Eintrag der Zertifikatsverwaltung.",
+	"A certificate selected for the receiver is no longer in the certificate manager.": "Ein für den Empfänger gewähltes Zertifikat ist nicht mehr in der Zertifikatsverwaltung vorhanden.",
+	"Invalid saved Syslog-ng objects.": "Ungültige gespeicherte Syslog-ng-Objekte.",
+	"Expected a saved Syslog-ng object.": "Ein gespeichertes Syslog-ng-Objekt wurde erwartet."
 }

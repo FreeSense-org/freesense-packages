@@ -8,7 +8,10 @@ final readonly class TelegrafConfiguration {
 
 	public static function inputs(TelegrafPolicy $policy): array {
 		$names = ['cpu','disk','diskio','mem','net','processes','swap','system'];
-		if ($policy->record()['netstat']) $names[] = 'netstat';
+		$settings = $policy->record();
+		if ($settings['haproxy']) $names[] = 'haproxy';
+		if ($settings['netstat']) $names[] = 'netstat';
+		if ($settings['ping'] && $settings['pingHosts'] !== []) $names[] = 'ping';
 		return $names;
 	}
 
@@ -26,10 +29,18 @@ final readonly class TelegrafConfiguration {
 			$lines[] = "[[inputs.$input]]";
 			if ($input === 'cpu') array_push($lines, 'percpu = true', 'totalcpu = true', 'fieldexclude = ["time_*"]');
 			if ($input === 'disk') $lines[] = 'ignore_fs = ["tmpfs", "devtmpfs", "devfs"]';
+			if ($input === 'haproxy') $lines[] = 'servers = [' . self::string('http://127.0.0.1:' . $settings['haproxyPort'] . '/haproxy/haproxy_stats.php?haproxystats=1') . ']';
+			// BSD ping has no deadline option.
+			if ($input === 'ping') array_push($lines, 'urls = [' . implode(', ',array_map(self::string(...),$settings['pingHosts'])) . ']', 'deadline = 0');
 		}
 		$host = str_contains($settings['host'], ':') ? '[' . $settings['host'] . ']' : $settings['host'];
 		$endpoint = $host . ':' . $settings['port'];
-		if ($settings['output'] === 'graphite') {
+		if ($settings['output'] === 'elasticsearch') {
+			array_push($lines, '[[outputs.elasticsearch]]', 'enable_sniffer = false', 'health_check_interval = "10s"', 'index_name = "telegraf-%Y.%m.%d"',
+				'manage_template = true', 'overwrite_template = false', 'template_name = "telegraf"',
+				'urls = [' . self::string($settings['transport'] . '://' . $endpoint) . ']');
+			if ($settings['insecureSkipVerify']) $lines[] = 'insecure_skip_verify = true';
+		} elseif ($settings['output'] === 'graphite') {
 			array_push($lines, '[[outputs.graphite]]', 'servers = [' . self::string($endpoint) . ']',
 				'prefix = ' . self::string($settings['prefix']), 'template = "host.tags.measurement.field"',
 				'timeout = ' . self::string($settings['timeout'] . 's'));
@@ -39,6 +50,8 @@ final readonly class TelegrafConfiguration {
 				'command = ["/usr/local/bin/php", "/usr/local/libexec/freesense-telegraf-write", ' . self::string($instance) . ']',
 				'timeout = "8s"', 'use_batch_format = true', 'data_format = "influx"');
 		}
+		// Operator-written directives follow the generated sections, as on the pinned release; the stock config check validates them.
+		if ($settings['rawConfig'] !== '') array_push($lines, '# Additional Raw Options', rtrim(str_replace("\r\n","\n",$settings['rawConfig'])));
 		return implode("\n",$lines) . "\n";
 	}
 
@@ -48,6 +61,7 @@ final readonly class TelegrafConfiguration {
 		$host = str_contains($settings['host'], ':') ? '[' . $settings['host'] . ']' : $settings['host'];
 		$url = $settings['transport'] . '://' . $host . ':' . $settings['port'] . '/write?db=' . rawurlencode($settings['database']);
 		$lines = ['url = "' . $url . '"', 'proto = "=' . $settings['transport'] . '"'];
+		if ($settings['insecureSkipVerify']) $lines[] = 'insecure';
 		if ($settings['credential'] !== '') {
 			$identity = $settings['username'] . ':' . $this->credentials->password($policy);
 			$lines[] = 'user = "' . addcslashes($identity, '\\"') . '"';

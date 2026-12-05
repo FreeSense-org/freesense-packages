@@ -1,0 +1,48 @@
+{
+    "id": "frr-status",
+    "title": "FRR Status",
+    "provider": "FreeSense\\Packages\\Frr\\StatusPage",
+    "pageGrant": "page-status-frr",
+    "area": "packages.frr-status",
+    "pagePath": "/status/frr",
+    "module": "frr",
+    "menu": "Status",
+    "menuTitle": "FRR",
+    "menuGroup": "network",
+    "queryFields": {
+        "protocol": {
+            "type": "enum",
+            "required": false,
+            "choices": [
+                "",
+                "zebra",
+                "bgp",
+                "ospf",
+                "ospf6",
+                "rip",
+                "bfd",
+                "config"
+            ],
+            "label": "Protocol"
+        },
+        "filter": {
+            "type": "string",
+            "required": false,
+            "maxBytes": 64,
+            "label": "Filter"
+        },
+        "limit": {
+            "type": "enum",
+            "required": false,
+            "choices": [
+                "0",
+                "10",
+                "50",
+                "100",
+                "200"
+            ],
+            "label": "Limit"
+        }
+    },
+    "operations": {}
+}

@@ -16,7 +16,7 @@ final readonly class Settings implements PackageServiceStatus {
 	}
 
 	public static function snapshot(DOMDocument $doc): array {
-		return SyslogPolicy::fromDocument($doc)->snapshot(SyslogPolicy::choices($doc));
+		return SyslogPolicy::fromDocument($doc)->snapshot(SyslogPolicy::choices($doc),SyslogPolicy::pki($doc));
 	}
 
 	private function status(): array {

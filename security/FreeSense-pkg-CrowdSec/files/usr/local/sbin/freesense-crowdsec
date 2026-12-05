@@ -1,0 +1,58 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Config\ConfigurationStore;
+use FreeSense\Packages\CrowdSec\{CrowdSecFirewall,CrowdSecService,CrowdSecSettings};
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__).'/FreeSense/autoload.php';
+$action=$argv[1]??'';
+if (!in_array($action,['start','stop','status','sync','firewall','uninstall'],true) || $argc!==2) {
+	fwrite(STDERR,"Usage: freesense-crowdsec start | stop | status | sync | firewall | uninstall\n");
+	exit(64);
+}
+try {
+	LocalAdministrator::requireFreeBsd();
+	$store=new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR')?:'/cf/conf/freesense');
+	$service=new CrowdSecService();
+	$settings=static fn():CrowdSecSettings=>CrowdSecSettings::fromDocument($store->document());
+	switch ($action) {
+		case 'start':
+			// Start when enabled, stop when not: the boot and package scripts do not need to know the setting.
+			$result=$store->withLockedDocument(static function(DOMDocument $doc) use($service):array {
+				$current=CrowdSecSettings::fromDocument($doc);
+				$service->apply($current);
+				return $service->status($current);
+			});
+			break;
+		case 'stop':
+			$service->stop();
+			$result=$service->status($settings());
+			break;
+		case 'sync':
+			// Every minute from cron: a no-op while CrowdSec is off or stopped.
+			$result=$service->sync($settings());
+			break;
+		case 'firewall':
+			// After a save: load the hook into the confirmed policy (the result is shown on the Overview page), then fill the table.
+			$reason=CrowdSecFirewall::activate($store);
+			$service->state()->record('firewall',['ok'=>$reason===null,'message'=>$reason===null?'':$reason]);
+			$result=$service->sync($settings())+['firewall'=>$reason===null];
+			break;
+		case 'uninstall':
+			// Before the registration is removed: stop the engine, empty the table and drop the hook.
+			$service->stop();
+			(new CrowdSecFirewall())->flush();
+			$reason=CrowdSecFirewall::forget($store);
+			$result=['uninstalled'=>true,'firewall'=>$reason===null];
+			break;
+		default:
+			$result=$service->status($settings());
+	}
+	echo json_encode($result,JSON_THROW_ON_ERROR),"\n";
+	exit($action==='status' && !$result['running'] ? 1 : 0);
+} catch (Throwable $error) {
+	fwrite(STDERR,$error->getMessage()."\n");
+	exit(1);
+}

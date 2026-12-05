@@ -1,0 +1,50 @@
+{
+  "id": "threatshield-rules",
+  "title": "Threat Shield DNS rules",
+  "pagePath": "/services/threatshield/rules",
+  "tab": {"group": "threatshield", "label": "DNS rules", "order": 3},
+  "module": "threatshield-rules",
+  "provider": "FreeSense\\Packages\\ThreatShield\\RulesPage",
+  "pageGrant": "page-services-threatshield",
+  "area": "packages.threatshield-rules",
+  "operations": {
+    "rulesSave": {
+      "path": "rules/save",
+      "label": "Save rules",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "custom_rules": {"type": "string", "label": "Custom rules", "required": true, "minBytes": 0, "maxBytes": 65536}
+      }
+    },
+    "rewriteSave": {
+      "path": "rewrite/save",
+      "label": "Save rewrite",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "index": {"type": "integer", "label": "Rewrite", "required": false, "min": 0, "max": 100000},
+        "domain": {"type": "string", "format": "printableLine", "label": "Domain", "required": true, "minBytes": 1, "maxBytes": 253},
+        "answer": {"type": "string", "format": "printableLine", "label": "Answer", "required": true, "minBytes": 1, "maxBytes": 253}
+      }
+    },
+    "rewriteToggle": {
+      "path": "rewrite/toggle",
+      "label": "Turn rewrite on or off",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "index": {"type": "integer", "label": "Rewrite", "required": true, "min": 0, "max": 100000}
+      }
+    },
+    "rewriteDelete": {
+      "path": "rewrite/delete",
+      "label": "Remove rewrite",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "index": {"type": "integer", "label": "Rewrite", "required": true, "min": 0, "max": 100000}
+      }
+    }
+  }
+}

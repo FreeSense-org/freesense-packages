@@ -9,6 +9,7 @@ use FreeSense\Config\JsonInput;
 use FreeSense\Config\XmlFields;
 use FreeSense\Http\Packages\PackageRegistration;
 use FreeSense\Network\Interfaces\InterfaceBinding;
+use FreeSense\System\Certificates\PkiSection;
 use FreeSense\Validation\InvalidField;
 use FreeSense\Validation\TextFormat;
 use InvalidArgumentException;
@@ -19,9 +20,11 @@ final readonly class SyslogPolicy {
 	private const array DEFAULTS = [
 		'enabled'=>false, 'roles'=>[], 'protocol'=>'udp', 'port'=>5140,
 		'logDirectory'=>'/var/syslog-ng', 'logFile'=>'default.log', 'archiveFrequency'=>'daily',
-		'compress'=>true, 'compression'=>'gz', 'maxArchives'=>30, 'includeScl'=>false,
+		'compress'=>true, 'compression'=>'gz', 'maxArchives'=>30, 'includeScl'=>false, 'dca'=>'', 'certificate'=>'', 'objects'=>[],
 	];
-	private const int MAX_BYTES = 16384;
+	/** Settings stored empty when unset; the form schema omits them. */
+	private const array OPTIONAL = ['dca','certificate','objects'];
+	private const int MAX_BYTES = 131072;
 
 	private function __construct(public array $settings, public array $listeners) {}
 
@@ -29,7 +32,35 @@ final readonly class SyslogPolicy {
 		static $registration;
 		$registration ??= PackageRegistration::installed(dirname(__DIR__,4))['syslog-ng']
 			?? throw new \RuntimeException('Syslog-ng settings registration is unavailable.');
-		return $registration->draftFields('save',$input);
+		foreach (self::OPTIONAL as $name) {
+			if (($input[$name] ?? null) === '' || ($input[$name] ?? null) === []) unset($input[$name]);
+		}
+		foreach ($input['objects'] ?? [] as $index=>$object) {
+			if (is_array($object) && ($object['description'] ?? null) === '') unset($input['objects'][$index]['description']);
+		}
+		$settings = array_replace(self::DEFAULTS,$registration->draftFields('save',$input));
+		$seen = [];
+		foreach ($settings['objects'] as $index=>$object) {
+			$object += ['description'=>''];
+			if (!preg_match('/\A[A-Za-z_][A-Za-z0-9_]{0,63}\z/',$object['name'])) {
+				throw new InvalidField('objects','An object name starts with a letter or underscore and holds letters, digits and underscores.');
+			}
+			if ($object['name'] === '_DEFAULT' && in_array($object['type'],['source','destination','log'],true)) {
+				throw new InvalidField('objects','The name _DEFAULT belongs to the default receiver objects.');
+			}
+			if (isset($seen[$object['type'].'/'.$object['name']])) throw new InvalidField('objects','Enter each object type and name once.');
+			$seen[$object['type'].'/'.$object['name']] = true;
+			if (preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/',$object['parameters']) || trim($object['parameters']) === '') {
+				throw new InvalidField('objects','Object parameters are text without control characters.');
+			}
+			if (preg_match('/^\s*@/m',$object['parameters'])) throw new InvalidField('objects','Object parameters cannot contain @ directives.');
+			$settings['objects'][$index] = ['type'=>$object['type'],'name'=>$object['name'],'description'=>$object['description'],
+				'parameters'=>str_replace("\r\n","\n",$object['parameters'])];
+		}
+		foreach (['dca','certificate'] as $name) {
+			if ($settings[$name] !== '' && !preg_match('/\A[0-9a-f]{13}\z/',$settings[$name])) throw new InvalidField($name,'Choose a listed receiver certificate.');
+		}
+		return $settings;
 	}
 
 	public static function choices(DOMDocument $doc): array {
@@ -90,6 +121,11 @@ final readonly class SyslogPolicy {
 		}
 		$values = get_object_vars($record);
 		$values['settings'] = get_object_vars($record->settings);
+		if (isset($values['settings']['objects'])) {
+			if (!is_array($values['settings']['objects'])) throw new InvalidArgumentException('Invalid saved Syslog-ng objects.');
+			$values['settings']['objects'] = array_map(static fn(mixed $row): array => $row instanceof stdClass ? get_object_vars($row)
+				: throw new InvalidArgumentException('Expected a saved Syslog-ng object.'),$values['settings']['objects']);
+		}
 		$values['listeners'] = array_map(static fn(mixed $row): array => $row instanceof stdClass ? get_object_vars($row)
 			: throw new InvalidArgumentException('Expected a saved Syslog-ng listener.'),$record->listeners);
 		return self::fromRecord($values);
@@ -97,8 +133,22 @@ final readonly class SyslogPolicy {
 
 	public function record(): array { return ['settings'=>$this->settings,'listeners'=>$this->listeners]; }
 
-	public function snapshot(array $choices): array {
-		return $this->settings + ['listeners'=>$this->listeners,'availableBindings'=>$choices,
+	/** @return array{ca:array<string,string>,cert:array<string,string>} refid => description of the authorities and certificates with a key */
+	public static function pki(DOMDocument $doc): array {
+		$list = static function(string $tag, bool $key) use ($doc): array {
+			$rows = [];
+			foreach ((new PkiSection($doc,$tag))->all() as $record) {
+				if (PkiSection::pem($record,'crt') !== '' && (!$key || PkiSection::pem($record,'prv') !== '')) {
+					$rows[(string)$record['refid']] = (string)($record['descr'] ?? $record['refid']);
+				}
+			}
+			return $rows;
+		};
+		return ['ca'=>$list('ca',false),'cert'=>$list('cert',true)];
+	}
+
+	public function snapshot(array $choices, array $pki = []): array {
+		return $this->settings + ['listeners'=>$this->listeners,'availableBindings'=>$choices,'availableCertificates'=>$pki,
 			'revision'=>hash('sha256',json_encode([$this->record(),$choices],JSON_THROW_ON_ERROR))];
 	}
 
@@ -112,10 +162,14 @@ final readonly class SyslogPolicy {
 		$choices = self::choices($doc);
 		if (!hash_equals($this->snapshot($choices)['revision'],$revision)) throw new \DomainException('Syslog-ng settings or interfaces changed. Reload before saving.');
 		$settings = self::fields($input);
+		$pki = self::pki($doc);
+		foreach (['dca'=>'ca','certificate'=>'cert'] as $name=>$kind) {
+			if ($settings[$name] !== '' && !isset($pki[$kind][$settings[$name]])) throw new InvalidField($name,'Choose a current certificate manager entry for the receiver.');
+		}
 		// Withdrawing a retired binding never requires recreating the missing network device.
 		$available = $settings['enabled'] ? $choices : [...$choices,...$this->listeners];
 		$next = self::bound($settings,self::bindings($settings['roles'],$available));
 		self::section($doc,true)->textContent = json_encode($next->record(),JSON_THROW_ON_ERROR);
-		return $next->snapshot($choices);
+		return $next->snapshot($choices,$pki);
 	}
 }

@@ -1,0 +1,192 @@
+{
+  "id": "ntopng",
+  "title": "ntopng Settings",
+  "menu": "Services",
+  "menuGroup": "monitoring",
+  "pagePath": "/services/ntopng",
+  "module": "ntopng",
+  "provider": "FreeSense\\Packages\\Ntopng\\Settings",
+  "pageGrant": "page-services-ntopng",
+  "area": "packages.ntopng",
+  "serviceLabel": "ntopng Network Traffic Monitor",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        },
+        "enabled": {
+          "type": "boolean",
+          "label": "Enable ntopng",
+          "required": true
+        },
+        "keepData": {
+          "type": "boolean",
+          "label": "Keep Data/Settings",
+          "required": false
+        },
+        "password": {
+          "type": "string",
+          "label": "ntopng Admin Password",
+          "required": false,
+          "sensitive": true,
+          "minBytes": 5,
+          "maxBytes": 128
+        },
+        "passwordConfirm": {
+          "type": "string",
+          "label": "Confirm ntopng Admin Password",
+          "required": false,
+          "sensitive": true,
+          "minBytes": 5,
+          "maxBytes": 128
+        },
+        "serverInterface": {
+          "type": "string",
+          "label": "Server Interface",
+          "required": false,
+          "minBytes": 1,
+          "maxBytes": 32
+        },
+        "serverIpv4": {
+          "type": "boolean",
+          "label": "Server IPv4",
+          "required": false
+        },
+        "serverIpv6": {
+          "type": "boolean",
+          "label": "Server IPv6",
+          "required": false
+        },
+        "roles": {
+          "type": "list",
+          "label": "Monitored Interfaces",
+          "required": false,
+          "maxItems": 16,
+          "unique": true,
+          "items": {
+            "type": "string",
+            "format": "assignedRole",
+            "maxBytes": 32
+          }
+        },
+        "promiscuous": {
+          "type": "boolean",
+          "label": "Promiscuous Mode",
+          "required": false
+        },
+        "dnsMode": {
+          "type": "integer",
+          "label": "DNS Mode",
+          "required": false,
+          "min": 0,
+          "max": 3
+        },
+        "networks": {
+          "type": "list",
+          "label": "Network List",
+          "required": false,
+          "maxItems": 64,
+          "items": {
+            "type": "record",
+            "fields": {
+              "cidr": {
+                "type": "string",
+                "label": "Network in cidr format",
+                "required": true,
+                "format": "ipCidr",
+                "maxBytes": 49
+              },
+              "name": {
+                "type": "string",
+                "label": "Name (optional, word characters only)",
+                "required": false,
+                "minBytes": 1,
+                "maxBytes": 32
+              }
+            }
+          }
+        },
+        "customConfig": {
+          "type": "string",
+          "label": "Additional configuration for ntopng.conf",
+          "required": false,
+          "minBytes": 1,
+          "maxBytes": 16384
+        },
+        "maxmindAccount": {
+          "type": "string",
+          "label": "GeoLite2 Account ID",
+          "required": false,
+          "minBytes": 1,
+          "maxBytes": 16
+        },
+        "maxmindKey": {
+          "type": "string",
+          "label": "GeoLite2 License Key",
+          "required": false,
+          "sensitive": true,
+          "minBytes": 8,
+          "maxBytes": 128
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      },
+      "confirmation": "Apply the reviewed ntopng settings, monitored interfaces and listener address?"
+    },
+    "geoip": {
+      "path": "geoip",
+      "label": "Update GeoLite2 DB",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      },
+      "confirmation": "Download the GeoLite2 databases with the saved account and restart ntopng?"
+    },
+    "deleteData": {
+      "path": "delete-data",
+      "label": "Delete Data",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      },
+      "confirmation": "Delete all ntopng traffic data and alerts?"
+    },
+    "reset": {
+      "path": "reset",
+      "label": "Reset ntopng",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
+      },
+      "confirmation": "Delete all ntopng data, preferences and customization?"
+    }
+  }
+}

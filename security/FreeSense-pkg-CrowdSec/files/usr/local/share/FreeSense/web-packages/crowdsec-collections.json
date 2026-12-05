@@ -1,0 +1,30 @@
+{
+  "id": "crowdsec-collections",
+  "title": "CrowdSec collections",
+  "pagePath": "/services/crowdsec/collections",
+  "tab": {"group": "crowdsec", "label": "Collections", "order": 3},
+  "module": "crowdsec-collections",
+  "provider": "FreeSense\\Packages\\CrowdSec\\CollectionsPage",
+  "pageGrant": "page-services-crowdsec",
+  "area": "packages.crowdsec-collections",
+  "operations": {
+    "install": {
+      "path": "collection/install",
+      "label": "Install collection",
+      "encoding": "json",
+      "fields": {
+        "name": {"type": "string", "label": "Collection", "required": true, "minBytes": 3, "maxBytes": 129}
+      },
+      "confirmation": "Install this collection from the CrowdSec hub and restart CrowdSec?"
+    },
+    "remove": {
+      "path": "collection/remove",
+      "label": "Remove collection",
+      "encoding": "json",
+      "fields": {
+        "name": {"type": "string", "label": "Collection", "required": true, "minBytes": 3, "maxBytes": 129}
+      },
+      "confirmation": "Remove this collection and restart CrowdSec?"
+    }
+  }
+}

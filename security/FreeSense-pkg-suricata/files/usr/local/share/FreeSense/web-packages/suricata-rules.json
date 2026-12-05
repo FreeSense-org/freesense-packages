@@ -1,0 +1,144 @@
+{
+    "id": "suricata-rules",
+    "title": "Suricata rules",
+    "pagePath": "/services/suricata/rules",
+    "tab": {
+        "group": "suricata",
+        "label": "Rules",
+        "order": 3
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\RulesPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata-rules",
+    "queryFields": {
+        "uuid": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 20,
+            "required": false,
+            "label": "Interface"
+        },
+        "category": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 128,
+            "required": false,
+            "label": "Rule category"
+        },
+        "state": {
+            "type": "enum",
+            "choices": [
+                "all",
+                "enabled",
+                "disabled"
+            ],
+            "required": false,
+            "label": "State"
+        },
+        "page": {
+            "type": "integer",
+            "min": 1,
+            "max": 100000,
+            "required": false,
+            "label": "Page"
+        },
+        "q": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 128,
+            "required": false,
+            "label": "Search"
+        }
+    },
+    "operations": {
+        "set": {
+            "path": "rule/set",
+            "label": "Change rule",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "key": {
+                    "type": "string",
+                    "label": "Rule",
+                    "required": true,
+                    "minBytes": 3,
+                    "maxBytes": 32,
+                    "format": "printableLine"
+                },
+                "state": {
+                    "type": "enum",
+                    "label": "State",
+                    "required": true,
+                    "choices": [
+                        "default",
+                        "on",
+                        "off"
+                    ]
+                },
+                "action": {
+                    "type": "enum",
+                    "label": "Action",
+                    "required": true,
+                    "choices": [
+                        "default",
+                        "alert",
+                        "drop",
+                        "reject"
+                    ]
+                }
+            }
+        },
+        "bulk": {
+            "path": "rule/bulk",
+            "label": "Change all rules of a category",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "category": {
+                    "type": "string",
+                    "label": "Rule category",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 128,
+                    "format": "printableLine"
+                },
+                "action": {
+                    "type": "enum",
+                    "label": "Action",
+                    "required": true,
+                    "choices": [
+                        "on",
+                        "off",
+                        "reset"
+                    ]
+                }
+            },
+            "confirmation": "Change every rule of this category?"
+        }
+    }
+}

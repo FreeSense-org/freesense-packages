@@ -1,0 +1,11 @@
+{
+  "id": "crowdsec-alerts",
+  "title": "CrowdSec alerts",
+  "pagePath": "/services/crowdsec/alerts",
+  "tab": {"group": "crowdsec", "label": "Alerts", "order": 2},
+  "module": "crowdsec-alerts",
+  "provider": "FreeSense\\Packages\\CrowdSec\\AlertsPage",
+  "pageGrant": "page-services-crowdsec",
+  "area": "packages.crowdsec-alerts",
+  "operations": {}
+}

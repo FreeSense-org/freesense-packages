@@ -1,0 +1,4 @@
+Suricata intrusion detection and prevention for FreeSense: per-interface
+instances, rule categories and sources with automatic updates, SID management,
+pass and suppress lists, alerts, blocking of offenders through the firewall
+and log management.

@@ -1,0 +1,13 @@
+FreeSense/lib/Packages/Ntopng/NtopngPolicy.php
+FreeSense/lib/Packages/Ntopng/Settings.php
+FreeSense/lib/Packages/Ntopng/NtopngConfiguration.php
+FreeSense/lib/Packages/Ntopng/NtopngSecrets.php
+FreeSense/lib/Packages/Ntopng/NtopngGeoIp.php
+FreeSense/lib/Packages/Ntopng/NtopngRuntime.php
+FreeSense/lib/Packages/Ntopng/NtopngService.php
+share/FreeSense/web-packages/ntopng.json
+share/FreeSense/lang/ntopng/de_DE.json
+share/FreeSense/lang/ntopng/da_DK.json
+www/assets/packages/ntopng/page.js
+@(root,wheel,0555) sbin/freesense-ntopng
+@(root,wheel,0555) etc/rc.d/freesense_ntopng

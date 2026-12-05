@@ -1,0 +1,435 @@
+{
+  "id": "freeradius-sql",
+  "title": "FreeRADIUS SQL",
+  "provider": "FreeSense\\Packages\\FreeRadius\\SqlPage",
+  "pageGrant": "page-services-freeradius",
+  "area": "packages.freeradius-sql",
+  "pagePath": "/services/freeradius/sql",
+  "module": "freeradius",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "varsqlconfincludeenable": {
+          "type": "boolean",
+          "required": true,
+          "label": "SQL Support"
+        },
+        "varsqlconfenableauthorize": {
+          "type": "enum",
+          "required": true,
+          "label": "Enable SQL Authorization",
+          "choices": [
+            "Disable",
+            "Enable"
+          ]
+        },
+        "varsqlconfenableaccounting": {
+          "type": "enum",
+          "required": true,
+          "label": "Enable SQL Accounting",
+          "choices": [
+            "Disable",
+            "Enable"
+          ]
+        },
+        "varsqlconfenablesession": {
+          "type": "enum",
+          "required": true,
+          "label": "Enable SQL Session",
+          "choices": [
+            "Disable",
+            "Enable"
+          ]
+        },
+        "varsqlconfenablepostauth": {
+          "type": "enum",
+          "required": true,
+          "label": "Enable SQL Post-Auth",
+          "choices": [
+            "Disable",
+            "Enable"
+          ]
+        },
+        "varsqlconfdatabase": {
+          "type": "enum",
+          "required": true,
+          "label": "Database Type",
+          "choices": [
+            "mysql",
+            "postgresql"
+          ]
+        },
+        "varsqlconfserver": {
+          "type": "string",
+          "required": true,
+          "label": "Server Address",
+          "maxBytes": 255
+        },
+        "varsqlconfport": {
+          "type": "string",
+          "required": true,
+          "label": "Server Port",
+          "maxBytes": 255
+        },
+        "varsqlconflogin": {
+          "type": "string",
+          "required": true,
+          "label": "Database Username",
+          "maxBytes": 255
+        },
+        "varsqlconfpassword": {
+          "type": "string",
+          "required": false,
+          "label": "Database Password",
+          "maxBytes": 255,
+          "sensitive": true
+        },
+        "varsqlconfradiusdb": {
+          "type": "string",
+          "required": true,
+          "label": "Database Table Configuration",
+          "maxBytes": 255
+        },
+        "varsqlconfaccttable1": {
+          "type": "string",
+          "required": true,
+          "label": "Accounting Table 1 (Start)",
+          "maxBytes": 255
+        },
+        "varsqlconfaccttable2": {
+          "type": "string",
+          "required": true,
+          "label": "Accounting Table 2 (Stop)",
+          "maxBytes": 255
+        },
+        "varsqlconfpostauthtable": {
+          "type": "string",
+          "required": true,
+          "label": "Post Auth Table",
+          "maxBytes": 255
+        },
+        "varsqlconfauthchecktable": {
+          "type": "string",
+          "required": true,
+          "label": "Auth Check Table",
+          "maxBytes": 255
+        },
+        "varsqlconfauthreplytable": {
+          "type": "string",
+          "required": true,
+          "label": "Auth Reply Table",
+          "maxBytes": 255
+        },
+        "varsqlconfgroupchecktable": {
+          "type": "string",
+          "required": true,
+          "label": "Group Check Table",
+          "maxBytes": 255
+        },
+        "varsqlconfgroupreplytable": {
+          "type": "string",
+          "required": true,
+          "label": "Group Reply Table",
+          "maxBytes": 255
+        },
+        "varsqlconfusergrouptable": {
+          "type": "string",
+          "required": true,
+          "label": "User Group Table",
+          "maxBytes": 255
+        },
+        "varsqlconfreadgroups": {
+          "type": "enum",
+          "required": true,
+          "label": "Read the Group Tables",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "varsqlconfdeletestalesessions": {
+          "type": "enum",
+          "required": true,
+          "label": "Delete Stale Sessions",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "varsqlconfsqltrace": {
+          "type": "enum",
+          "required": true,
+          "label": "Print all SQL Statements",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "varsqlconfnumsqlsocks": {
+          "type": "string",
+          "required": true,
+          "label": "Number of SQL Connections",
+          "maxBytes": 255
+        },
+        "varsqlconfconnectfailureretrydelay": {
+          "type": "string",
+          "required": true,
+          "label": "Failed Database Connection Delay",
+          "maxBytes": 255
+        },
+        "varsqlconflifetime": {
+          "type": "string",
+          "required": true,
+          "label": "SQL Socket Lifetime",
+          "maxBytes": 255
+        },
+        "varsqlconfmaxqueries": {
+          "type": "string",
+          "required": true,
+          "label": "SQL Socket Maximum Queries",
+          "maxBytes": 255
+        },
+        "varsqlconfreadclients": {
+          "type": "enum",
+          "required": true,
+          "label": "Read Clients from Database",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "varsqlconfnastable": {
+          "type": "string",
+          "required": true,
+          "label": "RADIUS Client Table",
+          "maxBytes": 255
+        },
+        "varsqlconf2failover": {
+          "type": "enum",
+          "required": true,
+          "label": "Choose Failover/Load Balancing Mode",
+          "choices": [
+            "redundant",
+            "load-balance",
+            "redundant-load-balance"
+          ]
+        },
+        "varsqlconf2includeenable": {
+          "type": "boolean",
+          "required": true,
+          "label": "SQL Support"
+        },
+        "varsqlconf2enableauthorize": {
+          "type": "enum",
+          "required": true,
+          "label": "Enable SQL Authorization",
+          "choices": [
+            "Disable",
+            "Enable"
+          ]
+        },
+        "varsqlconf2enableaccounting": {
+          "type": "enum",
+          "required": true,
+          "label": "Enable SQL Accounting",
+          "choices": [
+            "Disable",
+            "Enable"
+          ]
+        },
+        "varsqlconf2enablesession": {
+          "type": "enum",
+          "required": true,
+          "label": "Enable SQL Session",
+          "choices": [
+            "Disable",
+            "Enable"
+          ]
+        },
+        "varsqlconf2enablepostauth": {
+          "type": "enum",
+          "required": true,
+          "label": "Enable SQL Post-Auth",
+          "choices": [
+            "Disable",
+            "Enable"
+          ]
+        },
+        "varsqlconf2database": {
+          "type": "enum",
+          "required": true,
+          "label": "Database Type",
+          "choices": [
+            "mysql",
+            "postgresql"
+          ]
+        },
+        "varsqlconf2server": {
+          "type": "string",
+          "required": true,
+          "label": "Server Address",
+          "maxBytes": 255
+        },
+        "varsqlconf2port": {
+          "type": "string",
+          "required": true,
+          "label": "Server Port",
+          "maxBytes": 255
+        },
+        "varsqlconf2login": {
+          "type": "string",
+          "required": true,
+          "label": "Database Username",
+          "maxBytes": 255
+        },
+        "varsqlconf2password": {
+          "type": "string",
+          "required": false,
+          "label": "Database Password",
+          "maxBytes": 255,
+          "sensitive": true
+        },
+        "varsqlconf2radiusdb": {
+          "type": "string",
+          "required": true,
+          "label": "Database Table Configuration",
+          "maxBytes": 255
+        },
+        "varsqlconf2accttable1": {
+          "type": "string",
+          "required": true,
+          "label": "Accounting Table 1 (Start)",
+          "maxBytes": 255
+        },
+        "varsqlconf2accttable2": {
+          "type": "string",
+          "required": true,
+          "label": "Accounting Table 2 (Stop)",
+          "maxBytes": 255
+        },
+        "varsqlconf2postauthtable": {
+          "type": "string",
+          "required": true,
+          "label": "Post Auth Table",
+          "maxBytes": 255
+        },
+        "varsqlconf2authchecktable": {
+          "type": "string",
+          "required": true,
+          "label": "Auth Check Table",
+          "maxBytes": 255
+        },
+        "varsqlconf2authreplytable": {
+          "type": "string",
+          "required": true,
+          "label": "Auth Reply Table",
+          "maxBytes": 255
+        },
+        "varsqlconf2groupchecktable": {
+          "type": "string",
+          "required": true,
+          "label": "Group Check Table",
+          "maxBytes": 255
+        },
+        "varsqlconf2groupreplytable": {
+          "type": "string",
+          "required": true,
+          "label": "Group Reply Table",
+          "maxBytes": 255
+        },
+        "varsqlconf2usergrouptable": {
+          "type": "string",
+          "required": true,
+          "label": "User Group Table",
+          "maxBytes": 255
+        },
+        "varsqlconf2readgroups": {
+          "type": "enum",
+          "required": true,
+          "label": "Read the Group Tables",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "varsqlconf2deletestalesessions": {
+          "type": "enum",
+          "required": true,
+          "label": "Delete Stale Sessions",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "varsqlconf2sqltrace": {
+          "type": "enum",
+          "required": true,
+          "label": "Print all SQL Statements",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "varsqlconf2numsqlsocks": {
+          "type": "string",
+          "required": true,
+          "label": "Number of SQL Connections",
+          "maxBytes": 255
+        },
+        "varsqlconf2connectfailureretrydelay": {
+          "type": "string",
+          "required": true,
+          "label": "Failed Database Connection Delay",
+          "maxBytes": 255
+        },
+        "varsqlconf2lifetime": {
+          "type": "string",
+          "required": true,
+          "label": "SQL Socket Lifetime",
+          "maxBytes": 255
+        },
+        "varsqlconf2maxqueries": {
+          "type": "string",
+          "required": true,
+          "label": "SQL Socket Maximum Queries",
+          "maxBytes": 255
+        },
+        "varsqlconf2readclients": {
+          "type": "enum",
+          "required": true,
+          "label": "Read Clients from Database",
+          "choices": [
+            "yes",
+            "no"
+          ]
+        },
+        "varsqlconf2nastable": {
+          "type": "string",
+          "required": true,
+          "label": "RADIUS Client Table",
+          "maxBytes": 255
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        }
+      }
+    }
+  }
+}

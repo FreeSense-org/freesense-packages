@@ -1,0 +1,1745 @@
+{
+    "id": "suricata-interfaces",
+    "title": "Suricata interfaces",
+    "pagePath": "/services/suricata/interfaces",
+    "tab": {
+        "group": "suricata",
+        "label": "Interfaces",
+        "order": 1
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\InterfacesPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata-interfaces",
+    "operations": {
+        "create": {
+            "path": "interface/create",
+            "label": "Add interface",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "interface": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 32,
+                    "format": "assignedRole"
+                }
+            }
+        },
+        "toggle": {
+            "path": "interface/toggle",
+            "label": "Turn interface on or off",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                }
+            }
+        },
+        "delete": {
+            "path": "interface/delete",
+            "label": "Remove interface",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                }
+            },
+            "confirmation": "Remove this Suricata interface and its logs settings?"
+        },
+        "saveSettings": {
+            "path": "interface/save-settings",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "enable": {
+                    "type": "boolean",
+                    "label": "Enable",
+                    "required": false
+                },
+                "descr": {
+                    "type": "string",
+                    "label": "Description",
+                    "required": false,
+                    "maxBytes": 64
+                },
+                "homelistname": {
+                    "type": "string",
+                    "label": "Home net",
+                    "required": false,
+                    "maxBytes": 64
+                },
+                "externallistname": {
+                    "type": "string",
+                    "label": "External net",
+                    "required": false,
+                    "maxBytes": 64
+                },
+                "suppresslistname": {
+                    "type": "string",
+                    "label": "Alert suppression and filtering",
+                    "required": false,
+                    "maxBytes": 64
+                },
+                "blockoffenders": {
+                    "type": "boolean",
+                    "label": "Block offenders",
+                    "required": false
+                },
+                "blockoffenderskill": {
+                    "type": "boolean",
+                    "label": "Kill states",
+                    "required": false
+                },
+                "blockoffendersip": {
+                    "type": "enum",
+                    "label": "Which IP to block",
+                    "required": false,
+                    "choices": [
+                        "src",
+                        "dst",
+                        "both"
+                    ]
+                },
+                "block_drops_only": {
+                    "type": "boolean",
+                    "label": "Block on DROP only",
+                    "required": false
+                },
+                "passlistname": {
+                    "type": "string",
+                    "label": "Pass list",
+                    "required": false,
+                    "maxBytes": 64
+                },
+                "passlist_debug_log": {
+                    "type": "boolean",
+                    "label": "Pass list debug log",
+                    "required": false
+                },
+                "alertsystemlog": {
+                    "type": "boolean",
+                    "label": "Send alerts to system log",
+                    "required": false
+                },
+                "alertsystemlog_facility": {
+                    "type": "enum",
+                    "label": "Log facility",
+                    "required": false,
+                    "choices": [
+                        "auth",
+                        "authpriv",
+                        "daemon",
+                        "kern",
+                        "security",
+                        "syslog",
+                        "user",
+                        "local0",
+                        "local1",
+                        "local2",
+                        "local3",
+                        "local4",
+                        "local5",
+                        "local6",
+                        "local7"
+                    ]
+                },
+                "alertsystemlog_priority": {
+                    "type": "enum",
+                    "label": "Log priority",
+                    "required": false,
+                    "choices": [
+                        "emergency",
+                        "critical",
+                        "alert",
+                        "error",
+                        "warning",
+                        "notice",
+                        "info",
+                        "debug"
+                    ]
+                },
+                "enable_verbose_logging": {
+                    "type": "boolean",
+                    "label": "Verbose logging",
+                    "required": false
+                },
+                "enable_http_log": {
+                    "type": "boolean",
+                    "label": "HTTP log",
+                    "required": false
+                },
+                "http_log_filetype": {
+                    "type": "enum",
+                    "label": "HTTP log file type",
+                    "required": false,
+                    "choices": [
+                        "regular",
+                        "unix_dgram",
+                        "unix_stream"
+                    ]
+                },
+                "http_log_socket": {
+                    "type": "string",
+                    "label": "HTTP log socket name",
+                    "required": false,
+                    "maxBytes": 256
+                },
+                "append_http_log": {
+                    "type": "boolean",
+                    "label": "Append HTTP log",
+                    "required": false
+                },
+                "http_log_extended": {
+                    "type": "boolean",
+                    "label": "Extended HTTP log info",
+                    "required": false
+                },
+                "enable_tls_log": {
+                    "type": "boolean",
+                    "label": "TLS log",
+                    "required": false
+                },
+                "tls_log_filetype": {
+                    "type": "enum",
+                    "label": "TLS log file type",
+                    "required": false,
+                    "choices": [
+                        "regular",
+                        "unix_dgram",
+                        "unix_stream"
+                    ]
+                },
+                "tls_log_socket": {
+                    "type": "string",
+                    "label": "TLS log socket name",
+                    "required": false,
+                    "maxBytes": 256
+                },
+                "append_tls_log": {
+                    "type": "boolean",
+                    "label": "Append TLS log",
+                    "required": false
+                },
+                "tls_session_resumption": {
+                    "type": "boolean",
+                    "label": "TLS session resumption",
+                    "required": false
+                },
+                "enable_tls_store": {
+                    "type": "boolean",
+                    "label": "TLS store",
+                    "required": false
+                },
+                "tls_log_extended": {
+                    "type": "boolean",
+                    "label": "Extended TLS log info",
+                    "required": false
+                },
+                "enable_file_store": {
+                    "type": "boolean",
+                    "label": "File store",
+                    "required": false
+                },
+                "file_store_logdir": {
+                    "type": "string",
+                    "label": "File store directory",
+                    "required": false,
+                    "maxBytes": 256
+                },
+                "enable_pcap_log": {
+                    "type": "boolean",
+                    "label": "Packet log",
+                    "required": false
+                },
+                "pcap_log_conditional": {
+                    "type": "enum",
+                    "label": "Packet capture",
+                    "required": false,
+                    "choices": [
+                        "alerts",
+                        "all",
+                        "tag"
+                    ]
+                },
+                "pcap_use_stream_depth": {
+                    "type": "boolean",
+                    "label": "Use stream depth",
+                    "required": false
+                },
+                "pcap_honor_pass_rules": {
+                    "type": "boolean",
+                    "label": "Honor pass rules",
+                    "required": false
+                },
+                "max_pcap_log_size": {
+                    "type": "integer",
+                    "label": "Max packet log file size (MB)",
+                    "required": false,
+                    "min": 1,
+                    "max": 4096
+                },
+                "max_pcap_log_files": {
+                    "type": "integer",
+                    "label": "Max packet log files",
+                    "required": false,
+                    "min": 1,
+                    "max": 10000
+                },
+                "enable_stats_collection": {
+                    "type": "boolean",
+                    "label": "Stats collection",
+                    "required": false
+                },
+                "stats_upd_interval": {
+                    "type": "integer",
+                    "label": "Statistics update interval (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 3600
+                },
+                "enable_stats_log": {
+                    "type": "boolean",
+                    "label": "Stats log",
+                    "required": false
+                },
+                "append_stats_log": {
+                    "type": "boolean",
+                    "label": "Append stats log",
+                    "required": false
+                },
+                "enable_telegraf_stats": {
+                    "type": "boolean",
+                    "label": "Telegraf stats",
+                    "required": false
+                },
+                "suricata_telegraf_unix_socket_name": {
+                    "type": "string",
+                    "label": "Telegraf UNIX socket",
+                    "required": false,
+                    "maxBytes": 256
+                },
+                "runmode": {
+                    "type": "enum",
+                    "label": "Run mode",
+                    "required": false,
+                    "choices": [
+                        "autofp",
+                        "workers",
+                        "single"
+                    ]
+                },
+                "autofp_scheduler": {
+                    "type": "enum",
+                    "label": "AutoFP scheduler",
+                    "required": false,
+                    "choices": [
+                        "hash",
+                        "ippair"
+                    ]
+                },
+                "max_pending_packets": {
+                    "type": "integer",
+                    "label": "Max pending packets",
+                    "required": false,
+                    "min": 1,
+                    "max": 65000
+                },
+                "detect_eng_profile": {
+                    "type": "enum",
+                    "label": "Detect-engine profile",
+                    "required": false,
+                    "choices": [
+                        "low",
+                        "medium",
+                        "high"
+                    ]
+                },
+                "mpm_algo": {
+                    "type": "enum",
+                    "label": "Multi-pattern matcher",
+                    "required": false,
+                    "choices": [
+                        "auto",
+                        "ac",
+                        "ac-bs",
+                        "ac-ks",
+                        "hs"
+                    ]
+                },
+                "spm_algo": {
+                    "type": "enum",
+                    "label": "Single-pattern matcher",
+                    "required": false,
+                    "choices": [
+                        "auto",
+                        "bm",
+                        "hs"
+                    ]
+                },
+                "sgh_mpm_context": {
+                    "type": "enum",
+                    "label": "Signature group MPM context",
+                    "required": false,
+                    "choices": [
+                        "auto",
+                        "full",
+                        "single"
+                    ]
+                },
+                "inspect_recursion_limit": {
+                    "type": "integer",
+                    "label": "Inspection recursion limit",
+                    "required": false,
+                    "min": 0,
+                    "max": 1000000
+                },
+                "delayed_detect": {
+                    "type": "boolean",
+                    "label": "Delayed detect",
+                    "required": false
+                },
+                "intf_promisc_mode": {
+                    "type": "boolean",
+                    "label": "Promiscuous mode",
+                    "required": false
+                },
+                "intf_snaplen": {
+                    "type": "integer",
+                    "label": "PCAP snaplen",
+                    "required": false,
+                    "min": 68,
+                    "max": 65535
+                },
+                "configpassthru": {
+                    "type": "string",
+                    "label": "Advanced configuration pass-through",
+                    "required": false,
+                    "maxBytes": 512
+                },
+                "interface": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": false,
+                    "minBytes": 1,
+                    "maxBytes": 32,
+                    "format": "assignedRole"
+                }
+            }
+        },
+        "saveEve": {
+            "path": "interface/save-eve",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "enable_eve_log": {
+                    "type": "boolean",
+                    "label": "EVE JSON log",
+                    "required": false
+                },
+                "eve_output_type": {
+                    "type": "enum",
+                    "label": "EVE output type",
+                    "required": false,
+                    "choices": [
+                        "regular",
+                        "syslog",
+                        "redis",
+                        "unix_dgram",
+                        "unix_stream"
+                    ]
+                },
+                "eve_output_socket": {
+                    "type": "string",
+                    "label": "EVE output socket name",
+                    "required": false,
+                    "maxBytes": 256
+                },
+                "eve_systemlog_facility": {
+                    "type": "enum",
+                    "label": "EVE syslog facility",
+                    "required": false,
+                    "choices": [
+                        "auth",
+                        "authpriv",
+                        "daemon",
+                        "kern",
+                        "security",
+                        "syslog",
+                        "user",
+                        "local0",
+                        "local1",
+                        "local2",
+                        "local3",
+                        "local4",
+                        "local5",
+                        "local6",
+                        "local7"
+                    ]
+                },
+                "eve_systemlog_priority": {
+                    "type": "enum",
+                    "label": "EVE syslog priority",
+                    "required": false,
+                    "choices": [
+                        "emerg",
+                        "crit",
+                        "alert",
+                        "err",
+                        "warning",
+                        "notice",
+                        "info"
+                    ]
+                },
+                "eve_redis_server": {
+                    "type": "string",
+                    "label": "Redis server",
+                    "required": false,
+                    "maxBytes": 64
+                },
+                "eve_redis_port": {
+                    "type": "integer",
+                    "label": "Redis port",
+                    "required": false,
+                    "min": 1,
+                    "max": 65535
+                },
+                "eve_redis_mode": {
+                    "type": "enum",
+                    "label": "EVE Redis mode",
+                    "required": false,
+                    "choices": [
+                        "list",
+                        "rpush",
+                        "channel"
+                    ]
+                },
+                "eve_redis_key": {
+                    "type": "string",
+                    "label": "EVE Redis key",
+                    "required": false,
+                    "maxBytes": 64
+                },
+                "eve_log_alerts_xff": {
+                    "type": "boolean",
+                    "label": "HTTP X-Forwarded-For",
+                    "required": false
+                },
+                "eve_log_ethernet": {
+                    "type": "boolean",
+                    "label": "Ethernet header",
+                    "required": false
+                },
+                "eve_log_alerts_xff_mode": {
+                    "type": "enum",
+                    "label": "XFF mode",
+                    "required": false,
+                    "choices": [
+                        "extra-data",
+                        "overwrite"
+                    ]
+                },
+                "eve_log_alerts_xff_deployment": {
+                    "type": "enum",
+                    "label": "XFF deployment",
+                    "required": false,
+                    "choices": [
+                        "reverse",
+                        "forward"
+                    ]
+                },
+                "eve_log_alerts_xff_header": {
+                    "type": "string",
+                    "label": "XFF header",
+                    "required": false,
+                    "maxBytes": 64
+                },
+                "eve_log_alerts": {
+                    "type": "boolean",
+                    "label": "Log alerts",
+                    "required": false
+                },
+                "eve_log_alerts_payload": {
+                    "type": "enum",
+                    "label": "Alert payload format",
+                    "required": false,
+                    "choices": [
+                        "off",
+                        "only-base64",
+                        "only-printable",
+                        "on"
+                    ]
+                },
+                "eve_log_alerts_packet": {
+                    "type": "boolean",
+                    "label": "Alert packet dump",
+                    "required": false
+                },
+                "eve_log_alerts_http": {
+                    "type": "boolean",
+                    "label": "Alert HTTP data",
+                    "required": false
+                },
+                "eve_log_alerts_metadata": {
+                    "type": "boolean",
+                    "label": "Alert app-layer metadata",
+                    "required": false
+                },
+                "eve_log_alerts_verdict": {
+                    "type": "boolean",
+                    "label": "Alert engine verdict",
+                    "required": false
+                },
+                "eve_log_alerts_tagged": {
+                    "type": "boolean",
+                    "label": "Alert tagged packets",
+                    "required": false
+                },
+                "eve_log_drops": {
+                    "type": "boolean",
+                    "label": "Log drops",
+                    "required": false
+                },
+                "eve_log_alert_drops": {
+                    "type": "boolean",
+                    "label": "Alerts that caused drops",
+                    "required": false
+                },
+                "eve_log_drops_verdict": {
+                    "type": "boolean",
+                    "label": "Drop engine verdict",
+                    "required": false
+                },
+                "eve_log_drops_flows": {
+                    "type": "enum",
+                    "label": "Drop log flows",
+                    "required": false,
+                    "choices": [
+                        "all",
+                        "start"
+                    ]
+                },
+                "eve_log_anomaly": {
+                    "type": "boolean",
+                    "label": "Log anomalies",
+                    "required": false
+                },
+                "eve_log_anomaly_type_decode": {
+                    "type": "boolean",
+                    "label": "Decode anomalies",
+                    "required": false
+                },
+                "eve_log_anomaly_type_stream": {
+                    "type": "boolean",
+                    "label": "Stream anomalies",
+                    "required": false
+                },
+                "eve_log_anomaly_type_applayer": {
+                    "type": "boolean",
+                    "label": "App-layer anomalies",
+                    "required": false
+                },
+                "eve_log_anomaly_packethdr": {
+                    "type": "boolean",
+                    "label": "Anomaly packet header",
+                    "required": false
+                },
+                "eve_log_bittorrent": {
+                    "type": "boolean",
+                    "label": "BitTorrent",
+                    "required": false
+                },
+                "eve_log_dns": {
+                    "type": "boolean",
+                    "label": "DNS",
+                    "required": false
+                },
+                "eve_log_ftp": {
+                    "type": "boolean",
+                    "label": "FTP",
+                    "required": false
+                },
+                "eve_log_http": {
+                    "type": "boolean",
+                    "label": "HTTP",
+                    "required": false
+                },
+                "eve_log_http2": {
+                    "type": "boolean",
+                    "label": "HTTP2",
+                    "required": false
+                },
+                "eve_log_ikev2": {
+                    "type": "boolean",
+                    "label": "IKE",
+                    "required": false
+                },
+                "eve_log_krb5": {
+                    "type": "boolean",
+                    "label": "Kerberos traffic",
+                    "required": false
+                },
+                "eve_log_nfs": {
+                    "type": "boolean",
+                    "label": "NFS",
+                    "required": false
+                },
+                "eve_log_pgsql": {
+                    "type": "boolean",
+                    "label": "PostgreSQL traffic",
+                    "required": false
+                },
+                "eve_log_quic": {
+                    "type": "boolean",
+                    "label": "QUICv1",
+                    "required": false
+                },
+                "eve_log_rdp": {
+                    "type": "boolean",
+                    "label": "RDP",
+                    "required": false
+                },
+                "eve_log_rfb": {
+                    "type": "boolean",
+                    "label": "RFB",
+                    "required": false
+                },
+                "eve_log_sip": {
+                    "type": "boolean",
+                    "label": "SIP",
+                    "required": false
+                },
+                "eve_log_smb": {
+                    "type": "boolean",
+                    "label": "SMB",
+                    "required": false
+                },
+                "eve_log_smtp": {
+                    "type": "boolean",
+                    "label": "SMTP",
+                    "required": false
+                },
+                "eve_log_tftp": {
+                    "type": "boolean",
+                    "label": "TFTP",
+                    "required": false
+                },
+                "eve_log_dhcp": {
+                    "type": "boolean",
+                    "label": "DHCP messages",
+                    "required": false
+                },
+                "eve_log_drop": {
+                    "type": "boolean",
+                    "label": "Dropped traffic",
+                    "required": false
+                },
+                "eve_log_flow": {
+                    "type": "boolean",
+                    "label": "Flows",
+                    "required": false
+                },
+                "eve_log_mqtt": {
+                    "type": "boolean",
+                    "label": "MQTT",
+                    "required": false
+                },
+                "eve_log_netflow": {
+                    "type": "boolean",
+                    "label": "Net flows",
+                    "required": false
+                },
+                "eve_log_stats": {
+                    "type": "boolean",
+                    "label": "Performance statistics",
+                    "required": false
+                },
+                "eve_log_snmp": {
+                    "type": "boolean",
+                    "label": "SNMP",
+                    "required": false
+                },
+                "eve_log_ssh": {
+                    "type": "boolean",
+                    "label": "SSH handshakes",
+                    "required": false
+                },
+                "eve_log_tls": {
+                    "type": "boolean",
+                    "label": "TLS handshakes",
+                    "required": false
+                },
+                "eve_log_files": {
+                    "type": "boolean",
+                    "label": "Tracked files",
+                    "required": false
+                },
+                "eve_log_http_extended": {
+                    "type": "boolean",
+                    "label": "Extended HTTP info",
+                    "required": false
+                },
+                "eve_log_tls_extended": {
+                    "type": "boolean",
+                    "label": "Extended TLS info",
+                    "required": false
+                },
+                "eve_log_dhcp_extended": {
+                    "type": "boolean",
+                    "label": "Extended DHCP info",
+                    "required": false
+                },
+                "eve_log_smtp_extended": {
+                    "type": "boolean",
+                    "label": "Extended SMTP info",
+                    "required": false
+                },
+                "eve_log_http_extended_headers": {
+                    "type": "list",
+                    "label": "Extended HTTP headers",
+                    "required": false,
+                    "minItems": 0,
+                    "maxItems": 49,
+                    "unique": true,
+                    "items": {
+                        "type": "enum",
+                        "choices": [
+                            "accept",
+                            "accept-charset",
+                            "accept-datetime",
+                            "accept-encoding",
+                            "accept-language",
+                            "accept-range",
+                            "age",
+                            "allow",
+                            "authorization",
+                            "cache-control",
+                            "connection",
+                            "content-encoding",
+                            "content-language",
+                            "content-length",
+                            "content-location",
+                            "content-md5",
+                            "content-range",
+                            "content-type",
+                            "cookie",
+                            "date",
+                            "dnt",
+                            "etags",
+                            "from",
+                            "last-modified",
+                            "link",
+                            "location",
+                            "max-forwards",
+                            "origin",
+                            "pragma",
+                            "proxy-authenticate",
+                            "proxy-authorization",
+                            "range",
+                            "referrer",
+                            "refresh",
+                            "retry-after",
+                            "server",
+                            "set-cookie",
+                            "te",
+                            "trailer",
+                            "transfer-encoding",
+                            "upgrade",
+                            "vary",
+                            "via",
+                            "warning",
+                            "www-authenticate",
+                            "x-authenticated-user",
+                            "x-flash-version",
+                            "x-forwarded-proto",
+                            "x-requested-with"
+                        ]
+                    }
+                },
+                "eve_log_smtp_extended_fields": {
+                    "type": "list",
+                    "label": "Extended SMTP fields",
+                    "required": false,
+                    "minItems": 0,
+                    "maxItems": 16,
+                    "unique": true,
+                    "items": {
+                        "type": "enum",
+                        "choices": [
+                            "bcc",
+                            "content-md5",
+                            "date",
+                            "importance",
+                            "in-reply-to",
+                            "message-id",
+                            "organization",
+                            "priority",
+                            "received",
+                            "references",
+                            "reply-to",
+                            "subject",
+                            "to",
+                            "x-mailer",
+                            "x-originating-ip",
+                            "relays"
+                        ]
+                    }
+                },
+                "eve_log_tls_extended_fields": {
+                    "type": "list",
+                    "label": "Extended TLS fields",
+                    "required": false,
+                    "minItems": 0,
+                    "maxItems": 13,
+                    "unique": true,
+                    "items": {
+                        "type": "enum",
+                        "choices": [
+                            "subject",
+                            "issuer",
+                            "session_resumed",
+                            "serial",
+                            "fingerprint",
+                            "sni",
+                            "version",
+                            "not_before",
+                            "not_after",
+                            "certificate",
+                            "chain",
+                            "ja3",
+                            "ja3s"
+                        ]
+                    }
+                },
+                "eve_log_files_magic": {
+                    "type": "boolean",
+                    "label": "Tracked files magic",
+                    "required": false
+                },
+                "eve_log_files_hash": {
+                    "type": "enum",
+                    "label": "Tracked files checksum",
+                    "required": false,
+                    "choices": [
+                        "none",
+                        "md5",
+                        "sha1",
+                        "sha256"
+                    ]
+                },
+                "eve_log_stats_totals": {
+                    "type": "boolean",
+                    "label": "Stats totals",
+                    "required": false
+                },
+                "eve_log_stats_deltas": {
+                    "type": "boolean",
+                    "label": "Stats deltas",
+                    "required": false
+                },
+                "eve_log_stats_threads": {
+                    "type": "boolean",
+                    "label": "Stats per thread",
+                    "required": false
+                }
+            }
+        },
+        "saveFlow": {
+            "path": "interface/save-flow",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "defrag_memcap_policy": {
+                    "type": "enum",
+                    "label": "Defrag memcap policy",
+                    "required": false,
+                    "choices": [
+                        "bypass",
+                        "drop-packet",
+                        "pass-packet",
+                        "reject",
+                        "ignore"
+                    ]
+                },
+                "ip_max_frags": {
+                    "type": "integer",
+                    "label": "Max fragments",
+                    "required": false,
+                    "min": 1,
+                    "max": 100000000
+                },
+                "ip_frag_timeout": {
+                    "type": "integer",
+                    "label": "Fragment timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 3600
+                },
+                "frag_memcap": {
+                    "type": "integer",
+                    "label": "Defrag memory cap (bytes)",
+                    "required": false,
+                    "min": 1024,
+                    "max": 68719476736
+                },
+                "ip_max_trackers": {
+                    "type": "integer",
+                    "label": "Max defrag trackers",
+                    "required": false,
+                    "min": 1,
+                    "max": 100000000
+                },
+                "frag_hash_size": {
+                    "type": "integer",
+                    "label": "Defrag hash size",
+                    "required": false,
+                    "min": 1,
+                    "max": 100000000
+                },
+                "flow_memcap": {
+                    "type": "integer",
+                    "label": "Flow memory cap (bytes)",
+                    "required": false,
+                    "min": 1024,
+                    "max": 68719476736
+                },
+                "flow_memcap_policy": {
+                    "type": "enum",
+                    "label": "Flow memcap policy",
+                    "required": false,
+                    "choices": [
+                        "bypass",
+                        "drop-packet",
+                        "pass-packet",
+                        "reject",
+                        "ignore"
+                    ]
+                },
+                "flow_prealloc": {
+                    "type": "integer",
+                    "label": "Flows preallocated",
+                    "required": false,
+                    "min": 1,
+                    "max": 100000000
+                },
+                "flow_hash_size": {
+                    "type": "integer",
+                    "label": "Flow hash size",
+                    "required": false,
+                    "min": 1,
+                    "max": 100000000
+                },
+                "flow_emerg_recovery": {
+                    "type": "integer",
+                    "label": "Emergency recovery (percent)",
+                    "required": false,
+                    "min": 1,
+                    "max": 100
+                },
+                "flow_prune": {
+                    "type": "integer",
+                    "label": "Flows pruned per pass",
+                    "required": false,
+                    "min": 1,
+                    "max": 100000
+                },
+                "flow_tcp_new_timeout": {
+                    "type": "integer",
+                    "label": "TCP new timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 86400
+                },
+                "flow_tcp_established_timeout": {
+                    "type": "integer",
+                    "label": "TCP established timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 864000
+                },
+                "flow_tcp_closed_timeout": {
+                    "type": "integer",
+                    "label": "TCP closed timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 86400
+                },
+                "flow_tcp_emerg_new_timeout": {
+                    "type": "integer",
+                    "label": "TCP emergency new timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 86400
+                },
+                "flow_tcp_emerg_established_timeout": {
+                    "type": "integer",
+                    "label": "TCP emergency established timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 864000
+                },
+                "flow_tcp_emerg_closed_timeout": {
+                    "type": "integer",
+                    "label": "TCP emergency closed timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 86400
+                },
+                "flow_udp_new_timeout": {
+                    "type": "integer",
+                    "label": "UDP new timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 86400
+                },
+                "flow_udp_established_timeout": {
+                    "type": "integer",
+                    "label": "UDP established timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 864000
+                },
+                "flow_udp_emerg_new_timeout": {
+                    "type": "integer",
+                    "label": "UDP emergency new timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 86400
+                },
+                "flow_udp_emerg_established_timeout": {
+                    "type": "integer",
+                    "label": "UDP emergency established timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 864000
+                },
+                "flow_icmp_new_timeout": {
+                    "type": "integer",
+                    "label": "ICMP new timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 86400
+                },
+                "flow_icmp_established_timeout": {
+                    "type": "integer",
+                    "label": "ICMP established timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 864000
+                },
+                "flow_icmp_emerg_new_timeout": {
+                    "type": "integer",
+                    "label": "ICMP emergency new timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 86400
+                },
+                "flow_icmp_emerg_established_timeout": {
+                    "type": "integer",
+                    "label": "ICMP emergency established timeout (seconds)",
+                    "required": false,
+                    "min": 1,
+                    "max": 864000
+                },
+                "stream_prealloc_sessions": {
+                    "type": "integer",
+                    "label": "Preallocated sessions",
+                    "required": false,
+                    "min": 1,
+                    "max": 100000000
+                },
+                "stream_memcap": {
+                    "type": "integer",
+                    "label": "Stream memory cap (bytes)",
+                    "required": false,
+                    "min": 1024,
+                    "max": 68719476736
+                },
+                "stream_memcap_policy": {
+                    "type": "enum",
+                    "label": "Stream memcap policy",
+                    "required": false,
+                    "choices": [
+                        "drop-flow",
+                        "pass-flow",
+                        "bypass",
+                        "drop-packet",
+                        "pass-packet",
+                        "reject",
+                        "ignore"
+                    ]
+                },
+                "reassembly_memcap": {
+                    "type": "integer",
+                    "label": "Reassembly memory cap (bytes)",
+                    "required": false,
+                    "min": 1024,
+                    "max": 68719476736
+                },
+                "reassembly_memcap_policy": {
+                    "type": "enum",
+                    "label": "Reassembly memcap policy",
+                    "required": false,
+                    "choices": [
+                        "drop-flow",
+                        "pass-flow",
+                        "bypass",
+                        "drop-packet",
+                        "pass-packet",
+                        "reject",
+                        "ignore"
+                    ]
+                },
+                "reassembly_depth": {
+                    "type": "integer",
+                    "label": "Reassembly depth (bytes)",
+                    "required": false,
+                    "min": 0,
+                    "max": 4294967295
+                },
+                "reassembly_to_server_chunk": {
+                    "type": "integer",
+                    "label": "Reassembly chunk size to server",
+                    "required": false,
+                    "min": 1,
+                    "max": 1048576
+                },
+                "reassembly_to_client_chunk": {
+                    "type": "integer",
+                    "label": "Reassembly chunk size to client",
+                    "required": false,
+                    "min": 1,
+                    "max": 1048576
+                },
+                "enable_midstream_sessions": {
+                    "type": "boolean",
+                    "label": "Midstream sessions",
+                    "required": false
+                },
+                "midstream_policy": {
+                    "type": "enum",
+                    "label": "Midstream policy",
+                    "required": false,
+                    "choices": [
+                        "drop-flow",
+                        "pass-flow",
+                        "bypass",
+                        "drop-packet",
+                        "pass-packet",
+                        "reject",
+                        "ignore"
+                    ]
+                },
+                "enable_async_sessions": {
+                    "type": "boolean",
+                    "label": "Asynchronous sessions",
+                    "required": false
+                },
+                "max_synack_queued": {
+                    "type": "integer",
+                    "label": "Max queued SYN/ACK packets",
+                    "required": false,
+                    "min": 1,
+                    "max": 255
+                },
+                "stream_bypass": {
+                    "type": "boolean",
+                    "label": "Stream bypass",
+                    "required": false
+                },
+                "stream_drop_invalid": {
+                    "type": "boolean",
+                    "label": "Drop invalid stream packets",
+                    "required": false
+                },
+                "stream_checksum_validation": {
+                    "type": "boolean",
+                    "label": "Checksum validation",
+                    "required": false
+                }
+            }
+        },
+        "saveParsers": {
+            "path": "interface/save-parsers",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "app_layer_error_policy": {
+                    "type": "enum",
+                    "label": "Parser exception policy",
+                    "required": false,
+                    "choices": [
+                        "drop-flow",
+                        "pass-flow",
+                        "bypass",
+                        "drop-packet",
+                        "pass-packet",
+                        "reject",
+                        "ignore"
+                    ]
+                },
+                "asn1_max_frames": {
+                    "type": "integer",
+                    "label": "ASN.1 max frames",
+                    "required": false,
+                    "min": 1,
+                    "max": 65535
+                },
+                "dns_global_memcap": {
+                    "type": "integer",
+                    "label": "DNS global memory cap (bytes)",
+                    "required": false,
+                    "min": 1024,
+                    "max": 68719476736
+                },
+                "dns_state_memcap": {
+                    "type": "integer",
+                    "label": "DNS state memory cap (bytes)",
+                    "required": false,
+                    "min": 1024,
+                    "max": 68719476736
+                },
+                "dns_request_flood_limit": {
+                    "type": "integer",
+                    "label": "DNS request flood limit",
+                    "required": false,
+                    "min": 0,
+                    "max": 1000000
+                },
+                "dns_parser_udp": {
+                    "type": "enum",
+                    "label": "DNS UDP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "dns_parser_udp_ports": {
+                    "type": "string",
+                    "label": "DNS UDP ports",
+                    "required": false,
+                    "maxBytes": 128
+                },
+                "dns_parser_tcp": {
+                    "type": "enum",
+                    "label": "DNS TCP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "dns_parser_tcp_ports": {
+                    "type": "string",
+                    "label": "DNS TCP ports",
+                    "required": false,
+                    "maxBytes": 128
+                },
+                "ftp_data_parser": {
+                    "type": "boolean",
+                    "label": "FTP data parser",
+                    "required": false
+                },
+                "http_parser_memcap": {
+                    "type": "integer",
+                    "label": "HTTP memory cap (bytes)",
+                    "required": false,
+                    "min": 1024,
+                    "max": 68719476736
+                },
+                "smtp_parser_decode_mime": {
+                    "type": "boolean",
+                    "label": "SMTP: decode MIME",
+                    "required": false
+                },
+                "smtp_parser_decode_base64": {
+                    "type": "boolean",
+                    "label": "SMTP: decode Base64",
+                    "required": false
+                },
+                "smtp_parser_decode_quoted_printable": {
+                    "type": "boolean",
+                    "label": "SMTP: decode quoted-printable",
+                    "required": false
+                },
+                "smtp_parser_extract_urls": {
+                    "type": "boolean",
+                    "label": "SMTP: extract URLs",
+                    "required": false
+                },
+                "smtp_parser_compute_body_md5": {
+                    "type": "boolean",
+                    "label": "SMTP: compute body MD5",
+                    "required": false
+                },
+                "tls_detect_ports": {
+                    "type": "string",
+                    "label": "TLS detection ports",
+                    "required": false,
+                    "maxBytes": 128
+                },
+                "tls_encrypt_handling": {
+                    "type": "enum",
+                    "label": "TLS encrypted traffic handling",
+                    "required": false,
+                    "choices": [
+                        "default",
+                        "bypass",
+                        "full"
+                    ]
+                },
+                "tls_ja3_fingerprint": {
+                    "type": "enum",
+                    "label": "JA3 fingerprints",
+                    "required": false,
+                    "choices": [
+                        "auto",
+                        "on",
+                        "off"
+                    ]
+                },
+                "bittorrent_parser": {
+                    "type": "enum",
+                    "label": "BITTORRENT parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "dcerpc_parser": {
+                    "type": "enum",
+                    "label": "DCERPC parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "dhcp_parser": {
+                    "type": "enum",
+                    "label": "DHCP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "enip_parser": {
+                    "type": "enum",
+                    "label": "ENIP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "ftp_parser": {
+                    "type": "enum",
+                    "label": "FTP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "http_parser": {
+                    "type": "enum",
+                    "label": "HTTP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "http2_parser": {
+                    "type": "enum",
+                    "label": "HTTP2 parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "ikev2_parser": {
+                    "type": "enum",
+                    "label": "IKEV2 parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "imap_parser": {
+                    "type": "enum",
+                    "label": "IMAP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "krb5_parser": {
+                    "type": "enum",
+                    "label": "KRB5 parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "mqtt_parser": {
+                    "type": "enum",
+                    "label": "MQTT parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "msn_parser": {
+                    "type": "enum",
+                    "label": "MSN parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "nfs_parser": {
+                    "type": "enum",
+                    "label": "NFS parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "ntp_parser": {
+                    "type": "enum",
+                    "label": "NTP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "pgsql_parser": {
+                    "type": "enum",
+                    "label": "PGSQL parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "quic_parser": {
+                    "type": "enum",
+                    "label": "QUIC parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "rfb_parser": {
+                    "type": "enum",
+                    "label": "RFB parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "rdp_parser": {
+                    "type": "enum",
+                    "label": "RDP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "sip_parser": {
+                    "type": "enum",
+                    "label": "SIP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "smb_parser": {
+                    "type": "enum",
+                    "label": "SMB parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "smtp_parser": {
+                    "type": "enum",
+                    "label": "SMTP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "snmp_parser": {
+                    "type": "enum",
+                    "label": "SNMP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "ssh_parser": {
+                    "type": "enum",
+                    "label": "SSH parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "telnet_parser": {
+                    "type": "enum",
+                    "label": "TELNET parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "tftp_parser": {
+                    "type": "enum",
+                    "label": "TFTP parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                },
+                "tls_parser": {
+                    "type": "enum",
+                    "label": "TLS parser",
+                    "required": false,
+                    "choices": [
+                        "yes",
+                        "no",
+                        "detection-only"
+                    ]
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,110 @@
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
+/* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
+use FreeSense\Config\ConfigurationStore;
+use FreeSense\Firewall\Activation\{ServiceActivation, ServiceRules};
+use FreeSense\Firewall\Packages\PackageHookChange;
+use FreeSense\Packages\Suricata\{Blocker, Config, LogRotation, PfTable, Service};
+use FreeSense\System\LocalAdministrator;
+
+require dirname(__DIR__).'/FreeSense/autoload.php';
+$action=$argv[1]??'';
+$force=($argv[2]??'')==='force';
+if (!in_array($action,['start','stop','status','update','update-due','sweep','rotate','firewall','uninstall'],true) || $argc>($action==='update'?3:2) || ($argc===3 && !$force)) {
+	fwrite(STDERR,"Usage: freesense-suricata start | stop | status | update [force] | update-due | sweep | rotate\n");
+	exit(64);
+}
+try {
+	LocalAdministrator::requireFreeBsd();
+	$store=new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR')?:'/cf/conf/freesense');
+	$service=new Service();
+	$current=static function() use($store):array {
+		$doc=$store->document();
+		return [Config::fromDocument($doc),$doc];
+	};
+	$lock=static function(callable $work) use($service) {
+		// One rule update at a time, also between the cron job and the Updates page.
+		$handle=fopen($service->paths()->lock(),'c');
+		if ($handle===false || !flock($handle,LOCK_EX|LOCK_NB)) {
+			fwrite(STDERR,"A rule update is already running.\n");
+			exit(75);
+		}
+		try {
+			return $work();
+		} finally {
+			flock($handle,LOCK_UN);
+			fclose($handle);
+		}
+	};
+	switch ($action) {
+		case 'start':
+			$result=$store->withLockedDocument(static fn(DOMDocument $doc):array=>$service->apply(Config::fromDocument($doc),$doc));
+			break;
+		case 'stop':
+			$result=$store->withLockedDocument(static function(DOMDocument $doc) use($service):array {
+				$c=Config::fromDocument($doc);
+				foreach ($c->interfaces() as $row) $service->stop($c,$doc,$row['uuid']);
+				return $service->status($c,$doc);
+			});
+			break;
+		case 'update':
+		case 'update-due':
+			[$c,$doc]=$current();
+			if ($action==='update-due' && !$service->updateDue($c,time())) exit(0);
+			$result=$lock(static function() use($service,$store,$c,$force):array {
+				$downloaded=$service->download($c,$force);
+				$applied=[];
+				if ($downloaded['changed']) {
+					// The instances restart (or swap their rules) under the configuration lock, after the download.
+					$applied=$store->withLockedDocument(static function(DOMDocument $doc) use($service):array {
+						$now=Config::fromDocument($doc);
+						return $service->apply($now,$doc,(bool)$now->global('live_swap_updates'));
+					});
+				}
+				return $downloaded+['applied'=>$applied];
+			});
+			break;
+		case 'sweep':
+			[$c,$doc]=$current();
+			$devices=Service::devices($doc);
+			$blocker=new Blocker($service->paths(),new PfTable());
+			$result=$blocker->sweep($c,$doc,static fn(array $row):?string=>$devices[$row['interface']]??null)+['expired'=>$blocker->expire($c)];
+			break;
+		case 'rotate':
+			[$c,$doc]=$current();
+			$rotation=new LogRotation();
+			$changed=0;
+			foreach (Service::devices($doc) as $role=>$device) {
+				foreach ($c->interfaces() as $row) {
+					if ($row['interface']===$role) $changed+=$rotation->run($c->data['config'],$service->paths()->instanceLog($device,$row['uuid']));
+				}
+			}
+			$result=['changed'=>$changed];
+			break;
+		case 'firewall':
+			// Load the firewall policy with the saved hook (the Blocked hosts page saved the choice while it held the lock).
+			$reason=ServiceActivation::apply($store,static function(DOMDocument $doc):void {},[ServiceRules::PACKAGE_HOOK]);
+			$result=['firewall'=>$reason===null,'message'=>$reason??''];
+			break;
+		case 'uninstall':
+			// Stop the instances, lift the blocks when asked, give the firewall hook back, and drop the settings unless they are kept.
+			$result=$store->withLockedDocument(static function(DOMDocument $doc) use($service):array {
+				$c=Config::fromDocument($doc);
+				foreach ($c->interfaces() as $row) $service->stop($c,$doc,$row['uuid']);
+				if ($c->global('clearblocks')) (new Blocker($service->paths(),new PfTable()))->clear();
+				return ['keep'=>(bool)$c->global('forcekeepsettings')];
+			});
+			PackageHookChange::forget($store,static function(DOMDocument $doc):void {},'suricata');
+			if (!$result['keep']) $store->editDocument(static function(DOMDocument $doc):array { Config::erase($doc); return []; });
+			break;
+		default:
+			[$c,$doc]=$current();
+			$result=$service->status($c,$doc);
+	}
+	echo json_encode($result,JSON_THROW_ON_ERROR),"\n";
+	exit($action==='status' && array_any($result,static fn(array $r):bool=>$r['enable'] && !$r['running']) ? 1 : 0);
+} catch (Throwable $error) {
+	fwrite(STDERR,$error->getMessage()."\n");
+	exit(1);
+}

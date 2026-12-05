@@ -1,0 +1,448 @@
+{
+    "id": "frr-ospf6",
+    "title": "FRR OSPF6",
+    "provider": "FreeSense\\Packages\\Frr\\Ospf6Page",
+    "pageGrant": "page-services-frr",
+    "area": "packages.frr",
+    "pagePath": "/services/frr/ospf6",
+    "module": "frr",
+    "menu": "Services",
+    "menuTitle": "FRR OSPF6",
+    "menuGroup": "routing",
+    "operations": {
+        "saveOspf6": {
+            "path": "ospf6",
+            "label": "Save ospf6",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "enable": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enable"
+                },
+                "adjacencylog": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Log Adjacency Changes"
+                },
+                "routerid": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Router ID",
+                    "maxBytes": 15
+                },
+                "updatefib": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Disable FIB updates (Routing table)",
+                    "choices": [
+                        "none",
+                        "stub"
+                    ]
+                },
+                "spfholdtime": {
+                    "type": "string",
+                    "required": false,
+                    "label": "SPF Hold Time",
+                    "maxBytes": 10
+                },
+                "spfdelay": {
+                    "type": "string",
+                    "required": false,
+                    "label": "SPF Delay",
+                    "maxBytes": 10
+                },
+                "enablesnmpagentx": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enable SNMP AgentX"
+                },
+                "defaultarea": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Default Area",
+                    "maxBytes": 15
+                },
+                "defaultareatype": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Default Area Type",
+                    "choices": [
+                        "none",
+                        "stub",
+                        "nosum"
+                    ]
+                },
+                "row": {
+                    "type": "list",
+                    "required": false,
+                    "label": "Distribute Ranges",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "routevalue": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Subnet to Route",
+                                "maxBytes": 128
+                            },
+                            "routearea": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Area ID",
+                                "maxBytes": 15
+                            },
+                            "routecost": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Cost",
+                                "maxBytes": 10
+                            }
+                        }
+                    }
+                },
+                "redistributeconnectedsubnets": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Connected Networks"
+                },
+                "redistributeconnectedsubnets_routemap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map",
+                    "maxBytes": 128
+                },
+                "redistributekernel": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "FreeSense Kernel Routes"
+                },
+                "redistributekernel_routemap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map",
+                    "maxBytes": 128
+                },
+                "redistributebgp": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "BGP Routes"
+                },
+                "redistributebgp_routemap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map",
+                    "maxBytes": 128
+                },
+                "redistributestatic": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "FRR Static Routes"
+                },
+                "redistributestatic_routemap": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Route Map",
+                    "maxBytes": 128
+                },
+                "exportlist": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Export List",
+                    "maxBytes": 128
+                },
+                "importlist": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Import List",
+                    "maxBytes": 128
+                },
+                "filterlist_out": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Filter List (Out)",
+                    "maxBytes": 128
+                },
+                "filterlist_in": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Filter List (In)",
+                    "maxBytes": 128
+                },
+                "referencebandwidth": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Reference Bandwidth",
+                    "maxBytes": 10
+                },
+                "distance": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Distance",
+                    "maxBytes": 10
+                },
+                "distance_external": {
+                    "type": "string",
+                    "required": false,
+                    "label": "External Distance",
+                    "maxBytes": 10
+                },
+                "distance_interarea": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Inter-area Distance",
+                    "maxBytes": 10
+                },
+                "distance_intraarea": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Intra-area Distance",
+                    "maxBytes": 10
+                }
+            }
+        },
+        "saveOspf6Areas": {
+            "path": "ospf6-areas/save",
+            "label": "Save areas",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "area": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Area",
+                    "maxBytes": 15
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 80
+                },
+                "type": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Area Type",
+                    "choices": [
+                        "none",
+                        "stub",
+                        "nosum"
+                    ]
+                },
+                "row": {
+                    "type": "list",
+                    "required": false,
+                    "label": "Ranges",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "rangeprefix": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Prefix",
+                                "maxBytes": 128
+                            },
+                            "rangenotadvertise": {
+                                "type": "boolean",
+                                "required": false,
+                                "label": "Do Not Advertise"
+                            },
+                            "rangecost": {
+                                "type": "string",
+                                "required": false,
+                                "label": "Cost (0-16777215)",
+                                "maxBytes": 10
+                            }
+                        }
+                    }
+                },
+                "exportlist": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Export List",
+                    "maxBytes": 128
+                },
+                "importlist": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Import List",
+                    "maxBytes": 128
+                },
+                "filterlist_out": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Filter List (Out)",
+                    "maxBytes": 128
+                },
+                "filterlist_in": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Filter List (In)",
+                    "maxBytes": 128
+                }
+            }
+        },
+        "removeOspf6Areas": {
+            "path": "ospf6-areas/remove",
+            "label": "Delete area",
+            "encoding": "json",
+            "confirmation": "Delete the selected area?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "saveOspf6Interfaces": {
+            "path": "ospf6-interfaces/save",
+            "label": "Save interfaces",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "interface": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Interface",
+                    "maxBytes": 128
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 80
+                },
+                "networktype": {
+                    "type": "enum",
+                    "required": false,
+                    "label": "Network Type",
+                    "choices": [
+                        "",
+                        "broadcast",
+                        "point-to-point"
+                    ]
+                },
+                "passive": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Interface is Passive"
+                },
+                "mtuignore": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Ignore MTU"
+                },
+                "interfacearea": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Area",
+                    "maxBytes": 15
+                },
+                "instanceid": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Instance ID",
+                    "maxBytes": 10
+                },
+                "metric": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Metric",
+                    "maxBytes": 10
+                },
+                "routerpriorityelections": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Router Priority",
+                    "maxBytes": 10
+                },
+                "hellointervalinseconds": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Hello Interval",
+                    "maxBytes": 10
+                },
+                "deadtimer": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Dead Timer",
+                    "maxBytes": 10
+                },
+                "retransmitinterval": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Retransmit Interval",
+                    "maxBytes": 10
+                },
+                "bfdenable": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "BFD Enable"
+                }
+            }
+        },
+        "removeOspf6Interfaces": {
+            "path": "ospf6-interfaces/remove",
+            "label": "Delete interface",
+            "encoding": "json",
+            "confirmation": "Delete the selected interface?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "apply": {
+            "path": "apply",
+            "label": "Apply saved settings",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            }
+        }
+    }
+}

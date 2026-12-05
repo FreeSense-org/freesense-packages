@@ -1,0 +1,3 @@
+HAProxy load balancer for FreeSense: frontends with access control lists and
+actions, backends with servers and health checks, TLS offloading, error files,
+templates and a live statistics page.

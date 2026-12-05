@@ -1,0 +1,5 @@
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+# Every minute: restart a dead proxy and let the firewall redirects follow its health; a no-op while the Web Gateway is off.
+* * * * * root /usr/bin/lockf -t 0 /var/run/freesense-webgateway.watch.lock /usr/local/sbin/freesense-webgateway watch >/dev/null
+# Hourly: download the policy feeds when they are due (the interval is a setting).
+17 * * * * root /usr/bin/lockf -t 0 /var/run/freesense-webgateway.update.lock /usr/local/sbin/freesense-webgateway update-due >/dev/null

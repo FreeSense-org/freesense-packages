@@ -1,0 +1,13 @@
+FreeSense/lib/Packages/ZabbixProxy/ProxyPolicy.php
+FreeSense/lib/Packages/ZabbixProxy/Settings.php
+FreeSense/lib/Packages/ZabbixProxy/ProxyConfiguration.php
+FreeSense/lib/Packages/ZabbixProxy/ProxyMaterial.php
+FreeSense/lib/Packages/ZabbixProxy/ProxyRuntime.php
+FreeSense/lib/Packages/ZabbixProxy/ProxySockets.php
+FreeSense/lib/Packages/ZabbixProxy/ProxyService.php
+share/FreeSense/web-packages/zabbix-proxy.json
+share/FreeSense/lang/zabbix-proxy/de_DE.json
+share/FreeSense/lang/zabbix-proxy/da_DK.json
+www/assets/packages/zabbix-proxy/page.js
+@(root,wheel,0555) sbin/freesense-zabbix-proxy
+@(root,wheel,0555) etc/rc.d/freesense_zabbix_proxy

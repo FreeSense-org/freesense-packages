@@ -1,0 +1,176 @@
+{
+    "id": "suricata-alerts",
+    "title": "Suricata alerts",
+    "menu": "Status",
+    "menuTitle": "Suricata",
+    "menuGroup": "security",
+    "pagePath": "/status/suricata",
+    "tab": {
+        "group": "suricata",
+        "label": "Alert log",
+        "order": 9
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\AlertsPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata-alerts",
+    "queryFields": {
+        "uuid": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 20,
+            "required": false,
+            "label": "Interface"
+        },
+        "page": {
+            "type": "integer",
+            "min": 1,
+            "max": 100000,
+            "required": false,
+            "label": "Page"
+        },
+        "q": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 128,
+            "required": false,
+            "label": "Search"
+        }
+    },
+    "operations": {
+        "block": {
+            "path": "block",
+            "label": "Block host",
+            "encoding": "json",
+            "fields": {
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "ip": {
+                    "type": "string",
+                    "label": "IP address",
+                    "required": true,
+                    "minBytes": 2,
+                    "maxBytes": 45,
+                    "format": "printableLine"
+                },
+                "sid": {
+                    "type": "integer",
+                    "label": "Rule",
+                    "required": true,
+                    "min": 0,
+                    "max": 4294967295
+                },
+                "msg": {
+                    "type": "string",
+                    "label": "Message",
+                    "required": false,
+                    "minBytes": 0,
+                    "maxBytes": 200,
+                    "format": "printableLine"
+                }
+            }
+        },
+        "clear": {
+            "path": "clear",
+            "label": "Clear alerts",
+            "encoding": "json",
+            "fields": {
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                }
+            },
+            "confirmation": "Empty the alert log of this interface?"
+        },
+        "disable": {
+            "path": "disable",
+            "label": "Disable rule",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "key": {
+                    "type": "string",
+                    "label": "Rule",
+                    "required": true,
+                    "minBytes": 3,
+                    "maxBytes": 32,
+                    "format": "printableLine"
+                }
+            }
+        },
+        "suppress": {
+            "path": "suppress",
+            "label": "Suppress rule",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "gid": {
+                    "type": "integer",
+                    "label": "Generator",
+                    "required": true,
+                    "min": 0,
+                    "max": 4294967295
+                },
+                "sid": {
+                    "type": "integer",
+                    "label": "Rule",
+                    "required": true,
+                    "min": 0,
+                    "max": 4294967295
+                },
+                "track": {
+                    "type": "enum",
+                    "label": "Track",
+                    "required": true,
+                    "choices": [
+                        "none",
+                        "by_src",
+                        "by_dst"
+                    ]
+                },
+                "ip": {
+                    "type": "string",
+                    "label": "IP address",
+                    "required": false,
+                    "minBytes": 0,
+                    "maxBytes": 49,
+                    "format": "printableLine"
+                }
+            }
+        }
+    }
+}

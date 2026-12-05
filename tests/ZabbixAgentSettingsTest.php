@@ -4,7 +4,7 @@ declare(strict_types=1);
 use FreeSense\Auth\ApiIdentity;
 use FreeSense\Config\ConfigurationStore;
 use FreeSense\Http\Packages\PackageRegistration;
-use FreeSense\Packages\ZabbixAgent\{AgentPolicy,Settings};
+use FreeSense\Packages\ZabbixAgent\{AgentConfiguration,AgentMaterial,AgentPolicy,Settings};
 use FreeSense\Validation\InvalidField;
 
 require dirname(__DIR__,2).'/freesense/src/usr/local/FreeSense/autoload.php';
@@ -17,7 +17,7 @@ spl_autoload_register(static function (string $name): void {
 	}
 });
 $prefix = dirname(__DIR__).'/net-mgmt/FreeSense-pkg-zabbix-agent/files/usr/local';
-foreach (['AgentPolicy','Settings'] as $class) require "$prefix/FreeSense/lib/Packages/ZabbixAgent/$class.php";
+foreach (['AgentPolicy','Settings','AgentConfiguration','AgentMaterial'] as $class) require "$prefix/FreeSense/lib/Packages/ZabbixAgent/$class.php";
 
 function zabbixCheck(bool $ok, string $message): void {
 	if (!$ok) throw new LogicException($message);
@@ -56,6 +56,9 @@ try {
 		.'<lan><enable/><if>em1</if><ipaddr>192.0.2.1</ipaddr><ipaddrv6>2001:db8::1</ipaddrv6><descr>Office</descr></lan>'
 		.'<opt1><enable/><if>em2</if><ipaddr>203.0.113.1</ipaddr></opt1>'
 		.'<opt2><enable/><if>em3</if><ipaddr>dhcp</ipaddr></opt2></interfaces>'
+		.'<ca><refid>0123456789abc</refid><descr>Lab CA</descr><crt>QUJD</crt></ca>'
+		.'<cert><refid>1123456789abc</refid><descr>Agent</descr><crt>Q0VSVA==</crt><prv>S0VZ</prv></cert>'
+		.'<cert><refid>2123456789abc</refid><descr>No key</descr><crt>Q0VSVA==</crt></cert>'
 		.'<installedpackages><other>preserve</other></installedpackages></freesense>');
 	$page = new Settings($store);
 	$read = fn(): array => Settings::snapshot($store->document());
@@ -84,10 +87,58 @@ try {
 		['hostname'=>"Edge\nUnsafe"], ['hostname'=>str_repeat('a',129)], ['listenPort'=>0], ['listenPort'=>65536],
 		['timeout'=>31], ['timeout'=>0], ['startAgents'=>0], ['startAgents'=>101],
 	] as $bad) zabbixRefuses(fn()=>$save($bad+$fields),InvalidField::class);
-	foreach (['serverActive','tlsAccept','userParameters'] as $unsupported) {
+	foreach (['unsupported','tlsMode','pskRef'] as $unsupported) {
 		zabbixRefuses(fn()=>$save([$unsupported=>'unsupported']+$fields),InvalidArgumentException::class);
 	}
 	zabbixCheck($saved['revision'] === $read()['revision'],'Rejected input altered the saved revision.');
+	// Active checks, TLS, PSK and user parameters (the pinned page's remaining fields).
+	$extended = ['serverActive'=>[['host'=>'192.0.2.21','port'=>10052],['host'=>'Zbx.Example.TEST']],'refreshActiveChecks'=>60,'bufferSend'=>10,'bufferSize'=>200,
+		'tlsConnect'=>'cert','tlsAccept'=>['cert','unencrypted'],'tlsCa'=>'0123456789abc','tlsCert'=>'1123456789abc',
+		'userParameters'=>[['key'=>'users','command'=>'who | wc -l'],['key'=>'disk.free[*]','command'=>'df -k /']]];
+	$tlsSaved = $save($extended+$fields);
+	zabbixCheck($tlsSaved['serverActive'] === [['host'=>'192.0.2.21','port'=>10052],['host'=>'zbx.example.test','port'=>10051]]
+		&& $tlsSaved['tlsAccept'] === ['cert','unencrypted'] && $tlsSaved['hasPsk'] === false && !isset($tlsSaved['pskRef'])
+		&& array_keys($tlsSaved['availableCertificates']['cert']) === ['1123456789abc'],'Extended agent settings were not kept or offered correctly.');
+	$extendedPolicy = AgentPolicy::fromDocument($store->document());
+	$config = AgentConfiguration::render($extendedPolicy,'a');
+	foreach (['ServerActive=192.0.2.21:10052,zbx.example.test:10051','RefreshActiveChecks=60','BufferSend=10','BufferSize=200','TLSConnect=cert','TLSAccept=cert,unencrypted',
+		'TLSCAFile=/var/run/freesense-zabbix-tls/a-ca.pem','TLSCertFile=/var/run/freesense-zabbix-tls/a-cert.pem','TLSKeyFile=/var/run/freesense-zabbix-tls/a-key.pem',
+		"AllowKey=users\n",'AllowKey=disk.free[*]',"DenyKey=*\nUserParameter=users,who | wc -l\nUserParameter=disk.free[*],df -k /\n"] as $line) {
+		zabbixCheck(str_contains($config,$line),"The agent configuration lacks $line.");
+	}
+	zabbixCheck(!str_contains($config,'TLSPSK') && !str_contains($config,'TLSCRLFile'),'Unused TLS options were rendered.');
+	zabbixCheck(AgentConfiguration::materialNames($extendedPolicy) === ['ca','cert','key'],'Unexpected private file names.');
+	$files = (new AgentMaterial($store))->files($extendedPolicy,$store->document());
+	zabbixCheck($files === ['ca'=>'ABC','cert'=>'CERT','key'=>'KEY'] && AgentMaterial::digest($files) !== AgentMaterial::digest([]),'The certificate material was not read from the manager.');
+	zabbixCheck(AgentPolicy::fromRecord($extendedPolicy->record())->record() === $extendedPolicy->record(),'Extended policy replay differed.');
+	$pskFields = ['tlsConnect'=>'psk','tlsAccept'=>['psk'],'tlsPskIdentity'=>'edge-01','psk'=>str_repeat('Ab',16)]+$extended+$fields;
+	$withPsk = $save($pskFields);
+	zabbixCheck($withPsk['hasPsk'] === true && !str_contains(json_encode($withPsk),str_repeat('ab',16)) && !str_contains($store->read(),str_repeat('ab',16))
+		&& !str_contains($store->read(),str_repeat('Ab',16)),'The pre-shared key leaked into the draft or the configuration.');
+	$pskPolicy = AgentPolicy::fromDocument($store->document());
+	zabbixCheck((new AgentMaterial($store))->files($pskPolicy,$store->document())['psk'] === str_repeat('ab',16)."\n"
+		&& str_contains(AgentConfiguration::render($pskPolicy,'b'),"TLSPSKIdentity=edge-01\nTLSPSKFile=/var/run/freesense-zabbix-tls/b-psk.pem"),'The pre-shared key was not stored or rendered.');
+	unset($pskFields['psk']);
+	$kept = $save($pskFields);
+	zabbixCheck($kept['hasPsk'] === true && AgentPolicy::fromDocument($store->document())->record()['settings']['pskRef'] === $pskPolicy->record()['settings']['pskRef'],
+		'Saving without a key replaced the stored key.');
+	zabbixCheck($save($extended+$fields)['hasPsk'] === false,'A PSK was kept although no PSK mode is selected.');
+	foreach ([
+		['tlsConnect'=>'psk','tlsAccept'=>['psk'],'tlsPskIdentity'=>'x'], ['tlsConnect'=>'psk','tlsAccept'=>['psk'],'psk'=>str_repeat('a',32)],
+		['tlsConnect'=>'psk','tlsAccept'=>['psk'],'tlsPskIdentity'=>'x','psk'=>'not-hex-not-hex-not-hex-not-hex-xx'],
+		['tlsConnect'=>'psk','tlsAccept'=>['psk'],'tlsPskIdentity'=>'x','psk'=>str_repeat('a',31)],
+		['tlsCert'=>''], ['tlsCa'=>''], ['tlsCa'=>'ffffffffffffff'], ['tlsCa'=>'aaaaaaaaaaaaa'], ['tlsCert'=>'2123456789abc'], ['tlsCrl'=>'0123456789abc'],
+		['tlsAccept'=>['cert','cert']], ['tlsConnect'=>'tls'], ['refreshActiveChecks'=>0], ['bufferSend'=>3601], ['bufferSize'=>1], ['bufferSize'=>65536],
+		['serverActive'=>[['host'=>'192.0.2.21'],['host'=>'192.0.2.21','port'=>10051]]], ['serverActive'=>[['host'=>'0.0.0.0']]], ['serverActive'=>[['host'=>'a b']]],
+		['serverActive'=>[['host'=>'a.example','port'=>0]]], ['hostname'=>''],
+		['userParameters'=>[['key'=>'bad key','command'=>'id']]], ['userParameters'=>[['key'=>'k','command'=>"id\nrm"]]],
+		['userParameters'=>[['key'=>'k','command'=>'  ']]], ['userParameters'=>[['key'=>'k[*]','command'=>'id'],['key'=>'K','command'=>'id']]],
+		['userParameters'=>[['key'=>'k[a]','command'=>'id']]], ['userParameters'=>array_fill(0,33,['key'=>'k','command'=>'id'])],
+	] as $bad) zabbixRefuses(fn()=>$save($bad+$extended+$fields),InvalidField::class);
+	$store->update(static fn(string $xml): string=>str_replace('<ca><refid>0123456789abc</refid>','<ca><refid>0123456789abd</refid>',$xml));
+	zabbixRefuses(fn()=>(new AgentMaterial($store))->files($extendedPolicy,$store->document()),RuntimeException::class);
+	$store->update(static fn(string $xml): string=>str_replace('<ca><refid>0123456789abd</refid>','<ca><refid>0123456789abc</refid>',$xml));
+	$save($fields);
 	$record = $policy->record();
 	foreach ([['port'=>1],['device'=>'../em1'],['family'=>'ipv4'],['role'=>'wan'],['address'=>'2001:db8::a'],['extra'=>'x']] as $bad) {
 		$wrong = $record;

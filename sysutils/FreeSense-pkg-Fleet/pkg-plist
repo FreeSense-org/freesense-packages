@@ -66,7 +66,15 @@ www/assets/packages/fleet-templates/page.js
 www/assets/packages/fleet-updates/page.js
 www/assets/packages/fleet-schedules/page.js
 FreeSense/lib/Packages/Fleet/WallDisplay.php
+FreeSense/lib/Packages/Fleet/RecoveryKey.php
+FreeSense/lib/Packages/Fleet/RecoveryPage.php
+FreeSense/lib/Packages/Fleet/ControllerRecovery.php
+FreeSense/lib/Packages/Fleet/ControllerSelfBackup.php
+FreeSense/lib/Packages/Fleet/ReplicaPlan.php
+FreeSense/lib/Packages/Fleet/ReplicaSync.php
 share/FreeSense/web-packages/fleet-display.json
+share/FreeSense/web-packages/fleet-recovery.json
+www/assets/packages/fleet-recovery/page.js
 share/FreeSense/lang/fleet/de_DE.json
 share/FreeSense/lang/fleet/da_DK.json
 www/assets/packages/fleet-display/page.js

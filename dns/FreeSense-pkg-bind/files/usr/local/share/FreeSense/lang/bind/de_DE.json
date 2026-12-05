@@ -10,8 +10,6 @@
 	"BIND DNS Server": "BIND-DNS-Server",
 	"Save Settings": "Einstellungen speichern",
 	"Enable BIND": "BIND aktivieren",
-	"IP Version": "IP-Version",
-	"Listen on": "Lauschen auf",
 	"Hide Version": "Version verbergen",
 	"Save ACL": "ACL speichern",
 	"ACL Name": "ACL-Name",

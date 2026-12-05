@@ -11,7 +11,7 @@ use RuntimeException;
 /** Bounded private controller state, including invitation proofs and callback credentials. */
 final readonly class ControllerVault {
 	public string $directory;
-	private const int LIMIT = 2097152;
+	public const int LIMIT = 2097152;
 
 	public function __construct(string $configDir) {
 		$this->directory = dirname($configDir) . '/fleet-controller';
@@ -71,6 +71,36 @@ final readonly class ControllerVault {
 			}
 			if ($initialized===null) PrivateFile::replace($this->directory.'/initialized',"1\n");
 			return $result;
+		});
+	}
+
+	/**
+	 * Install recovered controller state into an empty vault. A pending marker guards the writes, so an interrupted restore leaves
+	 * a vault that is refused rather than half used.
+	 * @param array<string,string> $files master.key, database.bin and signing.pem, plus any backup-<id>.bin blobs
+	 */
+	public function restore(array $files): void {
+		(new PrivateServiceState($this->directory))->exclusive(function () use ($files): void {
+			if (strlen($files['master.key'] ?? '') !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES || !isset($files['database.bin'], $files['signing.pem'], $files['recovery.env'])) throw new RuntimeException('The recovered Fleet state is incomplete.');
+			ksort($files, SORT_STRING);
+			$hashes = [];
+			foreach ($files as $name => $bytes) {
+				if (!is_string($name) || !preg_match('/\A(?:master\.key|database\.bin|signing\.pem|recovery\.env|backup-[a-f0-9]{32}\.bin)\z/', $name)) throw new RuntimeException('Unexpected recovered Fleet file.');
+				$hashes[$name] = hash('sha256', $bytes);
+			}
+			// A pending marker keeps readers out and only lets the same restore resume.
+			$pending = 'restore:' . hash('sha256', json_encode($hashes, JSON_THROW_ON_ERROR));
+			$marker = $this->read('initialized', 80);
+			if ($marker !== $pending) {
+				foreach (['initialized', ...array_keys($files)] as $name) {
+					$path = $this->directory . '/' . $name;
+					clearstatcache(true, $path);
+					if (file_exists($path) || is_link($path)) throw new \DomainException('This controller already holds Fleet state. Recover onto a controller that has none.');
+				}
+				PrivateFile::replace($this->directory . '/initialized', $pending);
+			}
+			foreach ($files as $name => $bytes) PrivateFile::replace($this->directory . '/' . $name, $bytes);
+			PrivateFile::replace($this->directory . '/initialized', "1\n");
 		});
 	}
 

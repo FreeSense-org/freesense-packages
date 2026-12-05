@@ -4,16 +4,46 @@ import {recordList} from '/assets/shared/record-list.js';
 import {editorDialog, multiselectField, rowCommand} from '/assets/shared/settings-form.js';
 import {actionLink, badge, el, iconButton} from '/assets/shared/ui.js';
 
+const LOG_CONTENTS = [['all', 'Everything'], ['system', 'System'], ['filter', 'Firewall'], ['resolver', 'DNS resolver'], ['dhcp', 'DHCP'], ['ppp', 'PPP'],
+	['auth', 'Authentication'], ['portalauth', 'Captive portal'], ['vpn', 'VPN'], ['dpinger', 'Gateway monitor'], ['hostapd', 'Wireless'], ['routing', 'Routing'], ['ntpd', 'NTP']];
+
+// Each settings area: its suffix on the operation names, labels, icon and how a snapshot reads in a table cell.
+const KINDS = {
+	dns: {suffix: '', icon: 'dns', list: 'DNS templates', add: 'Add DNS template', save: 'Save DNS template', saved: 'DNS template saved.', deleted: 'DNS template deleted.',
+		remove: 'Delete this DNS template?', sync: 'DNS synchronization', observed: 'Observed DNS', desired: 'Desired DNS', apply: 'Apply these DNS settings to {name}?', done: 'DNS operation finished.',
+		defaults: {dnsservers: [], dnsallowoverride: false},
+		summary: s => s.dnsservers.join(', ') + ' · ' + (s.dnsallowoverride ? t('WAN DNS allowed') : t('WAN DNS disabled')),
+		words: s => s.dnsservers},
+	time: {suffix: 'Time', icon: 'clock', list: 'Time templates', add: 'Add time template', save: 'Save time template', saved: 'Time template saved.', deleted: 'Time template deleted.',
+		remove: 'Delete this time template?', sync: 'Time synchronization', observed: 'Observed time settings', desired: 'Desired time settings', apply: 'Apply these time settings to {name}?', done: 'Time operation finished.',
+		defaults: {timezone: 'Etc/UTC', timeservers: []},
+		summary: s => [s.timezone, ...(s.timeservers ?? [])].filter(Boolean).join(' · ') || '—',
+		words: s => [s.timezone, ...s.timeservers]},
+	snmp: {suffix: 'Snmp', icon: 'status', list: 'SNMP templates', add: 'Add SNMP template', save: 'Save SNMP template', saved: 'SNMP template saved.', deleted: 'SNMP template deleted.',
+		remove: 'Delete this SNMP template?', sync: 'SNMP synchronization', observed: 'Observed SNMP settings', desired: 'Desired SNMP settings', apply: 'Apply these SNMP settings to {name}?', done: 'SNMP operation finished.',
+		defaults: {enable: false, syslocation: '', syscontact: '', rocommunity: ''},
+		summary: s => [t(s.enable ? 'SNMP on' : 'SNMP off'), s.syslocation, s.syscontact].filter(Boolean).join(' · '),
+		words: s => [s.syslocation, s.syscontact]},
+	syslog: {suffix: 'Syslog', icon: 'logs', list: 'Remote logging templates', add: 'Add remote logging template', save: 'Save remote logging template', saved: 'Remote logging template saved.',
+		deleted: 'Remote logging template deleted.', remove: 'Delete this remote logging template?', sync: 'Remote logging synchronization', observed: 'Observed logging settings',
+		desired: 'Desired logging settings', apply: 'Apply these remote logging settings to {name}?', done: 'Remote logging operation finished.',
+		defaults: {enable: false, servers: [], ipproto: 'ipv4', contents: ['all']},
+		summary: s => [t(s.enable ? 'Remote logging on' : 'Remote logging off'), ...(s.servers ?? []), (s.contents ?? []).includes('all') ? t('Everything') : (s.contents ?? []).join(', ')].filter(Boolean).join(' · '),
+		words: s => s.servers}
+};
+
 export function renderPage({target, detail, settingsForm, operations, saved, api, signal}) {
 	const params = new URLSearchParams(location.search);
-	const time = params.get('kind') === 'time';
-	const listPath = location.pathname + (time ? '?kind=time' : '');
-	const {templates, nodes, targets, revision, zones = []} = time ? (detail.values.time ?? detail.values) : detail.values;
-	const operation = name => 'package.fleet-templates.' + name + (time ? 'Time' : '');
-	const text = (dns, ntp) => t(time ? ntp : dns);
+	const kindName = Object.hasOwn(KINDS, params.get('kind')) ? params.get('kind') : 'dns';
+	const kind = KINDS[kindName];
+	const time = kindName === 'time';
+	const listPath = location.pathname + (kindName === 'dns' ? '' : '?kind=' + kindName);
+	const {templates, nodes, targets, revision, zones = []} = kindName === 'dns' ? detail.values : (detail.values[kindName] ?? detail.values);
+	const operation = name => 'package.fleet-templates.' + name + kind.suffix;
+	const text = (key, vars) => t(kind[key], vars);
 	const domainLinks = el('nav');
 	domainLinks.setAttribute('aria-label', t('Template type'));
-	for (const [label, href, active] of [[t('DNS templates'),location.pathname,!time],[t('Time templates'),location.pathname + '?kind=time',time]]) {
+	for (const [label, href, active] of Object.entries(KINDS).map(([name, k]) => [t(k.list), location.pathname + (name === 'dns' ? '' : '?kind=' + name), name === kindName])) {
 		const link = actionLink(label, href, active ? 'check' : 'table');
 		if (active) link.setAttribute('aria-current','page');
 		domainLinks.append(link);
@@ -28,33 +58,36 @@ export function renderPage({target, detail, settingsForm, operations, saved, api
 			const descriptor = operations[save];
 			const fields = {...descriptor.fields};
 			if (time) fields.timezone = {...fields.timezone,type:'enum',choices:zones};
+			if (kindName === 'snmp') fields.rocommunity = {...fields.rocommunity, label: t(template?.hasrocommunity ? 'Read community string (leave empty to keep)' : 'Read community string')};
+			const byName = {targets: multiselectField(choices)};
+			if (kindName === 'syslog') byName.contents = multiselectField(LOG_CONTENTS.map(([value, label]) => [value, t(label)]));
 			settingsForm(body, {operation: save, descriptor: {...descriptor,fields}, api, signal,
-				title: template ? t('Edit {name}', {name: template.name}) : text('Add DNS template', 'Add time template'), submit: text('Save DNS template', 'Save time template'),
-				values: {revision, name: '', dnsservers: [], dnsallowoverride: false, timezone: 'Etc/UTC', timeservers: [], targets: [], ...template},
-				hidden: {template: () => template?.id}, fieldEditors: {byName: {targets: multiselectField(choices)}},
-				saved: () => { editor.close(); saved(text('DNS template saved.', 'Time template saved.')); }});
+				title: template ? t('Edit {name}', {name: template.name}) : text('add'), submit: text('save'),
+				values: {revision, name: '', ...kind.defaults, targets: [], ...template, ...(kindName === 'snmp' ? {rocommunity: ''} : {})},
+				hidden: {template: () => template?.id}, fieldEditors: {byName},
+				saved: () => { editor.close(); saved(text('saved')); }});
 		});
 	}
 	const targetNames = template => template.targets.map(target => targetLabels.get(target) ?? target).join(', ');
 	const selected = byId.get(new URLSearchParams(location.search).get('template'));
-	const summary = snapshot => time ? [snapshot.timezone, ...(snapshot.timeservers ?? [])].filter(Boolean).join(' · ') || '—' : snapshot.dnsservers.join(', ') + ' · ' + (snapshot.dnsallowoverride ? t('WAN DNS allowed') : t('WAN DNS disabled'));
+	const summary = kind.summary;
 	const assigned = id => nodes.filter(node => node.templates.includes(id));
 	const templateLink = item => {
 		const link = el('a', item.name);
-		link.href = listPath + (time ? '&template=' : '?template=') + encodeURIComponent(item.id);
+		link.href = listPath + (kindName === 'dns' ? '?template=' : '&template=') + encodeURIComponent(item.id);
 		link.dataset.page = '';
 		return link;
 	};
 	if (!selected) {
-		recordList(target, {pageKey: 'page', rows: templates, headingIcon: time ? 'clock' : 'dns', title: text('DNS templates', 'Time templates'), search: t('Find templates'), noun: t('template'), nouns: t('templates'),
-			signal, empty: text('No DNS templates.', 'No time templates.'), text: item => [item.name, ...(time ? [item.timezone, ...item.timeservers] : item.dnsservers), targetNames(item)].join(' '),
+		recordList(target, {pageKey: 'page', rows: templates, headingIcon: kind.icon, title: text('list'), search: t('Find templates'), noun: t('template'), nouns: t('templates'),
+			signal, empty: t('No templates of this type.'), text: item => [item.name, ...kind.words(item), targetNames(item)].join(' '),
 			columns: [{title: t('Name'), cell: templateLink}, {title: t('Targets'), cell: targetNames},
-				{title: text('Desired DNS', 'Desired time settings'), cell: summary}, {title: t('Firewalls'), cell: item => String(assigned(item.id).length)}],
-			create: operations[save] && {label: text('Add DNS template', 'Add time template'), open: () => edit(null)},
+				{title: text('desired'), cell: summary}, {title: t('Firewalls'), cell: item => String(assigned(item.id).length)}],
+			create: operations[save] && {label: text('add'), open: () => edit(null)},
 			actions: operations[save] && (item => [
 				iconButton('edit', t('Edit {name}', {name: item.name}), () => edit(item)),
 				...(operations[remove] ? [rowCommand({command: remove, descriptor: operations[remove], icon: 'delete', label: t('Delete {name}', {name: item.name}),
-					values: {revision, template: item.id}, api, signal, danger: true, confirmation: text('Delete this DNS template?', 'Delete this time template?'), done: () => saved(text('DNS template deleted.', 'Time template deleted.'))})] : [])
+					values: {revision, template: item.id}, api, signal, danger: true, confirmation: text('remove'), done: () => saved(text('deleted'))})] : [])
 			])});
 		return;
 	}
@@ -64,8 +97,8 @@ export function renderPage({target, detail, settingsForm, operations, saved, api
 		const key = operation(op);
 		return rowCommand({command: key, descriptor: operations[key], icon, label,
 			values: {node: node.node, template, revision, ...(op === 'apply' ? {token: node.preview.token} : {})}, api, signal,
-			confirmation: op === 'apply' ? t(time ? 'Apply these time settings to {name}?' : 'Apply these DNS settings to {name}?', {name: node.label}) : '',
-			done: () => saved(text('DNS operation finished.', 'Time operation finished.'))});
+			confirmation: op === 'apply' ? text('apply', {name: node.label}) : '',
+			done: () => saved(text('done'))});
 	};
 	// Each row shows exactly the observation used for this node's apply button.
 	const panel = el('section');
@@ -78,11 +111,11 @@ export function renderPage({target, detail, settingsForm, operations, saved, api
 			: ['Different', 'Unclaimed','Delivery unconfirmed','Ownership conflict','Refused','Release required'].includes(node.result) ? 'warn' : 'neutral';
 		return badge(t(node.result), tone);
 	};
-	recordList(panel, {pageKey: 'page', rows, headingIcon: time ? 'clock' : 'dns', title: text('DNS synchronization', 'Time synchronization'), search: t('Search firewalls'), noun: t('firewall'), nouns: t('firewalls'),
+	recordList(panel, {pageKey: 'page', rows, headingIcon: kind.icon, title: text('sync'), search: t('Search firewalls'), noun: t('firewall'), nouns: t('firewalls'),
 		signal, empty: t('No managed firewalls.'), text: node => [node.label, node.result].join(' '),
 		columns: [{title: t('Firewall'), cell: node => node.label},
-			{title: text('Observed DNS', 'Observed time settings'), cell: node => node.preview && node.lastTemplate === selected.id ? summary(node.preview) : '—'},
-			{title: text('Desired DNS', 'Desired time settings'), cell: node => node.templates.includes(selected.id) ? summary(selected) : '—'},
+			{title: text('observed'), cell: node => node.preview && node.lastTemplate === selected.id ? summary(node.preview) : '—'},
+			{title: text('desired'), cell: node => node.templates.includes(selected.id) ? summary(selected) : '—'},
 			{title: t('Last result'), cell: outcome},
 			{title: t('Last checked'), cell: node => node.at && node.lastTemplate === selected.id ? new Date(node.at * 1000).toLocaleString(document.documentElement.lang) : '—'}],
 		actions: operations[operation('preview')] && (node => {

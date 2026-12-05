@@ -1,0 +1,20 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+# PROVIDE: freesense_threatshield
+# REQUIRE: freesense_config freesense_ipv6 netif NETWORKING
+# BEFORE: LOGIN
+# KEYWORD: shutdown
+# shellcheck source=/dev/null
+. /etc/rc.subr
+name=freesense_threatshield
+# shellcheck disable=SC2034
+rcvar=freesense_threatshield_enable
+# shellcheck disable=SC2034
+start_cmd='/usr/local/sbin/freesense-threatshield start'
+# shellcheck disable=SC2034
+stop_cmd='/usr/local/sbin/freesense-threatshield stop'
+# shellcheck disable=SC2034
+status_cmd='/usr/local/sbin/freesense-threatshield status'
+load_rc_config "$name"
+: "${freesense_threatshield_enable:=YES}"
+run_rc_command "$1"

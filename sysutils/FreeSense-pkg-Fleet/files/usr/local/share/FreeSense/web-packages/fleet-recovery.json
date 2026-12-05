@@ -1,0 +1,95 @@
+{
+  "id": "fleet-recovery",
+  "title": "Fleet recovery",
+  "menu": "System",
+  "pagePath": "/system/fleet/recovery",
+  "tab": {
+    "group": "fleet",
+    "label": "Recovery",
+    "order": 9
+  },
+  "module": "fleet-recovery",
+  "provider": "FreeSense\\Packages\\Fleet\\RecoveryPage",
+  "pageGrant": "page-system-fleet-recovery",
+  "area": "packages.fleet-recovery",
+  "operations": {
+    "targets": {
+      "path": "targets",
+      "label": "Save copy targets",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "targets": {
+          "type": "list",
+          "minItems": 0,
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 70
+          },
+          "unique": true,
+          "required": false,
+          "label": "Firewalls that hold copies"
+        }
+      }
+    },
+    "key": {
+      "path": "key",
+      "label": "Create recovery key",
+      "encoding": "json",
+      "confirmation": "Create a new recovery key? The key is shown once. Earlier keys stop working once the copies are synced.",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        }
+      }
+    },
+    "recover": {
+      "path": "recover",
+      "label": "Recover this controller",
+      "encoding": "multipart",
+      "confirmation": "Rebuild this controller from the archive? This works only on a controller that has no firewalls yet.",
+      "fields": {
+        "archive": {
+          "type": "file",
+          "required": true,
+          "maxBytes": 104857600,
+          "format": "filename",
+          "label": "Recovery archive",
+          "maxNameBytes": 128,
+          "allowEmpty": false
+        },
+        "key": {
+          "type": "string",
+          "format": "printableLine",
+          "sensitive": true,
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Recovery key"
+        }
+      }
+    }
+  },
+  "queryFields": {
+    "page": {
+      "type": "integer",
+      "min": 1,
+      "max": 100000,
+      "required": false,
+      "label": "Page"
+    },
+    "q": {
+      "type": "string",
+      "format": "printableLine",
+      "maxBytes": 256,
+      "required": false,
+      "label": "Search"
+    }
+  }
+}

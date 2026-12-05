@@ -1,0 +1,62 @@
+{
+  "id": "tailscale-auth",
+  "title": "Tailscale Authentication",
+  "pagePath": "/vpn/tailscale/authentication",
+  "module": "tailscale",
+  "provider": "FreeSense\\Packages\\Tailscale\\AuthPage",
+  "pageGrant": "page-vpn-tailscale",
+  "area": "packages.tailscale-auth",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save authentication",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "loginserver": {
+          "type": "string",
+          "required": true,
+          "label": "Login Server",
+          "minBytes": 8,
+          "maxBytes": 256
+        },
+        "preauthkey": {
+          "type": "string",
+          "required": false,
+          "label": "Pre-authentication Key",
+          "maxBytes": 256,
+          "sensitive": true
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        }
+      }
+    },
+    "clean": {
+      "path": "clean",
+      "label": "Logout and Clean",
+      "encoding": "json",
+      "confirmation": "Disconnect this machine from the login server, expire the current login and flush the local state cache?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        }
+      }
+    }
+  }
+}

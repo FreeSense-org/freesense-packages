@@ -1,0 +1,28 @@
+{
+    "id": "suricata-updates",
+    "title": "Suricata updates",
+    "pagePath": "/services/suricata/updates",
+    "tab": {
+        "group": "suricata",
+        "label": "Rule updates",
+        "order": 5
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\UpdatesPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata-updates",
+    "operations": {
+        "update": {
+            "path": "update",
+            "label": "Update rules",
+            "encoding": "json",
+            "fields": {
+                "force": {
+                    "type": "boolean",
+                    "label": "Download again even when unchanged",
+                    "required": true
+                }
+            }
+        }
+    }
+}

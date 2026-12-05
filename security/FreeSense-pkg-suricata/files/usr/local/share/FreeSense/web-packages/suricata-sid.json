@@ -1,0 +1,130 @@
+{
+    "id": "suricata-sid",
+    "title": "Suricata SID management",
+    "pagePath": "/services/suricata/sid",
+    "tab": {
+        "group": "suricata",
+        "label": "SID management",
+        "order": 6
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\SidPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata-sid",
+    "operations": {
+        "assign": {
+            "path": "assign",
+            "label": "Choose lists",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "enable_sid_file": {
+                    "type": "string",
+                    "label": "Enable list",
+                    "required": false,
+                    "minBytes": 0,
+                    "maxBytes": 128,
+                    "format": "printableLine"
+                },
+                "disable_sid_file": {
+                    "type": "string",
+                    "label": "Disable list",
+                    "required": false,
+                    "minBytes": 0,
+                    "maxBytes": 128,
+                    "format": "printableLine"
+                },
+                "modify_sid_file": {
+                    "type": "string",
+                    "label": "Modify list",
+                    "required": false,
+                    "minBytes": 0,
+                    "maxBytes": 128,
+                    "format": "printableLine"
+                },
+                "drop_sid_file": {
+                    "type": "string",
+                    "label": "Drop list",
+                    "required": false,
+                    "minBytes": 0,
+                    "maxBytes": 128,
+                    "format": "printableLine"
+                },
+                "reject_sid_file": {
+                    "type": "string",
+                    "label": "Reject list",
+                    "required": false,
+                    "minBytes": 0,
+                    "maxBytes": 128,
+                    "format": "printableLine"
+                }
+            }
+        },
+        "listSave": {
+            "path": "list/save",
+            "label": "Save the list",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "index": {
+                    "type": "integer",
+                    "label": "List",
+                    "required": false,
+                    "min": 0,
+                    "max": 1000
+                },
+                "name": {
+                    "type": "string",
+                    "label": "Name",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 64,
+                    "format": "printableLine"
+                },
+                "content": {
+                    "type": "string",
+                    "label": "Rules",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 1048576
+                }
+            }
+        },
+        "listDelete": {
+            "path": "list/delete",
+            "label": "Remove list",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "index": {
+                    "type": "integer",
+                    "label": "List",
+                    "required": true,
+                    "min": 0,
+                    "max": 1000
+                }
+            },
+            "confirmation": "Remove this list?"
+        }
+    }
+}

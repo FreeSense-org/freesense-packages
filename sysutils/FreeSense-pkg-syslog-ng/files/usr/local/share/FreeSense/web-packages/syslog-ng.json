@@ -43,8 +43,23 @@
           "required": true,
           "choices": [
             "udp",
-            "tcp"
+            "tcp",
+            "tls"
           ]
+        },
+        "dca": {
+          "type": "string",
+          "label": "CA",
+          "required": false,
+          "minBytes": 13,
+          "maxBytes": 13
+        },
+        "certificate": {
+          "type": "string",
+          "label": "Certificate",
+          "required": false,
+          "minBytes": 13,
+          "maxBytes": 13
         },
         "port": {
           "type": "integer",
@@ -104,6 +119,54 @@
           "type": "boolean",
           "label": "Include SCL",
           "required": true
+        },
+        "objects": {
+          "type": "list",
+          "label": "Objects",
+          "required": false,
+          "maxItems": 32,
+          "items": {
+            "type": "record",
+            "fields": {
+              "type": {
+                "type": "enum",
+                "label": "Object Type",
+                "required": true,
+                "choices": [
+                  "options",
+                  "source",
+                  "destination",
+                  "log",
+                  "filter",
+                  "parser",
+                  "rewrite",
+                  "template"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "label": "Object Name",
+                "required": true,
+                "minBytes": 1,
+                "maxBytes": 64
+              },
+              "description": {
+                "type": "string",
+                "label": "Description",
+                "required": false,
+                "minBytes": 1,
+                "maxBytes": 255,
+                "format": "printableLine"
+              },
+              "parameters": {
+                "type": "string",
+                "label": "Object Parameters",
+                "required": true,
+                "minBytes": 1,
+                "maxBytes": 4096
+              }
+            }
+          }
         }
       },
       "checks": [
@@ -114,6 +177,30 @@
           "equals": true,
           "min": 1,
           "max": 16
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "certificate",
+          "other": "protocol",
+          "equals": "tls"
+        },
+        {
+          "kind": "requiredWhen",
+          "field": "dca",
+          "other": "protocol",
+          "equals": "tls"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "certificate",
+          "other": "protocol",
+          "equals": "tls"
+        },
+        {
+          "kind": "allowedWhen",
+          "field": "dca",
+          "other": "protocol",
+          "equals": "tls"
         }
       ]
     },
@@ -123,7 +210,11 @@
       "encoding": "json",
       "confirmation": "Apply the saved Syslog-ng listeners and archive settings?",
       "fields": {
-        "revision": {"type": "revision", "label": "Revision", "required": true}
+        "revision": {
+          "type": "revision",
+          "label": "Revision",
+          "required": true
+        }
       }
     }
   }

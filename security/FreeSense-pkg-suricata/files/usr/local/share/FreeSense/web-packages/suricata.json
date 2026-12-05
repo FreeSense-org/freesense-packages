@@ -1,0 +1,74 @@
+{
+    "id": "suricata",
+    "title": "Suricata",
+    "menu": "Services",
+    "menuTitle": "Suricata",
+    "menuGroup": "security",
+    "pagePath": "/services/suricata",
+    "tab": {
+        "group": "suricata",
+        "label": "Overview",
+        "order": 0
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\OverviewPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata",
+    "serviceLabel": "Suricata IDS/IPS",
+    "pfHook": {
+        "tables": {
+            "block": {
+                "maxEntries": 100000
+            }
+        },
+        "blocks": [
+            {
+                "table": "block",
+                "direction": "both",
+                "family": "any"
+            }
+        ]
+    },
+    "operations": {
+        "control": {
+            "path": "control",
+            "label": "Start, restart or stop an interface",
+            "encoding": "json",
+            "fields": {
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "action": {
+                    "type": "enum",
+                    "label": "Action",
+                    "required": true,
+                    "choices": [
+                        "start",
+                        "stop"
+                    ]
+                }
+            }
+        },
+        "controlAll": {
+            "path": "control-all",
+            "label": "Start or stop every interface",
+            "encoding": "json",
+            "fields": {
+                "action": {
+                    "type": "enum",
+                    "label": "Action",
+                    "required": true,
+                    "choices": [
+                        "start",
+                        "stop"
+                    ]
+                }
+            }
+        }
+    }
+}

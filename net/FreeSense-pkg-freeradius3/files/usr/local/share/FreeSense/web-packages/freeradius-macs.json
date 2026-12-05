@@ -1,0 +1,221 @@
+{
+  "id": "freeradius-macs",
+  "title": "FreeRADIUS MACs",
+  "provider": "FreeSense\\Packages\\FreeRadius\\MacsPage",
+  "pageGrant": "page-services-freeradius",
+  "area": "packages.freeradius-macs",
+  "pagePath": "/services/freeradius/macs",
+  "module": "freeradius",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "index": {
+          "type": "integer",
+          "required": false,
+          "label": "Entry",
+          "min": 0,
+          "max": 4095
+        },
+        "varmacsaddress": {
+          "type": "string",
+          "required": true,
+          "label": "MAC Address",
+          "maxBytes": 255
+        },
+        "varmacsswisprredirectionurl": {
+          "type": "string",
+          "required": true,
+          "label": "Redirection URL",
+          "maxBytes": 255
+        },
+        "varmacssimultaneousconnect": {
+          "type": "string",
+          "required": true,
+          "label": "Number of Simultaneous Connections",
+          "maxBytes": 255
+        },
+        "description": {
+          "type": "string",
+          "required": true,
+          "label": "Description",
+          "maxBytes": 255
+        },
+        "varmacsframedipaddress": {
+          "type": "string",
+          "required": true,
+          "label": "IPv4 Address",
+          "maxBytes": 255
+        },
+        "varmacsframedipnetmask": {
+          "type": "string",
+          "required": true,
+          "label": "Subnet Mask",
+          "maxBytes": 255
+        },
+        "varmacsframedroute": {
+          "type": "string",
+          "required": true,
+          "label": "IPv4 Gateway",
+          "maxBytes": 255
+        },
+        "varmacsframedip6address": {
+          "type": "string",
+          "required": true,
+          "label": "IPv6 Address",
+          "maxBytes": 255
+        },
+        "varmacsframedip6route": {
+          "type": "string",
+          "required": true,
+          "label": "IPv6 Gateway",
+          "maxBytes": 255
+        },
+        "varmacsvlanid": {
+          "type": "string",
+          "required": true,
+          "label": "VLAN ID",
+          "maxBytes": 255
+        },
+        "varmacsexpiration": {
+          "type": "string",
+          "required": true,
+          "label": "Expiration Date",
+          "maxBytes": 255
+        },
+        "varmacssessiontimeout": {
+          "type": "string",
+          "required": true,
+          "label": "Session Timeout",
+          "maxBytes": 255
+        },
+        "varmacslogintime": {
+          "type": "string",
+          "required": true,
+          "label": "Possible Login Times",
+          "maxBytes": 255
+        },
+        "varmacsamountoftime": {
+          "type": "string",
+          "required": true,
+          "label": "Amount of Time",
+          "maxBytes": 255
+        },
+        "varmacspointoftime": {
+          "type": "enum",
+          "required": true,
+          "label": "Time Period",
+          "choices": [
+            "Daily",
+            "Weekly",
+            "Monthly",
+            "Forever"
+          ]
+        },
+        "varmacsmaxbandwidthdown": {
+          "type": "string",
+          "required": true,
+          "label": "Maximum Bandwidth Down",
+          "maxBytes": 255
+        },
+        "varmacsmaxbandwidthup": {
+          "type": "string",
+          "required": true,
+          "label": "Maximum Bandwidth Up",
+          "maxBytes": 255
+        },
+        "varmacsacctinteriminterval": {
+          "type": "string",
+          "required": true,
+          "label": "Accounting Interim Interval",
+          "maxBytes": 255
+        },
+        "varmacstopadditionaloptions": {
+          "type": "string",
+          "required": true,
+          "label": "Additional RADIUS Attributes on the TOP of this entry",
+          "maxBytes": 1024
+        },
+        "varmacscheckitemsadditionaloptions": {
+          "type": "string",
+          "required": true,
+          "label": "Additional RADIUS Attributes (CHECK-ITEM)",
+          "maxBytes": 1024
+        },
+        "varmacsreplyitemsadditionaloptions": {
+          "type": "string",
+          "required": true,
+          "label": "Additional RADIUS Attributes (REPLY-ITEM)",
+          "maxBytes": 1024
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        }
+      }
+    },
+    "remove": {
+      "path": "remove",
+      "label": "Remove entry",
+      "encoding": "json",
+      "confirmation": "Remove this entry?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "index": {
+          "type": "integer",
+          "required": true,
+          "label": "Entry",
+          "min": 0,
+          "max": 4095
+        }
+      }
+    },
+    "move": {
+      "path": "move",
+      "label": "Move entry",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "index": {
+          "type": "integer",
+          "required": true,
+          "label": "Entry",
+          "min": 0,
+          "max": 4095
+        },
+        "direction": {
+          "type": "enum",
+          "required": true,
+          "label": "Direction",
+          "choices": [
+            "up",
+            "down"
+          ]
+        }
+      }
+    }
+  }
+}

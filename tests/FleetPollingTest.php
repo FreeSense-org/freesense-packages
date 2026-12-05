@@ -81,7 +81,7 @@ try {
 	$send = static function(...$args) use (&$sent): void { $sent[] = $args; };
 	check(!$alerts->deliver($now + 5,$send) && $alerts->deliver($now + 61,$send) && !$alerts->deliver($now + 62,$send),
 		'Notification retry or acknowledgement failed.');
-	check(count($sent)===1 && $sent[0][0] === \FreeSense\Notifications\Severity::Warning
+	check(count($sent)===1 && $sent[0][0] === \FreeSense\Notifications\Severity::Critical
 		&& $sent[0][1] === 'Fleet: Connection lost' && !str_contains(json_encode($sent), 'Sensitive office label'),
 		'System notifications exposed Fleet inventory.');
 	$alerts->configure($settings()['alertRevision'],false);

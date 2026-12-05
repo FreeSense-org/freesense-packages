@@ -1,0 +1,2 @@
+Run ntopng with its Redis database on FreeSense: choose the monitored interfaces,
+the web server address, local networks, the admin password and GeoLite2 data.

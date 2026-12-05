@@ -1,0 +1,21 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+# PROVIDE: freesense_zabbix_proxy
+# REQUIRE: freesense_config freesense_ipv6 netif LOGIN
+# KEYWORD: shutdown
+# shellcheck source=/dev/null
+. /etc/rc.subr
+name=freesense_zabbix_proxy
+# shellcheck disable=SC2034
+rcvar=freesense_zabbix_proxy_enable
+# shellcheck disable=SC2034
+freesense_zabbix_proxy_svcj=NO
+# shellcheck disable=SC2034
+start_cmd='/usr/local/sbin/freesense-zabbix-proxy start'
+# shellcheck disable=SC2034
+stop_cmd='/usr/local/sbin/freesense-zabbix-proxy stop'
+# shellcheck disable=SC2034
+status_cmd='/usr/local/sbin/freesense-zabbix-proxy status'
+load_rc_config "$name"
+: "${freesense_zabbix_proxy_enable:=YES}"
+run_rc_command "$1"

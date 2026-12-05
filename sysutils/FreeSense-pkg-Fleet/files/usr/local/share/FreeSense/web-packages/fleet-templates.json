@@ -3,51 +3,191 @@
   "title": "Fleet templates",
   "menu": "System",
   "pagePath": "/system/fleet/templates",
-  "tab": {"group": "fleet", "label": "Templates", "order": 7},
+  "tab": {
+    "group": "fleet",
+    "label": "Templates",
+    "order": 7
+  },
   "module": "fleet-templates",
   "provider": "FreeSense\\Packages\\Fleet\\SettingsTemplatePage",
   "pageGrant": "page-system-fleet-controller",
   "area": "packages.fleet-templates",
   "queryFields": {
-    "kind": {"type":"enum","choices":["dns","time"],"required":false,"label":"Template type"},
-    "page": {"type":"integer","min":1,"max":100000,"required":false,"label":"Page"},
-    "template": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": false, "label": "Template ID"},
-    "q": {"type": "string", "format": "printableLine", "maxBytes": 256, "required": false, "label": "Search"}
+    "kind": {
+      "type": "enum",
+      "choices": [
+        "dns",
+        "time",
+        "snmp",
+        "syslog"
+      ],
+      "required": false,
+      "label": "Template type"
+    },
+    "page": {
+      "type": "integer",
+      "min": 1,
+      "max": 100000,
+      "required": false,
+      "label": "Page"
+    },
+    "template": {
+      "type": "string",
+      "format": "identifier128",
+      "minBytes": 32,
+      "maxBytes": 32,
+      "required": false,
+      "label": "Template ID"
+    },
+    "q": {
+      "type": "string",
+      "format": "printableLine",
+      "maxBytes": 256,
+      "required": false,
+      "label": "Search"
+    }
   },
   "operations": {
     "save": {
-      "path": "dns/save", "encoding": "json", "label": "Save DNS template",
+      "path": "dns/save",
+      "encoding": "json",
+      "label": "Save DNS template",
       "fields": {
-        "revision": {"type": "revision", "required": true},
-        "template": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": false, "label": "Template ID"},
-        "name": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 80, "required": true, "label": "Name"},
-        "dnsservers": {"type": "list", "items": {"type": "string", "format": "ip", "minBytes": 2, "maxBytes": 45}, "minItems": 1, "maxItems": 8, "unique": true, "required": true, "label": "DNS servers"},
-        "dnsallowoverride": {"type": "boolean", "required": true, "label": "Allow DNS from WAN (DHCP/PPP)"},
-        "targets": {"type": "list", "items": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 70}, "maxItems": 512, "unique": true, "required": true, "label": "Targets"}
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": false,
+          "label": "Template ID"
+        },
+        "name": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 80,
+          "required": true,
+          "label": "Name"
+        },
+        "dnsservers": {
+          "type": "list",
+          "items": {
+            "type": "string",
+            "format": "ip",
+            "minBytes": 2,
+            "maxBytes": 45
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "unique": true,
+          "required": true,
+          "label": "DNS servers"
+        },
+        "dnsallowoverride": {
+          "type": "boolean",
+          "required": true,
+          "label": "Allow DNS from WAN (DHCP/PPP)"
+        },
+        "targets": {
+          "type": "list",
+          "items": {
+            "type": "string",
+            "format": "printableLine",
+            "minBytes": 1,
+            "maxBytes": 70
+          },
+          "maxItems": 512,
+          "unique": true,
+          "required": true,
+          "label": "Targets"
+        }
       }
     },
     "delete": {
-      "path": "dns/delete", "encoding": "json", "label": "Delete DNS template", "confirmation": "Delete this DNS template?",
+      "path": "dns/delete",
+      "encoding": "json",
+      "label": "Delete DNS template",
+      "confirmation": "Delete this DNS template?",
       "fields": {
-        "revision": {"type": "revision", "required": true},
-        "template": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": true, "label": "Template ID"}
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        }
       }
     },
     "preview": {
-      "path": "dns/preview", "encoding": "json", "label": "Preview DNS settings",
+      "path": "dns/preview",
+      "encoding": "json",
+      "label": "Preview DNS settings",
       "fields": {
-        "revision": {"type": "revision", "required": true},
-        "template": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": true, "label": "Template ID"},
-        "node": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 64, "required": true, "label": "Firewall"}
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        },
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        }
       }
     },
     "apply": {
-      "path": "dns/apply", "encoding": "json", "label": "Apply DNS template", "confirmation": "Apply these DNS settings to this firewall?",
+      "path": "dns/apply",
+      "encoding": "json",
+      "label": "Apply DNS template",
+      "confirmation": "Apply these DNS settings to this firewall?",
       "fields": {
-        "revision": {"type": "revision", "required": true},
-        "template": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": true, "label": "Template ID"},
-        "node": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 64, "required": true, "label": "Firewall"},
-        "token": {"type": "string", "format": "identifier128", "minBytes": 32, "maxBytes": 32, "required": true, "label": "Preview ID"}
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        },
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        },
+        "token": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Preview ID"
+        }
       }
     },
     "saveTime": {
@@ -164,6 +304,320 @@
       "encoding": "json",
       "label": "Apply time template",
       "confirmation": "Apply these time settings to this firewall?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        },
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        },
+        "token": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Preview ID"
+        }
+      }
+    },
+    "saveSnmp": {
+      "path": "snmp/save",
+      "encoding": "json",
+      "label": "Save SNMP template",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": false,
+          "label": "Template ID"
+        },
+        "name": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 80,
+          "required": true,
+          "label": "Name"
+        },
+        "enable": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable SNMP"
+        },
+        "syslocation": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 100,
+          "required": true,
+          "label": "System location"
+        },
+        "syscontact": {
+          "type": "string",
+          "format": "printableLine",
+          "maxBytes": 100,
+          "required": true,
+          "label": "System contact"
+        },
+        "rocommunity": {
+          "type": "string",
+          "format": "printableLine",
+          "sensitive": true,
+          "maxBytes": 64,
+          "required": false,
+          "label": "Read community string"
+        },
+        "targets": {
+          "type": "list",
+          "items": {
+            "type": "string",
+            "format": "printableLine",
+            "minBytes": 1,
+            "maxBytes": 70
+          },
+          "maxItems": 512,
+          "unique": true,
+          "required": true,
+          "label": "Targets"
+        }
+      }
+    },
+    "deleteSnmp": {
+      "path": "snmp/delete",
+      "encoding": "json",
+      "label": "Delete SNMP template",
+      "confirmation": "Delete this SNMP template?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        }
+      }
+    },
+    "previewSnmp": {
+      "path": "snmp/preview",
+      "encoding": "json",
+      "label": "Preview SNMP settings",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        },
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        }
+      }
+    },
+    "applySnmp": {
+      "path": "snmp/apply",
+      "encoding": "json",
+      "label": "Apply SNMP template",
+      "confirmation": "Apply these SNMP settings to this firewall?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        },
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        },
+        "token": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Preview ID"
+        }
+      }
+    },
+    "saveSyslog": {
+      "path": "syslog/save",
+      "encoding": "json",
+      "label": "Save remote logging template",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": false,
+          "label": "Template ID"
+        },
+        "name": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 80,
+          "required": true,
+          "label": "Name"
+        },
+        "enable": {
+          "type": "boolean",
+          "required": true,
+          "label": "Enable remote logging"
+        },
+        "servers": {
+          "type": "list",
+          "items": {
+            "type": "string",
+            "format": "printableLine",
+            "minBytes": 1,
+            "maxBytes": 270
+          },
+          "maxItems": 3,
+          "unique": true,
+          "required": true,
+          "label": "Remote log servers"
+        },
+        "ipproto": {
+          "type": "enum",
+          "choices": [
+            "ipv4",
+            "ipv6"
+          ],
+          "required": true,
+          "label": "IP protocol"
+        },
+        "contents": {
+          "type": "list",
+          "items": {
+            "type": "string",
+            "format": "printableLine",
+            "minBytes": 1,
+            "maxBytes": 16
+          },
+          "minItems": 1,
+          "maxItems": 13,
+          "unique": true,
+          "required": true,
+          "label": "Log contents"
+        },
+        "targets": {
+          "type": "list",
+          "items": {
+            "type": "string",
+            "format": "printableLine",
+            "minBytes": 1,
+            "maxBytes": 70
+          },
+          "maxItems": 512,
+          "unique": true,
+          "required": true,
+          "label": "Targets"
+        }
+      }
+    },
+    "deleteSyslog": {
+      "path": "syslog/delete",
+      "encoding": "json",
+      "label": "Delete remote logging template",
+      "confirmation": "Delete this remote logging template?",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        }
+      }
+    },
+    "previewSyslog": {
+      "path": "syslog/preview",
+      "encoding": "json",
+      "label": "Preview remote logging settings",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true
+        },
+        "template": {
+          "type": "string",
+          "format": "identifier128",
+          "minBytes": 32,
+          "maxBytes": 32,
+          "required": true,
+          "label": "Template ID"
+        },
+        "node": {
+          "type": "string",
+          "format": "printableLine",
+          "minBytes": 1,
+          "maxBytes": 64,
+          "required": true,
+          "label": "Firewall"
+        }
+      }
+    },
+    "applySyslog": {
+      "path": "syslog/apply",
+      "encoding": "json",
+      "label": "Apply remote logging template",
+      "confirmation": "Apply these remote logging settings to this firewall?",
       "fields": {
         "revision": {
           "type": "revision",

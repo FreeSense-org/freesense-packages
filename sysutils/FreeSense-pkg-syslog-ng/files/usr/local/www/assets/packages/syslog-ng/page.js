@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 import {registerForm} from '/assets/shared/commands.js';
-import {choices, el, errorOutput, labeled, linkTabs} from '/assets/shared/settings-form.js';
+import {certificateField, choices, el, errorOutput, labeled, linkTabs} from '/assets/shared/settings-form.js';
 import {message as translated} from '/assets/shared/language.js';
 
 function tabs(active) {
@@ -42,19 +42,33 @@ export function renderPage({target, detail, operations, api, signal, settingsFor
 	}
 	const roles = new Map(values.availableBindings.map(row => [row.role, row]));
 	const descriptor = {...save, choiceLabels: {
-		protocol: {udp: 'UDP', tcp: 'TCP'},
+		protocol: {udp: 'UDP', tcp: 'TCP', tls: 'TLS'},
+		objects: {type: {options: 'Options', source: 'Source', destination: 'Destination', log: 'Log', filter: 'Filter', parser: 'Parser', rewrite: 'Rewrite', template: 'Template'}},
 		archiveFrequency: {daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly'},
 		compression: {gz: 'Gzip', bz2: 'Bzip2'},
 	}};
-	settingsForm(target, {operation: 'package.syslog-ng.save', descriptor,
+	const certificates = values.availableCertificates ?? {};
+	const none = translated('None');
+	const pick = (rows, kind) => Object.entries(rows ?? {}).map(([refid, descr]) => ({refid, descr, kind}));
+	// An unselected authority or certificate is left out of the request (the server allows them only for TLS).
+	const optional = editor => (value, spec, name, form) => {
+		const built = editor(value, spec, name, form);
+		const read = built.read;
+		return {...built, read: () => read() || undefined};
+	};
+	settingsForm(target, {operation: 'package.syslog-ng.save', descriptor, fieldEditors: {byName: {
+			dca: optional(certificateField(pick(certificates.ca, 'ca'), {none, manage: '/system/certificates'})),
+			certificate: optional(certificateField(pick(certificates.cert, 'cert'), {none, manage: '/system/certificates'}))
+		}},
 		values: {...values, availableRoles: [...roles.keys()],
 			roleLabels: Object.fromEntries([...roles].map(([role, row]) => [role, row.label + ' (' + row.address + ')']))},
 		title: 'General settings', submit: 'Save', api, signal,
 		sections: [
-			{title: 'Receiver', fields: ['enabled', 'roles', 'protocol', 'port']},
+			{title: 'Receiver', fields: ['enabled', 'roles', 'protocol', 'dca', 'certificate', 'port']},
 			{title: 'Log storage', fields: ['logDirectory', 'logFile']},
 			{title: 'Archives', fields: ['archiveFrequency', 'compress', 'compression', 'maxArchives']},
 			{title: 'Configuration', fields: ['includeScl']},
+			{title: 'Objects', fields: ['objects']},
 		],
 		saved: () => saved('Syslog-ng draft saved.')
 	});

@@ -1,0 +1,152 @@
+{
+    "id": "webgateway",
+    "title": "Web Gateway",
+    "menu": "Services",
+    "menuTitle": "Web Gateway",
+    "menuGroup": "security",
+    "pagePath": "/services/webgateway",
+    "tab": {
+        "group": "webgateway",
+        "label": "Listeners",
+        "order": 0
+    },
+    "module": "webgateway",
+    "provider": "FreeSense\\Packages\\WebGateway\\ListenersPage",
+    "pageGrant": "page-services-webgateway",
+    "area": "packages.webgateway",
+    "serviceLabel": "Web Gateway proxy",
+    "fileDownload": true,
+    "pfHook": {
+        "redirects": {
+            "http4": {
+                "protocol": "tcp",
+                "ports": [
+                    80
+                ],
+                "family": "inet",
+                "toPort": 3129
+            },
+            "http6": {
+                "protocol": "tcp",
+                "ports": [
+                    80
+                ],
+                "family": "inet6",
+                "toPort": 3129
+            },
+            "https4": {
+                "protocol": "tcp",
+                "ports": [
+                    443
+                ],
+                "family": "inet",
+                "toPort": 3130
+            },
+            "https6": {
+                "protocol": "tcp",
+                "ports": [
+                    443
+                ],
+                "family": "inet6",
+                "toPort": 3130
+            }
+        }
+    },
+    "operations": {
+        "save": {
+            "path": "settings",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "enable": {
+                    "type": "boolean",
+                    "label": "Enable",
+                    "required": true
+                },
+                "interfaces": {
+                    "type": "list",
+                    "label": "Client interfaces",
+                    "required": true,
+                    "maxItems": 32,
+                    "unique": true,
+                    "items": {
+                        "type": "string",
+                        "format": "assignedRole",
+                        "maxBytes": 32
+                    }
+                },
+                "listener_modes": {
+                    "type": "list",
+                    "label": "Listener modes",
+                    "required": true,
+                    "maxItems": 3,
+                    "unique": true,
+                    "items": {
+                        "type": "enum",
+                        "choices": [
+                            "explicit",
+                            "intercept_http",
+                            "intercept_https"
+                        ]
+                    }
+                },
+                "port": {
+                    "type": "integer",
+                    "label": "Explicit proxy port",
+                    "required": true,
+                    "min": 1,
+                    "max": 65535
+                },
+                "failure_policy": {
+                    "type": "enum",
+                    "label": "Proxy failure",
+                    "required": true,
+                    "choices": [
+                        "open",
+                        "closed"
+                    ]
+                },
+                "additional_client_networks": {
+                    "type": "string",
+                    "label": "Additional client networks",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                },
+                "exempt_sources": {
+                    "type": "string",
+                    "label": "Source addresses",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                },
+                "exempt_destinations": {
+                    "type": "string",
+                    "label": "Destination addresses",
+                    "required": true,
+                    "minBytes": 0,
+                    "maxBytes": 65536
+                }
+            }
+        },
+        "restart": {
+            "path": "restart",
+            "label": "Restart Web Gateway",
+            "encoding": "json",
+            "fields": {},
+            "confirmation": "Restart the proxy? Open connections are dropped."
+        },
+        "stop": {
+            "path": "stop",
+            "label": "Stop Web Gateway",
+            "encoding": "json",
+            "fields": {},
+            "confirmation": "Stop the proxy? Clients using it lose access until it starts again, unless transparent redirects fail open."
+        }
+    }
+}

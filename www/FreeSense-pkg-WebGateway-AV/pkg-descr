@@ -1,0 +1,2 @@
+Local antivirus for the FreeSense Web Gateway: ClamAV scanning of web downloads through
+c-icap and squidclamav. Turn it on under Services > Web Gateway > Threat protection.

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0
+[ "${PKG_ROOTDIR:-/}" = / ] || exit 0
+[ -f /cf/conf/freesense/config.xml ] || exit 0
+exec '%%LOCALBASE%%/sbin/freesense-zerotier' apply

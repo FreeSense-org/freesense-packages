@@ -1,0 +1,27 @@
+{
+  "id": "crowdsec-decisions",
+  "title": "CrowdSec decisions",
+  "menu": "Status",
+  "menuTitle": "CrowdSec Decisions",
+  "menuGroup": "security",
+  "pagePath": "/status/crowdsec",
+  "tab": {"group": "crowdsec", "label": "Decisions", "order": 1},
+  "module": "crowdsec-decisions",
+  "provider": "FreeSense\\Packages\\CrowdSec\\DecisionsPage",
+  "pageGrant": "page-services-crowdsec",
+  "area": "packages.crowdsec-decisions",
+  "queryFields": {
+    "origin": {"type": "string", "format": "printableLine", "maxBytes": 64, "required": false, "label": "Origin"}
+  },
+  "operations": {
+    "delete": {
+      "path": "decision/delete",
+      "label": "Remove decision",
+      "encoding": "json",
+      "fields": {
+        "id": {"type": "string", "label": "Decision", "required": true, "minBytes": 1, "maxBytes": 18}
+      },
+      "confirmation": "Remove this decision? The address is no longer blocked."
+    }
+  }
+}

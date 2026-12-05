@@ -1,0 +1,54 @@
+{
+  "id": "threatshield-allowlist",
+  "title": "Threat Shield allowlist",
+  "pagePath": "/services/threatshield/allowlist",
+  "tab": {"group": "threatshield", "label": "Allowlist", "order": 2},
+  "module": "threatshield-allowlist",
+  "provider": "FreeSense\\Packages\\ThreatShield\\AllowlistPage",
+  "pageGrant": "page-services-threatshield",
+  "area": "packages.threatshield-allowlist",
+  "operations": {
+    "entrySave": {
+      "path": "entry/save",
+      "label": "Save entry",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "index": {"type": "integer", "label": "Entry", "required": false, "min": 0, "max": 100000},
+        "domain": {"type": "string", "label": "Domain", "required": true, "minBytes": 1, "maxBytes": 8192},
+        "subdomains": {"type": "boolean", "label": "Include all subdomains", "required": true},
+        "comment": {"type": "string", "format": "printableLine", "label": "Comment", "required": false, "minBytes": 1, "maxBytes": 200}
+      }
+    },
+    "entryToggle": {
+      "path": "entry/toggle",
+      "label": "Turn entry on or off",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "index": {"type": "integer", "label": "Entry", "required": true, "min": 0, "max": 100000}
+      }
+    },
+    "entryDelete": {
+      "path": "entry/delete",
+      "label": "Remove entry",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "index": {"type": "integer", "label": "Entry", "required": true, "min": 0, "max": 100000}
+      }
+    },
+    "entryBulk": {
+      "path": "entry/bulk",
+      "label": "Change selected entries",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "indices": {"type": "list", "label": "Entries", "required": true, "minItems": 1, "maxItems": 5000, "unique": true,
+          "items": {"type": "integer", "min": 0, "max": 100000}},
+        "action": {"type": "enum", "label": "Action", "required": true, "choices": ["on", "off", "delete"]}
+      },
+      "confirmation": "Change the selected allowlist entries?"
+    }
+  }
+}

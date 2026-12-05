@@ -28,6 +28,10 @@ final readonly class SettingsTemplates {
 	public function view(): array {
 		return $this->vault->inspect(function (array $db): array {
 			$templates = array_values($db[$this->domain->value.'Templates'] ?? []);
+			if (($secret = $this->domain->secret()) !== null) {
+				// The secret is write-only: the page learns only whether one is stored.
+				$templates = array_map(static fn(array $t): array => ['has'.$secret => ($t[$secret] ?? '') !== ''] + array_diff_key($t, [$secret => true]), $templates);
+			}
 			$targets = [['value' => 'all', 'label' => 'All firewalls']];
 			foreach ($db['groups'] ?? [] as $group) $targets[] = ['value' => 'g:'.$group['id'], 'label' => $group['name']];
 			$nodes = [];
@@ -81,7 +85,12 @@ final readonly class SettingsTemplates {
 			}
 			sort($targets, SORT_STRING);
 			$id ??= bin2hex(random_bytes(16));
-			$db[$this->domain->value.'Templates'][$id] = ['id' => $id, 'name' => $name, 'targets' => $targets] + $this->domain->fields($fields);
+			$secret = $this->domain->secret();
+			// An empty secret on a change keeps the stored one.
+			if ($secret !== null && ($fields[$secret] ?? '') === '') $fields[$secret] = $db[$this->domain->value.'Templates'][$id][$secret] ?? '';
+			$values = $this->domain->fields($fields);
+			if ($this->domain === TemplateDomain::Snmp && $values['enable'] && $values['rocommunity'] === '') throw new InvalidField('rocommunity', 'Enabled SNMP needs a read community.');
+			$db[$this->domain->value.'Templates'][$id] = ['id' => $id, 'name' => $name, 'targets' => $targets] + $values;
 			foreach (self::assignments($db,$this->domain) as $node => $matches) {
 				if (in_array($id, $matches, true) && ($db['nodes'][$node]['role'] ?? 'monitor') === 'managed' && count($matches) > 1) {
 					throw new InvalidField('targets', 'A managed firewall is already targeted by another template of this type.');

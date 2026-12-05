@@ -1,0 +1,60 @@
+{
+  "id": "zerotier",
+  "title": "ZeroTier",
+  "menu": "VPN",
+  "menuTitle": "ZeroTier",
+  "pagePath": "/vpn/zerotier",
+  "module": "zerotier",
+  "provider": "FreeSense\\Packages\\ZeroTier\\Settings",
+  "pageGrant": "page-vpn-zerotier",
+  "area": "packages.zerotier",
+  "serviceLabel": "ZeroTier",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "required": true, "label": "Revision"},
+        "enabled": {"type": "boolean", "required": true, "label": "Enable ZeroTier"}
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "required": true, "label": "Revision"}
+      }
+    },
+    "join": {
+      "path": "join",
+      "label": "Join network",
+      "encoding": "json",
+      "fields": {
+        "network": {"type": "string", "required": true, "label": "Network ID", "minBytes": 16, "maxBytes": 16}
+      }
+    },
+    "leave": {
+      "path": "leave",
+      "label": "Leave network",
+      "encoding": "json",
+      "confirmation": "Leave this ZeroTier network?",
+      "fields": {
+        "network": {"type": "string", "required": true, "label": "Network ID", "minBytes": 16, "maxBytes": 16}
+      }
+    },
+    "consent": {
+      "path": "consent",
+      "label": "Apply consent",
+      "encoding": "json",
+      "fields": {
+        "network": {"type": "string", "required": true, "label": "Network ID", "minBytes": 16, "maxBytes": 16},
+        "allowManaged": {"type": "boolean", "required": true, "label": "Managed"},
+        "allowGlobal": {"type": "boolean", "required": true, "label": "Global"},
+        "allowDefault": {"type": "boolean", "required": true, "label": "Default route"},
+        "allowDNS": {"type": "boolean", "required": true, "label": "DNS"}
+      }
+    }
+  }
+}

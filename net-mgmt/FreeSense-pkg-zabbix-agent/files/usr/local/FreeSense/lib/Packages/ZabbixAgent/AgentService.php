@@ -18,9 +18,11 @@ final readonly class AgentService {
 	private Closure $snapshot;
 	private Closure $observe;
 	private Closure $change;
+	private AgentMaterial $material;
 
 	public function __construct(private ConfigurationStore $store, ?Closure $snapshot = null, ?Closure $observe = null, ?Closure $change = null) {
 		$this->file = $store->directory.'/zabbix-agent-approved.json';
+		$this->material = new AgentMaterial($store);
 		$runtime = new AgentRuntime();
 		$this->snapshot = $snapshot ?? (new SnapshotCollector())->collect(...);
 		$this->observe = $observe ?? $runtime->observed(...);
@@ -32,7 +34,7 @@ final readonly class AgentService {
 	}
 
 	private function confirmed(): array {
-		$bytes = PrivateFile::read($this->file,16384);
+		$bytes = PrivateFile::read($this->file,65536);
 		if ($bytes === null) return [null,null,null];
 		$row = json_decode($bytes,true,flags:JSON_THROW_ON_ERROR);
 		if (!is_array($row) || array_keys($row) !== ['revision','policy'] || !is_string($row['revision'])
@@ -50,7 +52,7 @@ final readonly class AgentService {
 
 	private function reconcile(DOMDocument $doc, ?AgentPolicy $policy): void {
 		$this->ready($doc,$policy);
-		($this->change)($policy);
+		($this->change)($policy,$policy?->settings['enabled'] ? $this->material->files($policy,$doc) : []);
 		if (($this->observe)($policy) !== ($policy?->settings['enabled'] ?? false)) throw new RuntimeException('The passive agent did not reach the approved state.');
 	}
 
@@ -72,7 +74,7 @@ final readonly class AgentService {
 			if ($newBytes !== $oldBytes) PrivateFile::replace($this->file,$newBytes);
 		} catch (Throwable $cause) {
 			try {
-				if (PrivateFile::read($this->file,16384) !== $oldBytes) {
+				if (PrivateFile::read($this->file,65536) !== $oldBytes) {
 					if ($oldBytes !== null) PrivateFile::replace($this->file,$oldBytes);
 					elseif (!unlink($this->file)) throw new RuntimeException('Cannot withdraw the incomplete Zabbix approval.');
 				}

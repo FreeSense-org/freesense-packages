@@ -3,14 +3,14 @@ declare(strict_types=1);
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 use FreeSense\Config\{ConfigurationStore,PrivateFile};
 use FreeSense\Network\Interfaces\InterfaceSnapshot;
-use FreeSense\Packages\ZabbixAgent\{AgentConfiguration,AgentPolicy,AgentService,AgentSockets,Settings};
+use FreeSense\Packages\ZabbixAgent\{AgentConfiguration,AgentMaterial,AgentPolicy,AgentService,AgentSockets,Settings};
 
 require dirname(__DIR__,2).'/freesense/src/usr/local/FreeSense/autoload.php';
 require_once dirname(__DIR__,2).'/freesense/tests/IfconfigFixture.php';
 require dirname(__DIR__,2).'/freesense/tests/FakeSocketFacts.php';
 require dirname(__DIR__,2).'/freesense/tests/FakeProcessFacts.php';
 $lib = dirname(__DIR__).'/net-mgmt/FreeSense-pkg-zabbix-agent/files/usr/local/FreeSense/lib/Packages/ZabbixAgent';
-foreach (['AgentPolicy','Settings','AgentConfiguration','AgentSockets','AgentRuntime','AgentService'] as $class) require "$lib/$class.php";
+foreach (['AgentPolicy','Settings','AgentConfiguration','AgentMaterial','AgentSockets','AgentRuntime','AgentService'] as $class) require "$lib/$class.php";
 function stateCheck(bool $expected, string $why): void { if (!$expected) throw new LogicException($why); }
 function assertFailure(callable $operation, string $type): void {
 	try { $operation(); }

@@ -1,0 +1,87 @@
+{
+  "id": "threatshield",
+  "title": "Threat Shield",
+  "menu": "Services",
+  "menuTitle": "Threat Shield",
+  "menuGroup": "security",
+  "pagePath": "/services/threatshield",
+  "tab": {"group": "threatshield", "label": "Settings", "order": 0},
+  "module": "threatshield",
+  "provider": "FreeSense\\Packages\\ThreatShield\\SettingsPage",
+  "pageGrant": "page-services-threatshield",
+  "area": "packages.threatshield",
+  "serviceLabel": "Threat Shield DNS filter",
+  "dashboardWidget": {
+    "title": "Threat Shield",
+    "description": "DNS queries answered, blocked share and filter state.",
+    "category": "Security",
+    "sizes": ["sm", "md"],
+    "size": "sm",
+    "every": 30
+  },
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "enable": {"type": "boolean", "label": "Enable", "required": true},
+        "dns_coordination_mode": {"type": "enum", "label": "DNS mode", "required": true, "choices": ["primary", "proxy", "standalone"]},
+        "listen_port": {"type": "integer", "label": "DNS port", "required": true, "min": 1, "max": 65535},
+        "interfaces": {"type": "list", "label": "Listen on", "required": true, "maxItems": 32, "unique": true,
+          "items": {"type": "string", "format": "assignedRole", "maxBytes": 32}},
+        "http_port": {"type": "integer", "label": "Management API port", "required": true, "min": 1, "max": 65535},
+        "upstream_mode": {"type": "enum", "label": "Query strategy", "required": true, "choices": ["parallel", "fastest_addr", "load_balance"]},
+        "upstreams": {"type": "string", "label": "Upstream servers", "required": true, "minBytes": 1, "maxBytes": 4096},
+        "bootstrap_dns": {"type": "string", "label": "Bootstrap DNS", "required": true, "minBytes": 0, "maxBytes": 1024},
+        "fallback_dns": {"type": "string", "label": "Fallback DNS", "required": true, "minBytes": 0, "maxBytes": 1024},
+        "enable_dnssec": {"type": "boolean", "label": "DNSSEC", "required": true},
+        "safebrowsing_enabled": {"type": "boolean", "label": "Safe browsing", "required": true},
+        "enable_safesearch": {"type": "boolean", "label": "SafeSearch", "required": true},
+        "enable_parental": {"type": "boolean", "label": "Parental control", "required": true},
+        "blocking_mode": {"type": "enum", "label": "Blocked answer", "required": true, "choices": ["default", "nxdomain", "refused", "null_ip", "custom_ip"]},
+        "blocking_ipv4": {"type": "string", "label": "IPv4 sinkhole", "required": true, "minBytes": 0, "maxBytes": 15},
+        "blocking_ipv6": {"type": "string", "label": "IPv6 sinkhole", "required": true, "minBytes": 0, "maxBytes": 45},
+        "block_doh_canary": {"type": "boolean", "label": "Browser DoH canary", "required": true},
+        "block_icloud_private_relay": {"type": "boolean", "label": "iCloud Private Relay", "required": true},
+        "querylog_enabled": {"type": "boolean", "label": "Query log", "required": true},
+        "querylog_retention": {"type": "enum", "label": "Keep log for", "required": true, "choices": ["6", "24", "168", "720", "2160"]},
+        "anonymize_client_ip": {"type": "boolean", "label": "Anonymize clients", "required": true},
+        "ignored_domains": {"type": "string", "label": "Ignored domains", "required": true, "minBytes": 0, "maxBytes": 4096},
+        "cache_size": {"type": "integer", "label": "Cache size (MB)", "required": true, "min": 1, "max": 1024},
+        "cache_ttl_min": {"type": "integer", "label": "Minimum TTL", "required": true, "min": 0, "max": 86400},
+        "cache_ttl_max": {"type": "integer", "label": "Maximum TTL", "required": true, "min": 0, "max": 604800},
+        "cache_optimistic": {"type": "boolean", "label": "Optimistic cache", "required": true},
+        "health_test_domain": {"type": "string", "label": "Health check domain", "required": true, "minBytes": 1, "maxBytes": 253},
+        "ratelimit": {"type": "integer", "label": "Rate limit (queries/s)", "required": true, "min": 0, "max": 10000},
+        "rate_limit_subnet_len_ipv4": {"type": "integer", "label": "IPv4 prefix", "required": true, "min": 1, "max": 32},
+        "rate_limit_subnet_len_ipv6": {"type": "integer", "label": "IPv6 prefix", "required": true, "min": 1, "max": 128},
+        "rate_limit_whitelist": {"type": "string", "label": "Not rate limited", "required": true, "minBytes": 0, "maxBytes": 2048},
+        "edns_client_subnet": {"type": "boolean", "label": "Client subnet (ECS)", "required": true}
+      }
+    },
+    "restart": {
+      "path": "restart",
+      "label": "Restart Threat Shield",
+      "encoding": "json",
+      "fields": {},
+      "confirmation": "Restart the DNS filter? Name resolution pauses for a moment."
+    },
+    "pause": {
+      "path": "pause",
+      "label": "Pause filtering",
+      "encoding": "json",
+      "fields": {
+        "minutes": {"type": "enum", "label": "Pause for", "required": true, "choices": ["5", "30", "60", "240", "1440", "0"]}
+      },
+      "confirmation": "Pause filtering? Blocked domains resolve normally until it resumes."
+    },
+    "resume": {
+      "path": "resume",
+      "label": "Resume filtering",
+      "encoding": "json",
+      "fields": {}
+    }
+  }
+}

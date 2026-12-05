@@ -1,0 +1,55 @@
+{
+    "id": "suricata-categories",
+    "title": "Suricata categories",
+    "pagePath": "/services/suricata/categories",
+    "tab": {
+        "group": "suricata",
+        "label": "Categories",
+        "order": 2
+    },
+    "module": "suricata",
+    "provider": "FreeSense\\Packages\\Suricata\\CategoriesPage",
+    "pageGrant": "page-services-suricata",
+    "area": "packages.suricata-categories",
+    "operations": {
+        "save": {
+            "path": "save",
+            "label": "Save",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "label": "Revision",
+                    "required": true
+                },
+                "uuid": {
+                    "type": "string",
+                    "label": "Interface",
+                    "required": true,
+                    "minBytes": 1,
+                    "maxBytes": 20,
+                    "format": "printableLine"
+                },
+                "rulesets": {
+                    "type": "list",
+                    "label": "Rule categories",
+                    "required": true,
+                    "minItems": 0,
+                    "maxItems": 256,
+                    "unique": true,
+                    "items": {
+                        "type": "string",
+                        "minBytes": 1,
+                        "maxBytes": 128,
+                        "format": "printableLine"
+                    }
+                },
+                "autoflowbitrules": {
+                    "type": "boolean",
+                    "label": "Resolve flowbit dependencies",
+                    "required": true
+                }
+            }
+        }
+    }
+}

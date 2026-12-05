@@ -1,0 +1,209 @@
+{
+  "id": "freeradius-settings",
+  "title": "FreeRADIUS Settings",
+  "provider": "FreeSense\\Packages\\FreeRadius\\SettingsPage",
+  "pageGrant": "page-services-freeradius",
+  "area": "packages.freeradius-settings",
+  "pagePath": "/services/freeradius/settings",
+  "module": "freeradius",
+  "operations": {
+    "save": {
+      "path": "settings",
+      "label": "Save",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        },
+        "varsettingsmaxrequests": {
+          "type": "string",
+          "required": true,
+          "label": "Maximum Requests Tracked",
+          "maxBytes": 255
+        },
+        "varsettingsmaxrequesttime": {
+          "type": "string",
+          "required": true,
+          "label": "Maximum Request Timeout",
+          "maxBytes": 255
+        },
+        "varsettingscleanupdelay": {
+          "type": "string",
+          "required": true,
+          "label": "Cleanup Delay",
+          "maxBytes": 255
+        },
+        "varsettingsallowcoredumps": {
+          "type": "enum",
+          "required": true,
+          "label": "Allow Core Dumps",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "varsettingsregularexpressions": {
+          "type": "enum",
+          "required": true,
+          "label": "Regular Expressions",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "varsettingsextendedexpressions": {
+          "type": "enum",
+          "required": true,
+          "label": "Extended Expressions",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "keep_settings": {
+          "type": "boolean",
+          "required": true,
+          "label": "Save settings after deletion"
+        },
+        "varsettingslogdir": {
+          "type": "enum",
+          "required": true,
+          "label": "RADIUS Logging Destination",
+          "choices": [
+            "files",
+            "syslog"
+          ]
+        },
+        "varsettingsauth": {
+          "type": "enum",
+          "required": true,
+          "label": "RADIUS Logging",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "varsettingsauthbadpass": {
+          "type": "enum",
+          "required": true,
+          "label": "Log Password on Authentication Failure",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "varsettingsauthbadpassmessage": {
+          "type": "string",
+          "required": true,
+          "label": "Additional Information for Bad Attempts",
+          "maxBytes": 255
+        },
+        "varsettingsauthgoodpass": {
+          "type": "enum",
+          "required": true,
+          "label": "Log Password on Authentication Success",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "varsettingsauthgoodpassmessage": {
+          "type": "string",
+          "required": true,
+          "label": "Additional Information for Good Attempts",
+          "maxBytes": 255
+        },
+        "varsettingsstrippednames": {
+          "type": "enum",
+          "required": true,
+          "label": "Log Stripped Names",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "varsettingshostnamelookups": {
+          "type": "enum",
+          "required": true,
+          "label": "NAS Hostname Lookup",
+          "choices": [
+            "no",
+            "yes"
+          ]
+        },
+        "varsettingsmaxattributes": {
+          "type": "string",
+          "required": true,
+          "label": "Maximum Number of Attributes",
+          "maxBytes": 255
+        },
+        "varsettingsrejectdelay": {
+          "type": "string",
+          "required": true,
+          "label": "Access-Reject Delay",
+          "maxBytes": 255
+        },
+        "varsettingsstartservers": {
+          "type": "string",
+          "required": true,
+          "label": "Number of Threads After Start",
+          "maxBytes": 255
+        },
+        "varsettingsmaxservers": {
+          "type": "string",
+          "required": true,
+          "label": "Maximum Number of Threads",
+          "maxBytes": 255
+        },
+        "varsettingsminspareservers": {
+          "type": "string",
+          "required": true,
+          "label": "Minimum Spare Servers",
+          "maxBytes": 255
+        },
+        "varsettingsmaxspareservers": {
+          "type": "string",
+          "required": true,
+          "label": "Maximum Spare Servers",
+          "maxBytes": 255
+        },
+        "varsettingsmaxqueuesize": {
+          "type": "string",
+          "required": true,
+          "label": "Server Packet Queue Size",
+          "maxBytes": 255
+        },
+        "varsettingsmaxrequestsperserver": {
+          "type": "string",
+          "required": true,
+          "label": "Maximum Requests Per Server",
+          "maxBytes": 255
+        },
+        "varsettingsenablemacauth": {
+          "type": "boolean",
+          "required": true,
+          "label": "Plain MAC Auth"
+        },
+        "varsettingsenableacctunique": {
+          "type": "boolean",
+          "required": true,
+          "label": "Disable Acct_Unique"
+        }
+      }
+    },
+    "apply": {
+      "path": "apply",
+      "label": "Apply saved settings",
+      "encoding": "json",
+      "fields": {
+        "revision": {
+          "type": "revision",
+          "required": true,
+          "label": "Revision"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+    "id": "webgateway-status",
+    "title": "Web Gateway status",
+    "menu": "Status",
+    "menuTitle": "Web Gateway",
+    "menuGroup": "security",
+    "pagePath": "/status/webgateway",
+    "tab": {
+        "group": "webgateway",
+        "label": "Status",
+        "order": 7
+    },
+    "module": "webgateway-status",
+    "provider": "FreeSense\\Packages\\WebGateway\\StatusPage",
+    "pageGrant": "page-services-webgateway",
+    "area": "packages.webgateway-status",
+    "queryFields": {
+        "q": {
+            "type": "string",
+            "format": "printableLine",
+            "maxBytes": 128,
+            "required": false,
+            "label": "Search"
+        }
+    },
+    "operations": {}
+}

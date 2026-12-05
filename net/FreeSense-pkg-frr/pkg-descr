@@ -1,0 +1,4 @@
+Dynamic routing for FreeSense with FRR: BGP, OSPF, OSPF6, RIP and BFD, with
+access lists, prefix lists, route maps, AS path and community lists, RPKI
+cache servers, static routes and a status page. The saved settings keep the
+element names of the Development 1.2 package.

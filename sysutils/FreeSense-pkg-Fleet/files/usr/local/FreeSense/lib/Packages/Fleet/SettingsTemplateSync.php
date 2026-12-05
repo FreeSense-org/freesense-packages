@@ -73,7 +73,7 @@ final readonly class SettingsTemplateSync {
 			->nodeRequest($id,'managed','GET',$this->domain->path(),$key,null) : ($this->exchange)('GET',null);
 		if ($status!==200) return $status===403?'Refused':'Unavailable';
 		$seen=$this->observation($reply);
-		return !$seen['conflict'] && $seen['owner']===$template['id'] && $this->domain->fields($template)===$this->domain->fields($seen,true) ? 'In sync' : 'Different';
+		return !$seen['conflict'] && $seen['owner']===$template['id'] && $this->domain->comparable($this->domain->fields($template))===$this->domain->comparable($this->domain->fields($seen,true)) ? 'In sync' : 'Different';
 	}
 
 	public function run(string $operation, array $fields): array {
@@ -92,7 +92,7 @@ final readonly class SettingsTemplateSync {
 				: ($this->exchange)($method, $claim['body']);
 			if ($status === 200) {
 				$seen = $this->observation($reply);
-				$matches = $this->domain->fields($template) === $this->domain->fields($seen,true);
+				$matches = $this->domain->comparable($this->domain->fields($template)) === $this->domain->comparable($this->domain->fields($seen,true));
 				$owned = $seen['owner'] === $template['id'];
 				$conflict = $seen['conflict'] || (!$owned && $seen['owner'] !== null);
 				if ($reading) {

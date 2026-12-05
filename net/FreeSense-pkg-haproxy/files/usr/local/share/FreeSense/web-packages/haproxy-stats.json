@@ -1,0 +1,65 @@
+{
+    "id": "haproxy-stats",
+    "title": "HAProxy Stats",
+    "provider": "FreeSense\\Packages\\Haproxy\\StatsPage",
+    "pageGrant": "page-status-haproxy",
+    "area": "packages.haproxy-stats",
+    "pagePath": "/status/haproxy",
+    "module": "haproxy",
+    "menu": "Status",
+    "menuTitle": "HAProxy Stats",
+    "menuGroup": "traffic",
+    "queryFields": {
+        "view": {
+            "type": "enum",
+            "required": false,
+            "label": "View",
+            "choices": [
+                "",
+                "resolvers",
+                "table"
+            ]
+        },
+        "table": {
+            "type": "string",
+            "required": false,
+            "label": "Stick-table",
+            "maxBytes": 128
+        }
+    },
+    "tab": {
+        "group": "haproxy",
+        "label": "Stats",
+        "order": 5
+    },
+    "operations": {
+        "setServer": {
+            "path": "set-server",
+            "label": "Change server state",
+            "encoding": "json",
+            "fields": {
+                "backend": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Backend",
+                    "maxBytes": 128
+                },
+                "server": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Server",
+                    "maxBytes": 128
+                },
+                "action": {
+                    "type": "enum",
+                    "required": true,
+                    "label": "Action",
+                    "choices": [
+                        "enable",
+                        "disable"
+                    ]
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,16 @@
+FreeSense/lib/Packages/Tailscale/AuthPage.php
+FreeSense/lib/Packages/Tailscale/Settings.php
+FreeSense/lib/Packages/Tailscale/StatusPage.php
+FreeSense/lib/Packages/Tailscale/Subnet.php
+FreeSense/lib/Packages/Tailscale/TailscaleCommands.php
+FreeSense/lib/Packages/Tailscale/TailscaleConfig.php
+FreeSense/lib/Packages/Tailscale/TailscalePolicy.php
+FreeSense/lib/Packages/Tailscale/TailscaleRuntime.php
+etc/rc.d/freesense_tailscaled
+sbin/freesense-tailscale
+share/FreeSense/web-packages/tailscale-auth.json
+share/FreeSense/web-packages/tailscale-status.json
+share/FreeSense/web-packages/tailscale.json
+share/FreeSense/lang/tailscale/de_DE.json
+share/FreeSense/lang/tailscale/da_DK.json
+www/assets/packages/tailscale/page.js

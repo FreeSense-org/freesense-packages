@@ -1,0 +1,241 @@
+{
+    "id": "frr-bfd",
+    "title": "FRR BFD",
+    "provider": "FreeSense\\Packages\\Frr\\BfdPage",
+    "pageGrant": "page-services-frr",
+    "area": "packages.frr",
+    "pagePath": "/services/frr/bfd",
+    "module": "frr",
+    "menu": "Services",
+    "menuTitle": "FRR BFD",
+    "menuGroup": "routing",
+    "operations": {
+        "saveBfd": {
+            "path": "bfd",
+            "label": "Save bfd",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "enable": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Enable"
+                }
+            }
+        },
+        "saveBfdPeers": {
+            "path": "bfd-peers/save",
+            "label": "Save peers",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "peer": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Peer Address",
+                    "maxBytes": 45
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 80
+                },
+                "profile": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Profile",
+                    "maxBytes": 128
+                },
+                "multihop": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Multihop"
+                },
+                "shutdown": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Shutdown"
+                },
+                "interface": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Interface",
+                    "maxBytes": 128
+                },
+                "local_address": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Local Source Address",
+                    "maxBytes": 45
+                },
+                "detectmultiplier": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Detect Multiplier",
+                    "maxBytes": 10
+                },
+                "receiveinterval": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Receive Interval",
+                    "maxBytes": 10
+                },
+                "transmitinterval": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Transmit Interval",
+                    "maxBytes": 10
+                },
+                "echointerval": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Echo Interval",
+                    "maxBytes": 10
+                },
+                "echomode": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Echo Mode"
+                }
+            }
+        },
+        "removeBfdPeers": {
+            "path": "bfd-peers/remove",
+            "label": "Delete peer",
+            "encoding": "json",
+            "confirmation": "Delete the selected peer?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "saveBfdProfiles": {
+            "path": "bfd-profiles/save",
+            "label": "Save profiles",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "name": {
+                    "type": "string",
+                    "required": true,
+                    "label": "Name",
+                    "maxBytes": 64
+                },
+                "descr": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Description",
+                    "maxBytes": 80
+                },
+                "shutdown": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Shutdown"
+                },
+                "passive": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Passive"
+                },
+                "detectmultiplier": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Detect Multiplier",
+                    "maxBytes": 10
+                },
+                "receiveinterval": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Receive Interval",
+                    "maxBytes": 10
+                },
+                "transmitinterval": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Transmit Interval",
+                    "maxBytes": 10
+                },
+                "echointerval": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Echo Interval",
+                    "maxBytes": 10
+                },
+                "minimumttl": {
+                    "type": "string",
+                    "required": false,
+                    "label": "Minimum TTL",
+                    "maxBytes": 10
+                },
+                "echomode": {
+                    "type": "boolean",
+                    "required": false,
+                    "label": "Echo Mode"
+                }
+            }
+        },
+        "removeBfdProfiles": {
+            "path": "bfd-profiles/remove",
+            "label": "Delete profile",
+            "encoding": "json",
+            "confirmation": "Delete the selected profile?",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "apply": {
+            "path": "apply",
+            "label": "Apply saved settings",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            }
+        }
+    }
+}

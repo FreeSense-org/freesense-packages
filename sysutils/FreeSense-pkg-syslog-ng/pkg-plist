@@ -9,6 +9,7 @@ FreeSense/lib/Packages/SyslogNg/SyslogPolicy.php
 FreeSense/lib/Packages/SyslogNg/SyslogRuntime.php
 FreeSense/lib/Packages/SyslogNg/SyslogService.php
 FreeSense/lib/Packages/SyslogNg/SyslogStorage.php
+FreeSense/lib/Packages/SyslogNg/TlsMaterial.php
 etc/cron.d/freesense-syslog-ng
 etc/rc.d/freesense_syslog_ng
 sbin/freesense-syslog-ng

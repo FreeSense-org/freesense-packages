@@ -1,0 +1,54 @@
+{
+  "id": "threatshield-clients",
+  "title": "Threat Shield clients and services",
+  "pagePath": "/services/threatshield/clients",
+  "tab": {"group": "threatshield", "label": "Clients and services", "order": 4},
+  "module": "threatshield-clients",
+  "provider": "FreeSense\\Packages\\ThreatShield\\ClientsPage",
+  "pageGrant": "page-services-threatshield",
+  "area": "packages.threatshield-clients",
+  "operations": {
+    "profileSave": {
+      "path": "profile/save",
+      "label": "Save profile",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "index": {"type": "integer", "label": "Profile", "required": false, "min": 0, "max": 100000},
+        "name": {"type": "string", "format": "printableLine", "label": "Name", "required": true, "minBytes": 1, "maxBytes": 80},
+        "ids": {"type": "list", "label": "Clients", "required": true, "minItems": 1, "maxItems": 20, "unique": true,
+          "items": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 253}},
+        "filtering": {"type": "enum", "label": "Filtering", "required": true, "choices": ["inherit", "on", "off"]},
+        "blocked_services": {"type": "list", "label": "Blocked services for this profile", "required": true, "maxItems": 200, "unique": true,
+          "items": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 64}},
+        "schedule_enable": {"type": "boolean", "label": "Unblock schedule", "required": true},
+        "schedule_tz": {"type": "string", "format": "printableLine", "label": "Time zone", "required": true, "minBytes": 1, "maxBytes": 64},
+        "schedule_days": {"type": "list", "label": "Schedule days", "required": true, "maxItems": 7, "unique": true,
+          "items": {"type": "string", "format": "printableLine", "minBytes": 11, "maxBytes": 16}}
+      }
+    },
+    "profileDelete": {
+      "path": "profile/delete",
+      "label": "Delete profile",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "index": {"type": "integer", "label": "Profile", "required": true, "min": 0, "max": 100000}
+      }
+    },
+    "servicesSave": {
+      "path": "services/save",
+      "label": "Save blocked services",
+      "encoding": "json",
+      "fields": {
+        "revision": {"type": "revision", "label": "Revision", "required": true},
+        "blocked_services": {"type": "list", "label": "Blocked for the whole network", "required": true, "maxItems": 200, "unique": true,
+          "items": {"type": "string", "format": "printableLine", "minBytes": 1, "maxBytes": 64}},
+        "services_schedule_enable": {"type": "boolean", "label": "Unblock schedule", "required": true},
+        "services_schedule_tz": {"type": "string", "format": "printableLine", "label": "Time zone", "required": true, "minBytes": 1, "maxBytes": 64},
+        "services_schedule_days": {"type": "list", "label": "Schedule days", "required": true, "maxItems": 7, "unique": true,
+          "items": {"type": "string", "format": "printableLine", "minBytes": 11, "maxBytes": 16}}
+      }
+    }
+  }
+}

@@ -1,0 +1,765 @@
+{
+    "id": "haproxy-backends",
+    "title": "HAProxy Backends",
+    "provider": "FreeSense\\Packages\\Haproxy\\BackendsPage",
+    "pageGrant": "page-services-haproxy",
+    "area": "packages.haproxy",
+    "pagePath": "/services/haproxy/backends",
+    "module": "haproxy",
+    "tab": {
+        "group": "haproxy",
+        "label": "Backend",
+        "order": 2
+    },
+    "operations": {
+        "saveBackends": {
+            "path": "backends/save",
+            "label": "Save backend",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": false,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "name": {
+                    "type": "string",
+                    "maxBytes": 64,
+                    "label": "Name",
+                    "required": true
+                },
+                "ha_servers": {
+                    "type": "list",
+                    "maxItems": 200,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "status": {
+                                "type": "enum",
+                                "choices": [
+                                    "active",
+                                    "backup",
+                                    "disabled",
+                                    "inactive"
+                                ],
+                                "label": "Mode",
+                                "required": false
+                            },
+                            "name": {
+                                "type": "string",
+                                "maxBytes": 64,
+                                "label": "Name",
+                                "required": false
+                            },
+                            "forwardto": {
+                                "type": "string",
+                                "maxBytes": 128,
+                                "label": "Forwardto",
+                                "required": false
+                            },
+                            "address": {
+                                "type": "string",
+                                "maxBytes": 255,
+                                "label": "Address",
+                                "required": false
+                            },
+                            "port": {
+                                "type": "string",
+                                "maxBytes": 10,
+                                "label": "Port",
+                                "required": false
+                            },
+                            "ssl": {
+                                "type": "boolean",
+                                "label": "Encrypt(SSL)",
+                                "required": false
+                            },
+                            "checkssl": {
+                                "type": "boolean",
+                                "label": "SSL checks",
+                                "required": false
+                            },
+                            "weight": {
+                                "type": "string",
+                                "maxBytes": 10,
+                                "label": "Weight",
+                                "required": false
+                            },
+                            "sslserververify": {
+                                "type": "boolean",
+                                "label": "Check certificate",
+                                "required": false
+                            },
+                            "verifyhost": {
+                                "type": "string",
+                                "maxBytes": 255,
+                                "label": "Certificate check CN",
+                                "required": false
+                            },
+                            "ssl_server_ca": {
+                                "type": "string",
+                                "maxBytes": 128,
+                                "label": "CA",
+                                "required": false
+                            },
+                            "ssl_server_crl": {
+                                "type": "string",
+                                "maxBytes": 128,
+                                "label": "CRL",
+                                "required": false
+                            },
+                            "ssl_server_clientcert": {
+                                "type": "string",
+                                "maxBytes": 128,
+                                "label": "Client certificate",
+                                "required": false
+                            },
+                            "cookie": {
+                                "type": "string",
+                                "maxBytes": 64,
+                                "label": "Cookie",
+                                "required": false
+                            },
+                            "maxconn": {
+                                "type": "string",
+                                "maxBytes": 10,
+                                "label": "Max conn",
+                                "required": false
+                            },
+                            "advanced": {
+                                "type": "string",
+                                "maxBytes": 512,
+                                "label": "Advanced",
+                                "required": false
+                            },
+                            "istemplate": {
+                                "type": "string",
+                                "maxBytes": 10,
+                                "label": "DNS template count",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "Server list",
+                    "required": false
+                },
+                "balance": {
+                    "type": "enum",
+                    "choices": [
+                        "",
+                        "roundrobin",
+                        "static-rr",
+                        "leastconn",
+                        "source",
+                        "uri"
+                    ],
+                    "label": "Balance",
+                    "required": false
+                },
+                "balance_urilen": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Len (optional)",
+                    "required": false
+                },
+                "balance_uridepth": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Depth (optional)",
+                    "required": false
+                },
+                "balance_uriwhole": {
+                    "type": "boolean",
+                    "label": "Allow using whole URI including url parameters behind a question mark.",
+                    "required": false
+                },
+                "a_acl": {
+                    "type": "list",
+                    "maxItems": 100,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "name": {
+                                "type": "string",
+                                "maxBytes": 64,
+                                "label": "Name",
+                                "required": false
+                            },
+                            "expression": {
+                                "type": "enum",
+                                "choices": [
+                                    "host_starts_with",
+                                    "host_ends_with",
+                                    "host_matches",
+                                    "host_regex",
+                                    "host_contains",
+                                    "path_starts_with",
+                                    "path_ends_with",
+                                    "path_matches",
+                                    "path_regex",
+                                    "path_contains",
+                                    "path_dir",
+                                    "url_parameter",
+                                    "ssl_c_verify_code",
+                                    "ssl_c_verify",
+                                    "ssl_c_ca_commonname",
+                                    "source_ip",
+                                    "backendservercount",
+                                    "traffic_is_http",
+                                    "traffic_is_ssl",
+                                    "ssl_sni_matches",
+                                    "ssl_sni_contains",
+                                    "ssl_sni_starts_with",
+                                    "ssl_sni_ends_with",
+                                    "ssl_sni_regex",
+                                    "custom"
+                                ],
+                                "label": "Expression",
+                                "required": false
+                            },
+                            "casesensitive": {
+                                "type": "boolean",
+                                "label": "CS",
+                                "required": false
+                            },
+                            "not": {
+                                "type": "boolean",
+                                "label": "Not",
+                                "required": false
+                            },
+                            "value": {
+                                "type": "string",
+                                "maxBytes": 1024,
+                                "label": "Value",
+                                "required": false
+                            },
+                            "p1": {
+                                "type": "string",
+                                "maxBytes": 256,
+                                "label": "Parameter",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "Access Control lists",
+                    "required": false
+                },
+                "a_actionitems": {
+                    "type": "list",
+                    "maxItems": 100,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "action": {
+                                "type": "enum",
+                                "choices": [
+                                    "use_server",
+                                    "custom",
+                                    "http-request_allow",
+                                    "http-request_deny",
+                                    "http-request_tarpit",
+                                    "http-request_auth",
+                                    "http-request_redirect",
+                                    "http-request_lua",
+                                    "http-request_use-service",
+                                    "http-request_add-header",
+                                    "http-request_set-header",
+                                    "http-request_del-header",
+                                    "http-request_replace-header",
+                                    "http-request_replace-path",
+                                    "http-request_replace-value",
+                                    "http-request_set-method",
+                                    "http-request_set-path",
+                                    "http-request_set-query",
+                                    "http-request_set-uri",
+                                    "http-response_allow",
+                                    "http-response_deny",
+                                    "http-response_lua",
+                                    "http-response_add-header",
+                                    "http-response_set-header",
+                                    "http-response_del-header",
+                                    "http-response_replace-header",
+                                    "http-response_replace-value",
+                                    "http-response_set-status",
+                                    "http-after-response_add-header",
+                                    "http-after-response_set-header",
+                                    "http-after-response_del-header",
+                                    "http-after-response_replace-header",
+                                    "http-after-response_replace-value",
+                                    "http-after-response_set-status",
+                                    "tcp-request_connection_accept",
+                                    "tcp-request_connection_reject",
+                                    "tcp-request_content_accept",
+                                    "tcp-request_content_reject",
+                                    "tcp-request_content_lua",
+                                    "tcp-request_content_use-service",
+                                    "tcp-response_content_accept",
+                                    "tcp-response_content_close",
+                                    "tcp-response_content_reject",
+                                    "tcp-response_content_lua"
+                                ],
+                                "label": "Action",
+                                "required": false
+                            },
+                            "acl": {
+                                "type": "string",
+                                "maxBytes": 256,
+                                "label": "Condition acl names",
+                                "required": false
+                            },
+                            "p1": {
+                                "type": "string",
+                                "maxBytes": 1024,
+                                "label": "Parameter 1",
+                                "required": false
+                            },
+                            "p2": {
+                                "type": "string",
+                                "maxBytes": 1024,
+                                "label": "Parameter 2",
+                                "required": false
+                            },
+                            "p3": {
+                                "type": "string",
+                                "maxBytes": 1024,
+                                "label": "Parameter 3",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "Actions",
+                    "required": false
+                },
+                "connection_timeout": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Connection timeout",
+                    "required": false
+                },
+                "server_timeout": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Server timeout",
+                    "required": false
+                },
+                "retries": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Retries",
+                    "required": false
+                },
+                "check_type": {
+                    "type": "enum",
+                    "choices": [
+                        "none",
+                        "Basic",
+                        "HTTP",
+                        "Agent",
+                        "LDAP",
+                        "MySQL",
+                        "PostgreSQL",
+                        "Redis",
+                        "SMTP",
+                        "ESMTP",
+                        "SSL"
+                    ],
+                    "label": "Health check method",
+                    "required": false
+                },
+                "checkinter": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Check frequency",
+                    "required": false
+                },
+                "log_health_checks": {
+                    "type": "boolean",
+                    "label": "Log checks",
+                    "required": false
+                },
+                "httpcheck_method": {
+                    "type": "enum",
+                    "choices": [
+                        "OPTIONS",
+                        "HEAD",
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "DELETE",
+                        "TRACE"
+                    ],
+                    "label": "Http check method",
+                    "required": false
+                },
+                "monitor_uri": {
+                    "type": "string",
+                    "maxBytes": 1024,
+                    "label": "Url used by http check requests.",
+                    "required": false
+                },
+                "monitor_httpversion": {
+                    "type": "string",
+                    "maxBytes": 1024,
+                    "label": "Http check version",
+                    "required": false
+                },
+                "monitor_username": {
+                    "type": "string",
+                    "maxBytes": 128,
+                    "label": "Check with Username",
+                    "required": false
+                },
+                "monitor_domain": {
+                    "type": "string",
+                    "maxBytes": 255,
+                    "label": "Domain",
+                    "required": false
+                },
+                "monitor_agentport": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Agentport",
+                    "required": false
+                },
+                "agent_check": {
+                    "type": "boolean",
+                    "label": "Use agent checks",
+                    "required": false
+                },
+                "agent_port": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Agent port",
+                    "required": false
+                },
+                "agent_inter": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Agent interval",
+                    "required": false
+                },
+                "persist_cookie_enabled": {
+                    "type": "boolean",
+                    "label": "Cookie Enabled",
+                    "required": false
+                },
+                "persist_cookie_name": {
+                    "type": "string",
+                    "maxBytes": 128,
+                    "label": "Cookie Name",
+                    "required": false
+                },
+                "persist_cookie_mode": {
+                    "type": "enum",
+                    "choices": [
+                        "passive",
+                        "passive-silent",
+                        "reset",
+                        "set",
+                        "set-silent",
+                        "insert-only",
+                        "insert-only-silent",
+                        "session-prefix",
+                        "passive-session-prefix"
+                    ],
+                    "label": "Cookie Mode",
+                    "required": false
+                },
+                "persist_cookie_cachable": {
+                    "type": "boolean",
+                    "label": "Cookie Cachable",
+                    "required": false
+                },
+                "persist_cookie_postonly": {
+                    "type": "boolean",
+                    "label": "postonly",
+                    "required": false
+                },
+                "persist_cookie_httponly": {
+                    "type": "boolean",
+                    "label": "httponly",
+                    "required": false
+                },
+                "persist_cookie_secure": {
+                    "type": "boolean",
+                    "label": "secure",
+                    "required": false
+                },
+                "haproxy_cookie_maxidle": {
+                    "type": "string",
+                    "maxBytes": 32,
+                    "label": "MaxIdle",
+                    "required": false
+                },
+                "haproxy_cookie_maxlife": {
+                    "type": "string",
+                    "maxBytes": 32,
+                    "label": "MaxLife",
+                    "required": false
+                },
+                "haproxy_cookie_domains": {
+                    "type": "string",
+                    "maxBytes": 512,
+                    "label": "Cookie domains",
+                    "required": false
+                },
+                "haproxy_cookie_dynamic_cookie_key": {
+                    "type": "string",
+                    "maxBytes": 256,
+                    "label": "Cookie dynamic key",
+                    "required": false
+                },
+                "persist_sticky_type": {
+                    "type": "enum",
+                    "choices": [
+                        "none",
+                        "stick_sslsessionid",
+                        "stick_sourceipv4",
+                        "stick_sourceipv6",
+                        "stick_cookie_value",
+                        "stick_rdp_cookie"
+                    ],
+                    "label": "Stick tables",
+                    "required": false
+                },
+                "persist_stick_cookiename": {
+                    "type": "string",
+                    "maxBytes": 128,
+                    "label": "Stick cookie name",
+                    "required": false
+                },
+                "persist_stick_length": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "Stick cookie length",
+                    "required": false
+                },
+                "persist_stick_expire": {
+                    "type": "string",
+                    "maxBytes": 32,
+                    "label": "Stick-table expire",
+                    "required": false
+                },
+                "persist_stick_tablesize": {
+                    "type": "string",
+                    "maxBytes": 32,
+                    "label": "Stick-table size",
+                    "required": false
+                },
+                "email_level": {
+                    "type": "enum",
+                    "choices": [
+                        "",
+                        "dontlog",
+                        "emerg",
+                        "alert",
+                        "crit",
+                        "err",
+                        "warning",
+                        "notice",
+                        "info",
+                        "debug"
+                    ],
+                    "label": "Mail level",
+                    "required": false
+                },
+                "email_to": {
+                    "type": "string",
+                    "maxBytes": 255,
+                    "label": "Mail to",
+                    "required": false
+                },
+                "stats_enabled": {
+                    "type": "boolean",
+                    "label": "Stats Enabled",
+                    "required": false
+                },
+                "stats_uri": {
+                    "type": "string",
+                    "maxBytes": 256,
+                    "label": "Stats Uri",
+                    "required": false
+                },
+                "stats_scope": {
+                    "type": "string",
+                    "maxBytes": 512,
+                    "label": "Stats Scope",
+                    "required": false
+                },
+                "stats_realm": {
+                    "type": "string",
+                    "maxBytes": 128,
+                    "label": "Stats Realm",
+                    "required": false
+                },
+                "stats_username": {
+                    "type": "string",
+                    "maxBytes": 128,
+                    "label": "Stats Username",
+                    "required": false
+                },
+                "stats_password": {
+                    "type": "string",
+                    "maxBytes": 128,
+                    "label": "Stats Password",
+                    "required": false
+                },
+                "stats_admin": {
+                    "type": "boolean",
+                    "label": "Stats Admin",
+                    "required": false
+                },
+                "stats_node": {
+                    "type": "string",
+                    "maxBytes": 64,
+                    "label": "Stats Nodename",
+                    "required": false
+                },
+                "stats_desc": {
+                    "type": "string",
+                    "maxBytes": 256,
+                    "label": "Stats Description",
+                    "required": false
+                },
+                "stats_refresh": {
+                    "type": "string",
+                    "maxBytes": 32,
+                    "label": "Stats Refresh",
+                    "required": false
+                },
+                "errorfiles": {
+                    "type": "list",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "record",
+                        "fields": {
+                            "errorcode": {
+                                "type": "string",
+                                "maxBytes": 64,
+                                "label": "errorcode(s)",
+                                "required": false
+                            },
+                            "errorfile": {
+                                "type": "string",
+                                "maxBytes": 128,
+                                "label": "Error Page",
+                                "required": false
+                            }
+                        }
+                    },
+                    "label": "Error files",
+                    "required": false
+                },
+                "strict_transport_security": {
+                    "type": "string",
+                    "maxBytes": 10,
+                    "label": "HSTS Strict-Transport-Security",
+                    "required": false
+                },
+                "cookie_attribute_secure": {
+                    "type": "boolean",
+                    "label": "Cookie protection",
+                    "required": false
+                },
+                "advanced": {
+                    "type": "string",
+                    "maxBytes": 65536,
+                    "label": "Per server pass thru",
+                    "required": false
+                },
+                "advanced_backend": {
+                    "type": "string",
+                    "maxBytes": 65536,
+                    "label": "Backend pass thru",
+                    "required": false
+                },
+                "transparent_clientip": {
+                    "type": "boolean",
+                    "label": "Use Client-IP to connect to backend servers.",
+                    "required": false
+                }
+            }
+        },
+        "removeBackends": {
+            "path": "backends/remove",
+            "label": "Delete backend",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            },
+            "confirmation": "Delete the selected backend?"
+        },
+        "copyBackends": {
+            "path": "backends/copy",
+            "label": "Copy backend",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                }
+            }
+        },
+        "moveBackends": {
+            "path": "backends/move",
+            "label": "Move backend",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                },
+                "id": {
+                    "type": "integer",
+                    "required": true,
+                    "label": "Entry",
+                    "min": 0,
+                    "max": 1999
+                },
+                "direction": {
+                    "type": "enum",
+                    "required": true,
+                    "label": "Direction",
+                    "choices": [
+                        "up",
+                        "down"
+                    ]
+                }
+            }
+        },
+        "apply": {
+            "path": "apply",
+            "label": "Apply saved settings",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            }
+        }
+    }
+}
