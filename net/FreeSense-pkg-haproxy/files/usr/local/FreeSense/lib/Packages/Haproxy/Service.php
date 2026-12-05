@@ -46,8 +46,8 @@ final readonly class Service {
 	}
 
 	/** The files for `$directory`, without writing anything. */
-	public function render(DOMDocument $doc, string $directory): Rendered {
-		return (new Renderer(self::data($doc), Context::fromDocument($doc), Material::fromDocument($doc), $directory, $this->dns))->render();
+	public function render(DOMDocument $doc, string $directory, ?Closure $dns = null): Rendered {
+		return (new Renderer(self::data($doc), Context::fromDocument($doc), Material::fromDocument($doc), $directory, $dns ?? $this->dns))->render();
 	}
 
 	// -- files ----------------------------------------------------------------------------------------------------------------------------
@@ -91,14 +91,12 @@ final readonly class Service {
 		if (!is_executable(Paths::BINARY)) {
 			throw new PackageRefused('HAProxy is not installed.');
 		}
-		$process = proc_open([Paths::BINARY, '-c', '-V', '-f', $config], [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes, '/',
+		$process = proc_open([Paths::BINARY, '-c', '-q', '-f', $config], [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['redirect', 1]], $pipes, '/',
 			['PATH' => '/sbin:/bin:/usr/sbin:/usr/bin', 'LC_ALL' => 'C']);
 		if ($process === false) {
 			throw new RuntimeException('HAProxy could not be started to check the configuration.');
 		}
-		$output = (string)stream_get_contents($pipes[1], 65536);
-		fclose($pipes[1]);
-		return [proc_close($process), $output];
+		return [proc_close($process), ''];
 	}
 
 	private static function daemon(PrivateServiceState $state, string $config): SupervisedDaemon {
@@ -172,6 +170,39 @@ final readonly class Service {
 		($this->process)('stop');
 	}
 
+	/** A same-filesystem rename marks an activation complete. An interrupted cleanup can be retried. */
+	private function finishActivation(): void {
+		$pending = $this->etc . '.rollback';
+		$finished = $this->etc . '.finished';
+		self::removeTree($finished);
+		if (!rename($pending, $finished)) throw new RuntimeException('Cannot finish the HAProxy configuration change.');
+		self::removeTree($finished);
+	}
+
+	private function recover(bool $restart): void {
+		$pending = $this->etc . '.rollback';
+		$record = PrivateFile::read($pending . '/activation.json', 2097152);
+		if ($record === null) return;
+		$old = json_decode($record, true, flags: JSON_THROW_ON_ERROR);
+		if (is_dir($pending . '/files')) {
+			self::removeTree($this->etc);
+			if (!rename($pending . '/files', $this->etc)) throw new RuntimeException('Cannot restore the previous HAProxy configuration.');
+		} elseif (!$old['installed']) {
+			self::removeTree($this->etc);
+		}
+		if ($old['state'] !== null) {
+			PrivateFile::replace($this->serverState, base64_decode($old['state'], true));
+		} elseif (is_file($this->serverState) && !unlink($this->serverState)) {
+			throw new RuntimeException('Cannot restore the previous HAProxy configuration.');
+		}
+		if ($restart && $old['running'] && $old['installed']) {
+			($this->process)('start');
+		} else {
+			$this->stop();
+		}
+		$this->finishActivation();
+	}
+
 	/**
 	 * Write the configuration, check it, and make the running HAProxy match it: stop it when it is off, otherwise restart it with the new
 	 * files. The server states are saved first so that restarts keep disabled and drained servers, unless `$force` asks to forget them.
@@ -180,32 +211,58 @@ final readonly class Service {
 	 * @return array{message:string,notice:?string}
 	 */
 	public function apply(DOMDocument $doc, bool $force = false): array {
-		if (!self::enabled($doc)) {
+		$enabled = self::enabled($doc);
+		$this->recover($enabled);
+		if (!$enabled) {
 			$this->stop();
 			return ['message' => 'HAProxy is switched off and stopped.', 'notice' => null];
 		}
 		self::directory(dirname($this->serverState), 0700);
 		// The files must name their own final directory, so the check runs on a rendering made for the test directory.
-		$this->writeTree($this->test, $this->render($doc, $this->test));
+		$addresses = [];
+		$dns = function (string $host, string $type) use (&$addresses): array {
+			return $addresses[$host][$type] ??= ($this->dns)($host, $type);
+		};
 		try {
-			[$code, $output] = ($this->check)($this->test . '/haproxy.cfg');
+			$this->writeTree($this->test, $this->render($doc, $this->test, $dns));
+			[$code] = ($this->check)($this->test . '/haproxy.cfg');
 		} finally {
 			self::removeTree($this->test);
 		}
 		if ($code !== 0) {
-			throw new PackageRefused('HAProxy rejected the configuration: ' . trim(substr(preg_replace('/[^\x09\x0a\x20-\x7e]/', '', $output) ?? '', -600)));
+			throw new PackageRefused('HAProxy rejected the configuration.');
 		}
-		$running = $this->pid() !== null;
-		if ($force) {
-			@unlink($this->serverState);
-		} elseif ($running && ($states = ($this->socket)('show servers state')) !== null && $states !== '') {
-			PrivateFile::replace($this->serverState, $states);
-		}
-		$rendered = $this->render($doc, $this->etc);
+		$rendered = $this->render($doc, $this->etc, $dns);
 		self::directory(dirname($this->etc), 0755);
-		$this->writeTree($this->etc, $rendered);
-		$this->ocspUpdate($rendered, false);
-		($this->process)('start');
+		$candidate = $this->etc . '.candidate';
+		$pending = $this->etc . '.rollback';
+		try {
+			$this->writeTree($candidate, $rendered);
+			$running = $this->pid() !== null;
+			$installed = is_dir($this->etc);
+			$oldState = PrivateFile::read($this->serverState, 1048576);
+			$states = $running && !$force ? ($this->socket)('show servers state') : null;
+			self::directory($pending, 0700);
+			PrivateServiceState::requireDirectory($pending);
+			PrivateFile::replace($pending . '/activation.json', json_encode(['running' => $running, 'installed' => $installed,
+				'state' => $oldState === null ? null : base64_encode($oldState)], JSON_THROW_ON_ERROR));
+			if (($installed && !rename($this->etc, $pending . '/files')) || !rename($candidate, $this->etc)) {
+				throw new RuntimeException('Cannot install the HAProxy configuration.');
+			}
+			if ($force && $oldState !== null) {
+				if (!unlink($this->serverState)) throw new RuntimeException('Cannot install the HAProxy configuration.');
+			} elseif ($states !== null && $states !== '') {
+				PrivateFile::replace($this->serverState, $states);
+			}
+			$this->ocspUpdate($rendered, false);
+			($this->process)('start');
+			$this->finishActivation();
+		} catch (\Throwable $error) {
+			$this->recover(true);
+			throw $error;
+		} finally {
+			self::removeTree($candidate);
+		}
 		return ['message' => 'HAProxy restarted with the saved configuration.', 'notice' => $rendered->transparent
 			? 'Connections that use the client address need return-traffic rules in the firewall, which this release does not create.' : null];
 	}

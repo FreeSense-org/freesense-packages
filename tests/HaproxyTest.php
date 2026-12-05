@@ -14,9 +14,9 @@ spl_autoload_register(static function (string $name) use ($lib): void {
 });
 
 function hpCheck(bool $ok, string $reason): void { if (!$ok) throw new RuntimeException($reason); }
-function hpRefuse(callable $run, string $type, string $reason): void {
+function hpRefuse(callable $run, string $type, string $reason, ?string $message = null): void {
 	try { $run(); } catch (Throwable $error) {
-		if ($error instanceof $type) return;
+		if ($error instanceof $type && ($message === null || $error->getMessage() === $message)) return;
 		throw $error;
 	}
 	throw new LogicException('Accepted: ' . $reason);
@@ -154,28 +154,56 @@ try {
 	$log = [];
 	$running = false;
 	$checks = 0;
-	$fake = new Service($dir . '/etc', $dir . '/test', $dir . '/state/server-state', static function (string $file) use (&$checks, &$log): array {
+	$checkedConfig = '';
+	$lookups = 0;
+	$fake = new Service($dir . '/etc', $dir . '/test', $dir . '/state/server-state', static function (string $file) use (&$checks, &$log, &$checkedConfig): array {
 		$checks++;
 		$log[] = 'check ' . (is_file($file) ? 'file' : 'missing');
-		return [str_contains((string)file_get_contents($file), 'global') ? 0 : 1, 'fine'];
+		$checkedConfig = (string)file_get_contents($file);
+		return [str_contains($checkedConfig, 'global') ? 0 : 1, 'fine'];
 	}, static function (string $verb) use (&$log, &$running) {
 		$log[] = $verb;
 		if ($verb === 'start') $running = true;
 		if ($verb === 'stop') $running = false;
 		return $verb === 'pid' ? ($running ? 4242 : null) : null;
-	}, static fn(string $command): ?string => str_starts_with($command, 'show servers state') ? "1\n# be_id be_name srv_id srv_name\n" : '', static fn(): array => []);
+	}, static fn(string $command): ?string => str_starts_with($command, 'show servers state') ? "1\n# be_id be_name srv_id srv_name\n" : '', static function (string $host, string $type) use (&$lookups): array {
+		if ($type !== 'A') return [];
+		return ['192.0.2.' . ++$lookups];
+	});
 	$result = $fake->apply($read());
 	hpCheck(is_file($dir . '/etc/haproxy.cfg') && !is_dir($dir . '/test') && $running && in_array('check file', $log, true) && $result['notice'] === null, 'apply wrote, checked and started');
+	hpCheck($lookups === 1 && str_contains($checkedConfig, '192.0.2.1:443')
+		&& str_contains((string)file_get_contents($dir . '/etc/haproxy.cfg'), '192.0.2.1:443'), 'install uses the backend addresses from the parser check');
 	hpCheck(((fileperms($dir . '/etc/haproxy.cfg') ?: 0) & 0077) === 0 || DIRECTORY_SEPARATOR === '\\', 'files are private');
 	$fake->apply($read());
 	hpCheck(is_file($dir . '/state/server-state'), 'the server states are saved before a restart');
+	$oldConfig = file_get_contents($dir . '/etc/haproxy.cfg');
+	$oldState = file_get_contents($dir . '/state/server-state');
+	file_put_contents($dir . '/etc/old-only', 'previous generation');
+	$rejectStart = true;
+	$unstable = new Service($dir . '/etc', $dir . '/test', $dir . '/state/server-state', static fn(): array => [0, ''],
+		static function (string $verb) use (&$rejectStart, &$running): ?int {
+			if ($verb === 'start' && $rejectStart) {
+				$rejectStart = false;
+				$running = false;
+				throw new RuntimeException('fixture start failure');
+			}
+			if ($verb === 'start') $running = true;
+			if ($verb === 'stop') $running = false;
+			return $verb === 'pid' && $running ? 4242 : null;
+		}, static fn(): ?string => null, static fn(): array => []);
+	hpRefuse(static fn() => $unstable->apply($read(), true), RuntimeException::class, 'start failure', 'fixture start failure');
+	hpCheck($running && file_get_contents($dir . '/etc/haproxy.cfg') === $oldConfig && is_file($dir . '/etc/old-only')
+		&& file_get_contents($dir . '/state/server-state') === $oldState, 'failed forced activation restored the running generation and server state');
+	$unstable->apply($read(), true);
+	hpCheck(!is_file($dir . '/etc/old-only') && !is_file($dir . '/state/server-state') && !is_dir($dir . '/etc.rollback'), 'retry installed only the new generation');
 	$fake->apply($read(), true);
 	hpCheck(!is_file($dir . '/state/server-state'), 'a forced restart forgets the server states');
 	$broken = new Service($dir . '/etc2', $dir . '/test2', $dir . '/state2/server-state', static fn(): array => [1, "[ALERT] bad\n"], static function (string $verb) use (&$log) {
 		$log[] = 'broken ' . $verb;
 		return null;
 	}, static fn(): ?string => null, static fn(): array => []);
-	hpRefuse(static fn() => $broken->apply($read()), PackageRefused::class, 'a rejected configuration');
+	hpRefuse(static fn() => $broken->apply($read()), PackageRefused::class, 'a rejected configuration', 'HAProxy rejected the configuration.');
 	hpCheck(!is_dir($dir . '/etc2') && !in_array('broken start', $log, true), 'a rejected configuration is not installed or started');
 	$off = $read();
 	$store->editDocument(static fn(DOMDocument $doc) => Editor::saveRecord($doc, ['maxconn' => '2000']));

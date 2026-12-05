@@ -22,11 +22,13 @@ try {
 			$result = $store->withLockedDocument(static fn(DOMDocument $doc): array => $service->apply($doc));
 			break;
 		case 'stop':
-			$service->stop();
-			$result = $service->status($store->document());
+			$result = $store->withLockedDocument(static function (DOMDocument $doc) use ($service): array {
+				$service->stop();
+				return $service->status($doc);
+			});
 			break;
 		case 'ocsp':
-			$result = ['lines' => $service->ocspRefresh($store->document())];
+			$result = $store->withLockedDocument(static fn(DOMDocument $doc): array => ['lines' => $service->ocspRefresh($doc)]);
 			break;
 		default:
 			$result = $service->status($store->document());
