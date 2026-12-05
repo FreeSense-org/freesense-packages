@@ -8,6 +8,8 @@ FreeSense/lib/Packages/Haproxy/HaproxyPage.php
 FreeSense/lib/Packages/Haproxy/Manifest.php
 FreeSense/lib/Packages/Haproxy/Material.php
 FreeSense/lib/Packages/Haproxy/Paths.php
+FreeSense/lib/Packages/Haproxy/Raw.php
+FreeSense/lib/Packages/Haproxy/RawTrust.php
 FreeSense/lib/Packages/Haproxy/Rendered.php
 FreeSense/lib/Packages/Haproxy/Renderer.php
 FreeSense/lib/Packages/Haproxy/Rules.php

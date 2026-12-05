@@ -76,6 +76,8 @@ final class Manifest {
 		$apply = self::operation('apply', 'Apply saved settings', ['revision' => ['type' => 'revision', 'required' => true]]);
 		if ($id === 'haproxy') {
 			$operations['apply'] = $apply;
+			$operations['confirmAdvanced'] = self::operation('confirm-advanced', 'Confirm advanced content', ['revision' => ['type' => 'revision', 'required' => true]],
+				'Confirm the raw directives and Lua scripts as they are saved? HAProxy runs them as root.');
 			$operations['restart'] = self::operation('restart', 'Force service restart', ['revision' => ['type' => 'revision', 'required' => true]], 'Restart HAProxy and forget the saved server states?');
 			$base += ['menu' => 'Services', 'menuTitle' => 'HAProxy', 'menuGroup' => 'proxy'];
 		} elseif (in_array($id, ['haproxy-frontends', 'haproxy-backends', 'haproxy-files'], true)) {

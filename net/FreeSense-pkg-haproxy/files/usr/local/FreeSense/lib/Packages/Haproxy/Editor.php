@@ -375,9 +375,13 @@ final class Editor {
 
 	// -- commands -------------------------------------------------------------------------------------------------------------------------
 
-	public static function saveRecord(DOMDocument $doc, array $input): void {
+	/** @param bool $raw whether the caller holds {@see Raw::GRANT}; without it the raw fields keep their stored value */
+	public static function saveRecord(DOMDocument $doc, array $input, bool $raw = false): void {
 		$form = Spec::forms()['global'];
 		$record = self::normalize($form['fields'], $input, Context::fromDocument($doc));
+		if (!$raw) {
+			$record = Raw::carry('global', $record, Store::read($doc, 'global'));
+		}
 		foreach (['dns_resolvers', 'email_mailers'] as $list) {
 			foreach ($record[$list] ?? [] as $row) {
 				if (!isset($row['name'])) {
@@ -388,7 +392,8 @@ final class Editor {
 		Store::writeRecord($doc, $record);
 	}
 
-	public static function saveEntry(DOMDocument $doc, string $id, array $input): void {
+	/** @param bool $raw whether the caller holds {@see Raw::GRANT}; without it the raw fields keep their stored value and raw files are refused */
+	public static function saveEntry(DOMDocument $doc, string $id, array $input, bool $raw = false): void {
 		$form = Spec::forms()[$id];
 		$entries = Store::read($doc, $id);
 		$position = $input['id'] ?? null;
@@ -401,6 +406,15 @@ final class Editor {
 		}
 		$context = Context::fromDocument($doc);
 		$record = self::normalize($form['fields'], $input, $context);
+		if (!$raw) {
+			if ($id === 'files') {
+				if (Raw::rawFile($record) || ($position !== null && Raw::rawFile($entries[$position]))) {
+					throw new InvalidField('type', 'Changing a Lua script or a file written to disk needs the HAProxy advanced privilege.');
+				}
+			} else {
+				$record = Raw::carry($id, $record, $position === null ? [] : $entries[$position]);
+			}
+		}
 		match ($id) {
 			'frontends' => self::checkFrontend($record, $entries, $position, $context),
 			'backends' => self::checkBackend($record, $entries, $position, $context),

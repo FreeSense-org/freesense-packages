@@ -274,6 +274,18 @@
                 }
             }
         },
+        "confirmAdvanced": {
+            "path": "confirm-advanced",
+            "label": "Confirm advanced content",
+            "encoding": "json",
+            "fields": {
+                "revision": {
+                    "type": "revision",
+                    "required": true
+                }
+            },
+            "confirmation": "Confirm the raw directives and Lua scripts as they are saved? HAProxy runs them as root."
+        },
         "restart": {
             "path": "restart",
             "label": "Force service restart",

@@ -29,7 +29,7 @@ final readonly class Service {
 	 * @param ?Closure(string,string):list<string> $dns
 	 */
 	public function __construct(private string $etc = Paths::ETC, private string $test = Paths::TEST, private string $serverState = Paths::SERVER_STATE,
-		?Closure $check = null, ?Closure $process = null, ?Closure $socket = null, ?Closure $dns = null) {
+		?Closure $check = null, ?Closure $process = null, ?Closure $socket = null, ?Closure $dns = null, private RawTrust $trust = new RawTrust()) {
 		$this->check = $check ?? self::nativeCheck(...);
 		$this->process = $process ?? $this->nativeProcess(...);
 		$this->socket = $socket ?? self::nativeSocket(...);
@@ -47,7 +47,8 @@ final readonly class Service {
 
 	/** The files for `$directory`, without writing anything. */
 	public function render(DOMDocument $doc, string $directory, ?Closure $dns = null): Rendered {
-		return (new Renderer(self::data($doc), Context::fromDocument($doc), Material::fromDocument($doc), $directory, $dns ?? $this->dns))->render();
+		$data = self::data($doc);
+		return (new Renderer($data, Context::fromDocument($doc), Material::fromDocument($doc), $directory, $dns ?? $this->dns, rawConfirmed: $this->trust->trusted($data)))->render();
 	}
 
 	// -- files ----------------------------------------------------------------------------------------------------------------------------

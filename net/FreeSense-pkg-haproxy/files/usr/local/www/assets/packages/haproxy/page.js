@@ -150,6 +150,11 @@ function applyForms(context, values, footer, withRestart) {
 		context.settingsForm(footer, {operation: 'package.' + id + '.apply', descriptor: apply, values: {revision: values.revision}, title: translated('Apply saved settings'),
 			submit: apply.label, api: context.api, signal: context.signal, saved: receipt => context.saved(receipt?.message ?? 'Settings applied.')});
 	}
+	const confirm = context.operations['package.' + id + '.confirmAdvanced'];
+	if (confirm && values.advanced?.held && values.advanced.present && !values.advanced.confirmed) {
+		context.settingsForm(footer, {operation: 'package.' + id + '.confirmAdvanced', descriptor: confirm, values: {revision: values.revision}, title: translated('Confirm advanced content'),
+			submit: confirm.label, api: context.api, signal: context.signal, danger: true, saved: () => context.saved('The advanced content is confirmed. Apply the saved settings to use it.')});
+	}
 	const restart = context.operations['package.' + id + '.restart'];
 	if (restart && withRestart) {
 		context.settingsForm(footer, {operation: 'package.' + id + '.restart', descriptor: restart, values: {revision: values.revision}, title: translated('Force Service Restart'),
@@ -164,6 +169,9 @@ function configuration(context) {
 		const list = element('ul', undefined, 'quiet');
 		for (const issue of values.issues) list.append(element('li', translated(issue)));
 		target.append(list);
+	}
+	if (values.advanced && !values.advanced.held) {
+		target.append(element('p', translated('Raw directives and Lua scripts are read-only without the HAProxy advanced privilege.'), 'quiet'));
 	}
 	const ids = Object.keys(values.forms);
 	const chosen = ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : ids[0];

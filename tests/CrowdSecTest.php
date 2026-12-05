@@ -149,7 +149,7 @@ try {
 	$xml = $store->read();
 	csCheck($result['saved'] === true && $spawns === 1 && str_contains($xml, '<other>preserve</other>') && CrowdSecSettings::fromDocument($store->document()) == new CrowdSecSettings(true, true), 'save writes the elements and starts the firewall job');
 	$hook = PackageHookSettings::fromDocument($store->document())->packages;
-	csCheck($hook === ['crowdsec' => ['enable' => true, 'redirects' => []]], 'the firewall choice is saved with the settings: ' . json_encode($hook));
+	csCheck(array_keys($hook) === ['crowdsec'] && array_diff_key($hook['crowdsec'], ['declaration' => 1]) === ['enable' => true, 'redirects' => []] && ($hook['crowdsec']['declaration']['blocks'] ?? []) !== [], 'the firewall choice is saved with the settings: ' . json_encode($hook));
 	$compiled = PackageHook::fromDocument($store->document(), $prefix);
 	csCheck($compiled !== null && str_contains($compiled->blocks(), 'block drop in quick from <' . FreeSense\Firewall\Packages\PackageHookDeclaration::tableName('crowdsec', 'decisions') . '> to any'), 'the compiler renders the block');
 	$edit($page, 'save', ['revision' => $page->values()['revision'], 'enable' => false, 'community' => false]);

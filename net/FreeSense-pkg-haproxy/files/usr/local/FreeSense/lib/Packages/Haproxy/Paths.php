@@ -14,5 +14,7 @@ final class Paths {
 	/** Where unix socket frontends bind inside the chroot, as /tmp/haproxy_chroot did on the pinned release. */
 	public const string CHROOT = '/var/run/freesense-haproxy-chroot';
 	public const string SERVER_STATE = '/var/db/freesense-haproxy/server-state';
+	/** Who confirmed the raw directives and Lua of the forms (see RawTrust); private, outside the configuration. */
+	public const string RAW_TRUST = '/var/db/freesense-haproxy/raw-trust.json';
 	public const string TEST = self::STATE . '-test';
 }

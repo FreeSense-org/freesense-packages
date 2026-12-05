@@ -5,9 +5,11 @@ namespace FreeSense\Packages\Haproxy;
 
 use DOMDocument;
 use DomainException;
+use FreeSense\Auth\ApiIdentity;
 use FreeSense\Config\ConfigurationStore;
-use FreeSense\Http\Packages\PackagePage;
+use FreeSense\Http\Packages\IdentityAwarePackagePage;
 use FreeSense\System\LocalAdministrator;
+use FreeSense\Http\Packages\PackageRefused;
 use InvalidArgumentException;
 
 /**
@@ -15,11 +17,29 @@ use InvalidArgumentException;
  * `toggleFrontends` (lists) and `apply`. Saving changes the configuration only; `apply` writes the files, checks them with haproxy and
  * restarts it, as the pinned package did when its changes were applied.
  */
-abstract class HaproxyPage implements PackagePage {
+abstract class HaproxyPage implements IdentityAwarePackagePage {
+	/** The caller, once the registration handed it over; without it the caller holds no strong grant. */
+	private ?ApiIdentity $identity = null;
+
+	public function forIdentity(ApiIdentity $identity): static {
+		$page = clone $this;
+		$page->identity = $identity;
+		return $page;
+	}
+
+	/** Whether the caller holds the grant for raw directives and Lua. */
+	protected function mayAdvanced(): bool {
+		return $this->identity?->holdsStrong(Raw::GRANT) === true;
+	}
+
 	/** The page id of {@see Spec}: haproxy, haproxy-frontends, haproxy-backends or haproxy-files. */
 	abstract protected function page(): string;
 
-	public function __construct(private readonly ?ConfigurationStore $store = null, private readonly ?Service $service = null) {}
+	public function __construct(private readonly ?ConfigurationStore $store = null, private readonly ?Service $service = null, private readonly ?RawTrust $trust = null) {}
+
+	protected function trust(): RawTrust {
+		return $this->trust ?? new RawTrust();
+	}
 
 	protected function store(): ConfigurationStore {
 		return $this->store ?? new ConfigurationStore(getenv('FREESENSE_CONFIG_DIR') ?: '/cf/conf/freesense');
@@ -84,7 +104,9 @@ abstract class HaproxyPage implements PackagePage {
 		}
 		return ['revision' => self::revision($doc), 'page' => $this->page(), 'forms' => $forms, 'suggestions' => $suggestions, 'catalog' => $this->catalog(),
 			'master' => Service::enabled($doc), 'service' => PHP_OS === 'FreeBSD' ? $this->service()->status($doc) : ['state' => 'unavailable', 'running' => false],
-			'issues' => (new Renderer(Service::data($doc), $context, new Material(), '/', null))->render()->issues];
+			'advanced' => ['grant' => Raw::GRANT, 'held' => $this->mayAdvanced(), 'present' => Raw::items(Service::data($doc)) !== [],
+				'confirmed' => $this->trust()->trusted(Service::data($doc)), 'confirmedBy' => $this->trust()->confirmedBy(), 'fields' => Raw::fieldNames()],
+			'issues' => (new Renderer(Service::data($doc), $context, new Material(), '/', null, rawConfirmed: $this->trust()->trusted(Service::data($doc))))->render()->issues];
 	}
 
 	/** What the browser needs to label the parameters of an ACL expression or an action. */
@@ -103,6 +125,13 @@ abstract class HaproxyPage implements PackagePage {
 			throw new DomainException('The load balancer configuration changed. Reload the page.');
 		}
 		unset($fields['revision']);
+		if ($operation === 'confirmAdvanced') {
+			if (!$this->mayAdvanced()) {
+				throw new PackageRefused('Confirming raw directives and Lua needs the HAProxy advanced privilege.');
+			}
+			$this->trust()->confirm(Service::data($doc), $this->identity->username);
+			return ['revision' => self::revision($doc), 'confirmed' => true];
+		}
 		if ($operation === 'apply') {
 			return $this->apply($doc, false);
 		}
@@ -111,7 +140,11 @@ abstract class HaproxyPage implements PackagePage {
 		}
 		foreach (Spec::pageForms($this->page()) as $id => $form) {
 			if ($operation === self::operation('save', $id)) {
-				$form['kind'] === 'record' ? Editor::saveRecord($doc, $fields) : Editor::saveEntry($doc, $id, $fields);
+				$before = Service::data($doc);
+				$wasTrusted = $this->trust()->trusted($before);
+				$raw = $this->mayAdvanced();
+				$form['kind'] === 'record' ? Editor::saveRecord($doc, $fields, $raw) : Editor::saveEntry($doc, $id, $fields, $raw);
+				$this->keepTrust($before, Service::data($doc), $wasTrusted, $raw);
 				return ['revision' => self::revision($doc), 'saved' => true];
 			}
 			if ($form['kind'] !== 'list') {
@@ -121,6 +154,8 @@ abstract class HaproxyPage implements PackagePage {
 			if (in_array($operation, [self::operation('remove', $id), self::operation('copy', $id), self::operation('move', $id), 'toggleFrontends'], true) && !is_int($position)) {
 				throw new InvalidArgumentException('Select the entry.');
 			}
+			$before = Service::data($doc);
+			$wasTrusted = $this->trust()->trusted($before);
 			if ($operation === self::operation('remove', $id)) {
 				Editor::removeEntry($doc, $id, $position);
 			} elseif ($operation === self::operation('copy', $id) && $id !== 'files') {
@@ -132,9 +167,23 @@ abstract class HaproxyPage implements PackagePage {
 			} else {
 				continue;
 			}
+			$this->keepTrust($before, Service::data($doc), $wasTrusted, $this->mayAdvanced());
 			return ['revision' => self::revision($doc), 'saved' => true];
 		}
 		throw new InvalidArgumentException('Unknown HAProxy operation.');
+	}
+
+	/**
+	 * A save keeps the confirmation of the raw content only when the content was confirmed before it and either a holder of the grant made the
+	 * change or nothing was added. A holder's save never confirms content that was waiting for confirmation (for example from an import).
+	 */
+	private function keepTrust(array $before, array $after, bool $wasTrusted, bool $holder): void {
+		if (!$wasTrusted || Raw::items($before) === Raw::items($after)) {
+			return;
+		}
+		if ($holder || Raw::onlyRemoved($before, $after)) {
+			$this->trust()->confirm($after, $holder ? $this->identity->username : ($this->trust()->confirmedBy() ?? 'unknown'));
+		}
 	}
 
 	private function apply(DOMDocument $doc, bool $force): array {

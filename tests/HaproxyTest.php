@@ -3,7 +3,11 @@ declare(strict_types=1);
 /* Copyright (c) 2026 The FreeSense Project. SPDX-License-Identifier: Apache-2.0 */
 use FreeSense\Config\ConfigurationStore;
 use FreeSense\Http\Packages\PackageRefused;
-use FreeSense\Packages\Haproxy\{BackendsPage,Context,Editor,FilesPage,FrontendsPage,Manifest,Material,Renderer,Service,SettingsPage,Spec,StatsPage,Store,Templates,TemplatesPage};
+use FreeSense\Auth\ApiIdentity;
+use FreeSense\Auth\Accounts\PrivilegeCatalog;
+use FreeSense\Auth\LocalPrivileges;
+use FreeSense\Http\Packages\PackageRefused as HpRefusedGrant;
+use FreeSense\Packages\Haproxy\{BackendsPage,Context,Editor,FilesPage,FrontendsPage,Manifest,Material,Raw,RawTrust,Renderer,Service,SettingsPage,Spec,StatsPage,Store,Templates,TemplatesPage};
 use FreeSense\Validation\InvalidField;
 
 require dirname(__DIR__, 2) . '/freesense/src/usr/local/FreeSense/autoload.php';
@@ -20,6 +24,12 @@ function hpRefuse(callable $run, string $type, string $reason, ?string $message 
 		throw $error;
 	}
 	throw new LogicException('Accepted: ' . $reason);
+}
+function hpIdentity(array $grants, string $name = 'alice', bool $readonly = false): ApiIdentity {
+	$class = new ReflectionClass(ApiIdentity::class);
+	$identity = $class->newInstanceWithoutConstructor();
+	$class->getConstructor()->invoke($identity, $grants, [], $readonly, 'binding', $name, $name, true, false, null, false, true);
+	return $identity;
 }
 function hpTree(string $dir): void {
 	foreach (glob($dir . '/{,.}*', GLOB_BRACE) ?: [] as $path) {
@@ -270,6 +280,106 @@ try {
 	// Certificates: a chain and names come from the certificate manager.
 	hpCheck((new Material())->certificate('nope') === '' && (new Material())->names('nope', false) === [], 'unknown certificate is empty');
 	hpCheck(Context::fromDocument($store->document())->choices('interface') !== [], 'interfaces are offered');
+
+	// Raw directives and Lua: a separate strong grant, confirmed content only, never from an import.
+	hpCheck(isset(PrivilegeCatalog::STRONG[Raw::GRANT]) && PrivilegeCatalog::standard()->known(Raw::GRANT) && PrivilegeCatalog::standard()->warning(Raw::GRANT) !== null, 'the strong grant is in the catalogue');
+	$ordinary = hpIdentity(['page-system-restapi-keys', 'page-services-haproxy']);
+	$all = hpIdentity(['page-system-restapi-keys', 'page-services-haproxy', ...array_filter(PrivilegeCatalog::standard()->ids(), static fn(string $id): bool => str_starts_with($id, 'page-') && !isset(PrivilegeCatalog::STRONG[$id])), 'page-all']);
+	$holder = hpIdentity(['page-system-restapi-keys', 'page-services-haproxy', Raw::GRANT]);
+	hpCheck(!$ordinary->holdsStrong(Raw::GRANT) && !$all->holdsStrong(Raw::GRANT) && $holder->holdsStrong(Raw::GRANT) && !hpIdentity(['page-system-restapi-keys', Raw::GRANT], 'ro', true)->holdsStrong(Raw::GRANT), 'only an explicit grant holds it');
+	hpCheck(!$holder->holdsStrong('page-services-haproxy'), 'only strong grants are answered');
+	$wildcard = (new ReflectionMethod(LocalPrivileges::class, 'withAdministrator'));
+	$pdoc = new DOMDocument();
+	$pdoc->loadXML('<freesense><system><user><name>root</name><scope>system</scope><uid>0</uid></user></system></freesense>');
+	$expanded = $wildcard->invoke(null, new DOMXPath($pdoc), $pdoc->getElementsByTagName('user')->item(0), '0', []);
+	hpCheck(in_array('page-system-generalsetup', $expanded, true) && !in_array(Raw::GRANT, $expanded, true), 'the administrator expansion leaves the strong grant out');
+
+	$rawDir = $dir . '/raw';
+	mkdir($rawDir, 0700);
+	$rawStore = new ConfigurationStore($rawDir);
+	$rawStore->save($base);
+	$trustFile = $rawDir . '/trust.json';
+	$trust = new RawTrust($trustFile);
+	$noop = static fn(string $verb) => null;
+	$rawService = new Service($dir . '/rawetc', $dir . '/rawtest', $dir . '/rawstate/server-state', null, $noop, null, static fn(): array => [], $trust);
+	$settings = static fn(?ApiIdentity $who) => ($who === null ? new SettingsPage($rawStore, $rawService, $trust) : (new SettingsPage($rawStore, $rawService, $trust))->forIdentity($who));
+	$pageFor = static fn(string $class, ?ApiIdentity $who) => ($who === null ? new $class($rawStore, $rawService, $trust) : (new $class($rawStore, $rawService, $trust))->forIdentity($who));
+	$run = static fn(object $page, string $operation, array $fields) => $rawStore->editDocument(static fn(DOMDocument $doc) => $page->execute($operation, ['revision' => $page::revision($doc)] + $fields, $doc));
+	$rawBackend = ['name' => 'rb', 'ha_servers' => [['name' => 'rs1', 'address' => '10.0.0.7', 'port' => '80', 'status' => 'active', 'advanced' => 'send-proxy-v2']], 'advanced_backend' => 'http-reuse always'];
+	$rawFront = ['name' => 'rf', 'status' => 'active', 'type' => 'http', 'a_extaddr' => [['extaddr' => 'wan_ipv4', 'extaddr_port' => '8081', 'extaddr_advanced' => 'tfo']], 'backend_serverpool' => 'rb',
+		'advanced' => 'http-request deny', 'a_actionitems' => [['action' => 'custom', 'p1' => 'http-request set-header X-A 1']]];
+	$lua = ['name' => 'hello', 'type' => 'luascript', 'content' => "core.log(core.info, 'hi')\n"];
+	$mark = static fn(string $text): bool => str_contains(preg_replace('/\s+/', ' ', $rawService->render($rawStore->document(), '/x')->config), $text);
+
+	// Without the grant the fields are not saved, and Lua files are refused.
+	$run($settings($ordinary), 'saveGlobal', ['enable' => true, 'maxconn' => '100', 'advanced' => "lua-load /etc/passwd\n"]);
+	hpCheck(!isset(Store::read($rawStore->document(), 'global')['advanced']), 'an ordinary save ignores the global pass-through text');
+	$run($pageFor(BackendsPage::class, $ordinary), 'saveBackends', $rawBackend);
+	$stored = Store::read($rawStore->document(), 'backends')[0];
+	hpCheck(!isset($stored['advanced_backend']) && !isset($stored['ha_servers'][0]['advanced']), 'an ordinary save ignores the backend pass-through text');
+	hpRefuse(static fn() => $run($pageFor(FilesPage::class, $ordinary), 'saveFiles', $lua), InvalidField::class, 'Lua file without the grant');
+	hpRefuse(static fn() => $run($pageFor(FilesPage::class, null), 'saveFiles', $lua), InvalidField::class, 'Lua file without an identity');
+	hpRefuse(static fn() => $run($pageFor(FilesPage::class, $all), 'saveFiles', ['name' => 'w', 'type' => 'writetodisk', 'content' => 'x']), InvalidField::class, 'file written to disk with page-all only');
+	hpRefuse(static fn() => $run($settings($ordinary), 'confirmAdvanced', []), HpRefusedGrant::class, 'confirmation without the grant');
+
+	// With the grant they are stored, confirmed by the holder, and rendered.
+	$run($settings($holder), 'saveGlobal', ['enable' => true, 'maxconn' => '100', 'advanced' => "tune.bufsize 32768\n"]);
+	hpCheck(Store::read($rawStore->document(), 'global')['advanced'] === "tune.bufsize 32768\n", 'a holder saves the pass-through text');
+	hpCheck($trust->confirmedBy() === 'alice' && $mark('tune.bufsize 32768'), 'content a holder adds to a trusted state is confirmed by that holder and rendered');
+	$run($pageFor(BackendsPage::class, $holder), 'saveBackends', ['id' => 0] + $rawBackend);
+	$run($pageFor(FilesPage::class, $holder), 'saveFiles', $lua);
+	$run($pageFor(FrontendsPage::class, $holder), 'saveFrontends', $rawFront);
+	hpCheck($mark('lua-load') && $mark('http-reuse always') && $mark('send-proxy-v2') && $mark('http-request deny') && $mark('http-request set-header X-A 1') && $mark(' tfo'), 'a holder who works on confirmed content keeps it confirmed');
+
+	// An ordinary save keeps the stored raw content and does not take the confirmation away.
+	$run($pageFor(BackendsPage::class, $ordinary), 'saveBackends', ['id' => 0, 'name' => 'rb', 'retries' => '4', 'advanced_backend' => 'tune.evil 1', 'ha_servers' => [['name' => 'rs1', 'address' => '10.0.0.7', 'port' => '80', 'status' => 'active', 'advanced' => 'evil']]]);
+	$kept = Store::read($rawStore->document(), 'backends')[0];
+	hpCheck($kept['retries'] === '4' && $kept['advanced_backend'] === 'http-reuse always' && $kept['ha_servers'][0]['advanced'] === 'send-proxy-v2', 'an ordinary save keeps the stored raw values');
+	$run($pageFor(FrontendsPage::class, $ordinary), 'saveFrontends', ['id' => 0, 'a_actionitems' => [['action' => 'custom', 'p1' => 'http-request set-header X-B 2'], ['action' => 'custom', 'p1' => 'http-request set-header X-A 1']]] + $rawFront);
+	$keptFront = Store::read($rawStore->document(), 'frontends')[0];
+	hpCheck(count($keptFront['a_actionitems']) === 1 && $keptFront['a_actionitems'][0]['p1'] === 'http-request set-header X-A 1', 'an ordinary save cannot add a custom action but keeps the stored one');
+	hpCheck($mark('http-reuse always') && !$mark('X-B'), 'the confirmed content is still rendered after an ordinary save');
+	hpRefuse(static fn() => $run($pageFor(FilesPage::class, $ordinary), 'saveFiles', ['id' => 0, 'name' => 'hello', 'type' => 'luascript', 'content' => 'x']), InvalidField::class, 'changing a Lua file');
+	$run($pageFor(FilesPage::class, $ordinary), 'removeFiles', ['id' => 0]);
+	hpCheck($mark('http-reuse always') && !$mark('lua-load'), 'removing raw content is allowed and keeps the rest confirmed');
+
+	// A restored or imported configuration carries content but not the confirmation: it is stored, listed, and not rendered.
+	$importDir = $dir . '/raw-import';
+	mkdir($importDir, 0700);
+	$importStore = new ConfigurationStore($importDir);
+	$importStore->save($rawStore->document()->saveXML());
+	$importTrust = new RawTrust($importDir . '/trust.json');
+	$importService = new Service($dir . '/impetc', $dir . '/imptest', $dir . '/impstate/server-state', null, $noop, null, static fn(): array => [], $importTrust);
+	$imported = $importService->render($importStore->document(), '/x');
+	$importedText = preg_replace('/\s+/', ' ', $imported->config);
+	hpCheck(!str_contains($importedText, 'http-reuse') && !str_contains($importedText, 'tune.bufsize') && !str_contains($importedText, 'send-proxy-v2') && !str_contains($importedText, 'tfo')
+		&& !str_contains($importedText, 'X-A') && !str_contains($importedText, 'lua-load') && array_filter($imported->files, static fn(string $name): bool => str_starts_with($name, 'luascript_'), ARRAY_FILTER_USE_KEY) === [], 'imported raw content is not rendered');
+	hpCheck(array_any($imported->issues, static fn(string $issue): bool => str_contains($issue, 'not confirmed')) && Store::read($importStore->document(), 'global')['advanced'] === "tune.bufsize 32768\n", 'it stays stored and is reported');
+	hpCheck(str_contains($importedText, 'backend rb') && str_contains($importedText, 'server rs1 10.0.0.7:80'), 'the typed parts of an imported configuration still render');
+	$importPage = (new SettingsPage($importStore, $importService, $importTrust))->forIdentity($holder);
+	hpCheck($importPage->values()['advanced']['present'] === true && $importPage->values()['advanced']['confirmed'] === false, 'the page reports content waiting for confirmation');
+	// A holder's ordinary save of something else does not confirm it.
+	$importHolder = static fn(object $page, string $operation, array $fields) => $importStore->editDocument(static fn(DOMDocument $doc) => $page->execute($operation, ['revision' => $page::revision($doc)] + $fields, $doc));
+	$importHolder($importPage, 'saveGlobal', ['enable' => true, 'maxconn' => '200', 'advanced' => "tune.bufsize 32768\n"]);
+	hpCheck(!str_contains(preg_replace('/\s+/', ' ', $importService->render($importStore->document(), '/x')->config), 'tune.bufsize'), 'a holder save does not confirm content that was waiting');
+	hpRefuse(static fn() => $importHolder((new SettingsPage($importStore, $importService, $importTrust))->forIdentity($ordinary), 'confirmAdvanced', []), HpRefusedGrant::class, 'confirmation by an ordinary user');
+	$importHolder($importPage, 'confirmAdvanced', []);
+	hpCheck(str_contains(preg_replace('/\s+/', ' ', $importService->render($importStore->document(), '/x')->config), 'tune.bufsize 32768'), 'a holder confirms the imported content explicitly');
+	// A forged or stale trust file does not confirm other content.
+	file_put_contents($importDir . '/trust.json', json_encode(['digest' => str_repeat('a', 64), 'by' => 'mallory', 'at' => 1]));
+	hpCheck(!$importTrust->trusted(Service::data($importStore->document())), 'a trust record for other content confirms nothing');
+
+	// The renderer refuses raw content by itself unless told it is confirmed.
+	$direct = Service::data($rawStore->document());
+	$closed = (new Renderer($direct, Context::fromDocument($rawStore->document()), new Material(), '/x', null))->render();
+	hpCheck(!str_contains($closed->config, 'http-reuse') && $closed->issues !== [], 'the renderer fails closed by default');
+	$open = (new Renderer($direct, Context::fromDocument($rawStore->document()), new Material(), '/x', null, rawConfirmed: true))->render();
+	hpCheck(str_contains($open->config, 'http-reuse always'), 'the renderer writes confirmed content');
+	hpCheck(Raw::items(Raw::strip($direct)) === [], 'strip removes every raw item');
+
+	// Transparent proxying keeps the worker as root (client-address binding needs it) but stays chrooted and in group 80; the raw gate still holds.
+	$transparent = (new Renderer(['global' => [], 'frontends' => [], 'backends' => [['name' => 't', 'transparent_clientip' => 'yes']], 'files' => []], new Context(), new Material(), '/x', null))->render()->config;
+	hpCheck(!str_contains($transparent, "uid\t\t\t80") && str_contains($transparent, "gid\t\t\t80") && str_contains($transparent, 'chroot'), 'transparent mode drops nothing but the user id');
 } finally {
 	hpTree($dir);
 }
