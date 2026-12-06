@@ -25,7 +25,37 @@ PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 .include "../../Mk/bsd.freesense-package.mk"
 
 do-install:
-.for file in FreeSense/lib/Packages/ThreatShield/AdGuardYaml.php \n		FreeSense/lib/Packages/ThreatShield/AllowlistPage.php \n		FreeSense/lib/Packages/ThreatShield/ClientsPage.php \n		FreeSense/lib/Packages/ThreatShield/FeedCatalog.php \n		FreeSense/lib/Packages/ThreatShield/FeedUpdater.php \n		FreeSense/lib/Packages/ThreatShield/ListsPage.php \n		FreeSense/lib/Packages/ThreatShield/RulesPage.php \n		FreeSense/lib/Packages/ThreatShield/ServiceCatalog.php \n		FreeSense/lib/Packages/ThreatShield/SettingsPage.php \n		FreeSense/lib/Packages/ThreatShield/ShieldApi.php \n		FreeSense/lib/Packages/ThreatShield/ShieldConfig.php \n		FreeSense/lib/Packages/ThreatShield/ShieldRuntime.php \n		FreeSense/lib/Packages/ThreatShield/ShieldService.php \n		FreeSense/lib/Packages/ThreatShield/ShieldStore.php \n		FreeSense/lib/Packages/ThreatShield/ShieldText.php \n		FreeSense/lib/Packages/ThreatShield/StatusPage.php \n		etc/cron.d/freesense-threatshield \n		share/FreeSense/lang/threatshield/da_DK.json \n		share/FreeSense/lang/threatshield/de_DE.json \n		share/FreeSense/web-packages/threatshield-allowlist.json \n		share/FreeSense/web-packages/threatshield-clients.json \n		share/FreeSense/web-packages/threatshield-lists.json \n		share/FreeSense/web-packages/threatshield-rules.json \n		share/FreeSense/web-packages/threatshield-status.json \n		share/FreeSense/web-packages/threatshield.json \n		www/assets/packages/threatshield-allowlist/page.js \n		www/assets/packages/threatshield-clients/page.js \n		www/assets/packages/threatshield-lists/page.js \n		www/assets/packages/threatshield-rules/page.js \n		www/assets/packages/threatshield-status/page.js \n		www/assets/packages/threatshield/page.js
+.for file in FreeSense/lib/Packages/ThreatShield/AdGuardYaml.php \
+		FreeSense/lib/Packages/ThreatShield/AllowlistPage.php \
+		FreeSense/lib/Packages/ThreatShield/ClientsPage.php \
+		FreeSense/lib/Packages/ThreatShield/FeedCatalog.php \
+		FreeSense/lib/Packages/ThreatShield/FeedUpdater.php \
+		FreeSense/lib/Packages/ThreatShield/ListsPage.php \
+		FreeSense/lib/Packages/ThreatShield/RulesPage.php \
+		FreeSense/lib/Packages/ThreatShield/ServiceCatalog.php \
+		FreeSense/lib/Packages/ThreatShield/SettingsPage.php \
+		FreeSense/lib/Packages/ThreatShield/ShieldApi.php \
+		FreeSense/lib/Packages/ThreatShield/ShieldConfig.php \
+		FreeSense/lib/Packages/ThreatShield/ShieldRuntime.php \
+		FreeSense/lib/Packages/ThreatShield/ShieldService.php \
+		FreeSense/lib/Packages/ThreatShield/ShieldStore.php \
+		FreeSense/lib/Packages/ThreatShield/ShieldText.php \
+		FreeSense/lib/Packages/ThreatShield/StatusPage.php \
+		etc/cron.d/freesense-threatshield \
+		share/FreeSense/lang/threatshield/da_DK.json \
+		share/FreeSense/lang/threatshield/de_DE.json \
+		share/FreeSense/web-packages/threatshield-allowlist.json \
+		share/FreeSense/web-packages/threatshield-clients.json \
+		share/FreeSense/web-packages/threatshield-lists.json \
+		share/FreeSense/web-packages/threatshield-rules.json \
+		share/FreeSense/web-packages/threatshield-status.json \
+		share/FreeSense/web-packages/threatshield.json \
+		www/assets/packages/threatshield-allowlist/page.js \
+		www/assets/packages/threatshield-clients/page.js \
+		www/assets/packages/threatshield-lists/page.js \
+		www/assets/packages/threatshield-rules/page.js \
+		www/assets/packages/threatshield-status/page.js \
+		www/assets/packages/threatshield/page.js
 	${MKDIR} ${STAGEDIR}${PREFIX}/${file:H}
 	${INSTALL_DATA} ${FILESDIR}/usr/local/${file} ${STAGEDIR}${PREFIX}/${file}
 .endfor
