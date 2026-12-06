@@ -5,7 +5,6 @@ emulators/FreeSense-pkg-Open-VM-Tools
 emulators/FreeSense-pkg-Qemu-Guest-Agent
 ftp/FreeSense-pkg-tftpd
 net-mgmt/FreeSense-pkg-ANDwatch
-net-mgmt/FreeSense-pkg-Telegraf
 net-mgmt/FreeSense-pkg-lldpd
 net-mgmt/FreeSense-pkg-net-snmp
 net-mgmt/FreeSense-pkg-softflowd
