@@ -30,7 +30,7 @@ do-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Haproxy \
 		${STAGEDIR}${PREFIX}/share/FreeSense/web-packages ${STAGEDIR}${PREFIX}/www/assets/packages/haproxy \
 		${STAGEDIR}${PREFIX}/share/FreeSense/lang/haproxy ${STAGEDIR}${PREFIX}/etc/rc.d ${STAGEDIR}${PREFIX}/etc/cron.d ${STAGEDIR}${PREFIX}/sbin
-.for file in BackendsPage Catalog Context Editor FilesPage FrontendsPage HaproxyPage Manifest Material Paths Rendered Renderer Rules Service SettingsPage Spec StatsPage Store Templates TemplatesPage
+.for file in BackendsPage Catalog Context Editor FilesPage FrontendsPage HaproxyPage Manifest Material Paths Raw RawTrust Rendered Renderer Rules Service SettingsPage Spec StatsPage Store Templates TemplatesPage
 	${INSTALL_DATA} ${FILESDIR}/usr/local/FreeSense/lib/Packages/Haproxy/${file}.php ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Haproxy/
 .endfor
 .for id in haproxy haproxy-backends haproxy-files haproxy-frontends haproxy-stats haproxy-templates

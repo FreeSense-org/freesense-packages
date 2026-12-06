@@ -34,6 +34,7 @@ do-install:
 		FreeSense/lib/Packages/Suricata/GlobalPage.php \
 		FreeSense/lib/Packages/Suricata/InterfacesPage.php \
 		FreeSense/lib/Packages/Suricata/Lists.php \
+		FreeSense/lib/Packages/Suricata/Raw.php \
 		FreeSense/lib/Packages/Suricata/LogRotation.php \
 		FreeSense/lib/Packages/Suricata/LogsPage.php \
 		FreeSense/lib/Packages/Suricata/OverviewPage.php \

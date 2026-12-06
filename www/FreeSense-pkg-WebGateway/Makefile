@@ -32,6 +32,7 @@ do-install:
 		FreeSense/lib/Packages/WebGateway/DiagnosticsPage.php \
 		FreeSense/lib/Packages/WebGateway/Editor.php \
 		FreeSense/lib/Packages/WebGateway/Feeds.php \
+		FreeSense/lib/Packages/WebGateway/Raw.php \
 		FreeSense/lib/Packages/WebGateway/FeedsPage.php \
 		FreeSense/lib/Packages/WebGateway/FormPage.php \
 		FreeSense/lib/Packages/WebGateway/Gateway.php \

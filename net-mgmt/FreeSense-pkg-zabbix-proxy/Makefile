@@ -28,6 +28,7 @@ PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 
 do-install:
 .for file in FreeSense/lib/Packages/ZabbixProxy/ProxyPolicy.php \
+		FreeSense/lib/Packages/ZabbixProxy/Raw.php \
 		FreeSense/lib/Packages/ZabbixProxy/Settings.php \
 		FreeSense/lib/Packages/ZabbixProxy/ProxyConfiguration.php \
 		FreeSense/lib/Packages/ZabbixProxy/ProxyMaterial.php \

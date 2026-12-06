@@ -28,7 +28,7 @@ do-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Frr \
 		${STAGEDIR}${PREFIX}/share/FreeSense/web-packages ${STAGEDIR}${PREFIX}/www/assets/packages/frr \
 		${STAGEDIR}${PREFIX}/share/FreeSense/lang/frr
-.for file in BfdPage BgpPage Context Editor FormPage GlobalPage Ospf6Page OspfPage Renderer RipPage Rules Service Spec StatusPage Store
+.for file in BfdPage BgpPage Context Editor FormPage GlobalPage Ospf6Page OspfPage Raw Renderer RipPage Rules Service Spec StatusPage Store
 	${INSTALL_DATA} ${FILESDIR}/usr/local/FreeSense/lib/Packages/Frr/${file}.php ${STAGEDIR}${PREFIX}/FreeSense/lib/Packages/Frr/
 .endfor
 .for id in frr frr-bfd frr-bgp frr-ospf frr-ospf6 frr-rip frr-status

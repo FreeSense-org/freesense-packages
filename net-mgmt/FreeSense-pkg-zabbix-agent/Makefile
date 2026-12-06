@@ -28,6 +28,7 @@ PKGPREDEINSTALL=	${WRKDIR}/pkg-pre-deinstall
 do-install:
 .for file in FreeSense/lib/Packages/ZabbixAgent/AgentPolicy.php \
 		FreeSense/lib/Packages/ZabbixAgent/Settings.php \
+		FreeSense/lib/Packages/ZabbixAgent/Raw.php \
 		FreeSense/lib/Packages/ZabbixAgent/AgentConfiguration.php \
 		FreeSense/lib/Packages/ZabbixAgent/AgentMaterial.php \
 		FreeSense/lib/Packages/ZabbixAgent/AgentRuntime.php \
