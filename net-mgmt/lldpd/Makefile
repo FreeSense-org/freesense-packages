@@ -1,5 +1,5 @@
 PORTNAME=	lldpd
-DISTVERSION=	1.0.22
+DISTVERSION=	1.0.23
 CATEGORIES=	net-mgmt
 MASTER_SITES=	https://github.com/${PORTNAME}/${PORTNAME}/releases/download/${DISTVERSION}/ \
 		http://media.luffy.cx/files/${PORTNAME}/
