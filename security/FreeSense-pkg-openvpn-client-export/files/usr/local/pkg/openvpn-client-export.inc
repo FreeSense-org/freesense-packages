@@ -29,8 +29,8 @@ require_once("util.inc");
 require_once("freesense-utils.inc");
 
 global $current_openvpn_version, $current_openvpn_version_rev;
-$current_openvpn_version = "2.6.17";
-$current_openvpn_version_rev = "001";
+$current_openvpn_version = "2.6.23";
+$current_openvpn_version_rev = "002";
 
 global $legacy_openvpn_version, $legacy_openvpn_version_rev;
 $legacy_openvpn_version = "2.4.12";

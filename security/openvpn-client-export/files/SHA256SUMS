@@ -1,8 +1,8 @@
 5cfff752e0b5080db879d8f4627f09855a83603f7e917606cd61b40e59c5d7c8  client-export/template/7zsd_All.sfx
 f1fd64db73b3ef707564062d450ac1e2d7a4f9f66d00b465b601317d00f1e3e3  client-export/template/config-import
 3b6e4dea863cfc9db97c29c3f02bf9d2ae2b24bdcc5ebd5ad59b862180610728  client-export/template/config-standard
-961e38b4872f022cc63160bd1490af74e3adc88ec1f2e366964f1bbfaff6fce8  client-export/template/OpenVPN-2.6.17-I001-amd64.msi
-e5bc8fe5464ca5412d502505a0aa025a35436776f4df07ae2c436ecc973b2638  client-export/template/OpenVPN-2.6.17-I001-x86.msi
+31809e97debe44c12be06ed892c2a43e55b67b31cb852827b7ec8f2d6c0b8dc6  client-export/template/OpenVPN-2.6.23-I002-amd64.msi
+bbf4c4b76f6255ccb2fbec0203fe72e6c6269dfb7cb075436da69faff90c6101  client-export/template/OpenVPN-2.6.23-I002-x86.msi
 ac5524464d66f2116852790da40e4183537e59847f12f7bb5543df186463c6cf  client-export/template/openvpn-install-2.4.12-I601-Win10.exe
 d0503bc007cc73d5e34aaa67139c78d56262937a083c5a6ea479665ed5822ac5  client-export/template/openvpn-install-2.4.12-I601-Win7.exe
 299c940417e5d1576b47ababd0c611629b101486d86e7bf539ba3c75a31315de  client-export/template/openvpn-postinstall.exe
