@@ -1,5 +1,5 @@
 PORTNAME=	adguardhome-bin
-PORTVERSION=	0.107.79
+PORTVERSION=	1.0.2
 CATEGORIES=	www dns
 MASTER_SITES=	https://github.com/AdguardTeam/AdGuardHome/releases/download/v${PORTVERSION}/
 
