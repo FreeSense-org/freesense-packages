@@ -79,7 +79,7 @@ function threatshield_dnsbl_zone_catalog(): array {
 	];
 }
 
-/* AdGuard Home 0.107.79 blocked-service identifiers (GET
+/* AdGuard Home 1.0.2 blocked-service identifiers (GET
  * /control/blocked_services/all) with name, group and icon. */
 function threatshield_services_info(): array {
 	return [
@@ -118,6 +118,7 @@ function threatshield_services_info(): array {
 		'discord' => ['Discord', 'Social media', 'users'],
 		'discoveryplus' => ['Discovery+', 'Video & music streaming', 'play'],
 		'disneyplus' => ['Disney+', 'Video & music streaming', 'play'],
+		'dola' => ['Dola', 'AI assistants', 'robot'],
 		'douban' => ['Douban', 'Social media', 'users'],
 		'dropbox' => ['Dropbox', 'Hosting & CDN', 'cloud'],
 		'ebay' => ['eBay', 'Shopping', 'cart-shopping'],
@@ -179,6 +180,8 @@ function threatshield_services_info(): array {
 		'privacy' => ['Privacy', 'Privacy tools', 'user-secret'],
 		'proton' => ['Proton', 'Privacy tools', 'user-secret'],
 		'qq' => ['QQ', 'Video & music streaming', 'play'],
+		'questionai' => ['QuestionAI', 'AI assistants', 'robot'],
+		'qwen' => ['Qwen', 'AI assistants', 'robot'],
 		'rakuten_viki' => ['Rakuten Viki', 'Video & music streaming', 'play'],
 		'reddit' => ['Reddit', 'Social media', 'users'],
 		'riot_games' => ['Riot Games', 'Online gaming', 'gamepad'],
