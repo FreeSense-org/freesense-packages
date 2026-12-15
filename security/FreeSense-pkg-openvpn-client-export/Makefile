@@ -1,5 +1,5 @@
 PORTNAME=	FreeSense-pkg-openvpn-client-export
-PORTREVISION=	6
+PORTREVISION=	7
 PORTVERSION=	1.9.10
 CATEGORIES=	security
 MASTER_SITES=	# empty
@@ -13,7 +13,7 @@ WWW=		https://docs.freesense.org/packages/
 LICENSE=	APACHE20
 
 RUN_DEPENDS=	openvpn>=2.6.0:security/openvpn \
-		openvpn-client-export>=2.6.17:security/openvpn-client-export \
+		openvpn-client-export>=2.6.23:security/openvpn-client-export \
 		zip>0:archivers/zip \
 		7-zip>0:archivers/7-zip
 
