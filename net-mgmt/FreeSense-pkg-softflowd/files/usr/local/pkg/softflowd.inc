@@ -45,10 +45,10 @@ function sync_package_softflowd() {
 			$start .= "\n\t/usr/local/bin/softflowd ";
 			$start .= " -i " . escapeshellarg($if_index++ . ":" . $interface);
 			$start .= " -n " . escapeshellarg("{$cf['host']}:{$cf['port']}");
-			if (is_numericint($cf['maxflows'])) {
+			if (is_numericint($cf['maxflows']) && ($cf['maxflows'] > 0)) {
 				$start .= " -m " . escapeshellarg($cf['maxflows']);
 			}
-			if (is_numericint($cf['hoplimit'])) {
+			if (is_numericint($cf['hoplimit']) && ($cf['hoplimit'] > 0)) {
 				$start .= " -L " . escapeshellarg($cf['hoplimit']);
 			}
 			if (is_numericint($cf['sample']) && ($cf['sample'] > 0)) {

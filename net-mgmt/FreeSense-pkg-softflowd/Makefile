@@ -2,7 +2,7 @@
 
 PORTNAME=	FreeSense-pkg-softflowd
 PORTVERSION=	1.2.6
-PORTREVISION=	5
+PORTREVISION=	6
 CATEGORIES=	net-mgmt
 MASTER_SITES=	# empty
 DISTFILES=	# empty
@@ -13,7 +13,7 @@ COMMENT=	FreeSense package softflowd
 
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	softflowd>=1.0.0:net-mgmt/softflowd
+RUN_DEPENDS=	softflowd>=2.0.0:net-mgmt/softflowd
 
 NO_BUILD=	yes
 NO_MTREE=	yes
