@@ -151,11 +151,11 @@ function mcast_bridge_write_files() {
 
 	// Write the rc file
 	$start = MCAST_BRIDGE_CMD;
-	if ($current_config[MCB_CONF_NAME_IGMP_QUERIER] != 'quick') {
-		$start .= ' -I ' . $current_config[MCB_CONF_NAME_IGMP_QUERIER];
-	}
-	if ($current_config[MCB_CONF_NAME_MLD_QUERIER] != 'quick') {
-		$start .= ' -M ' . $current_config[MCB_CONF_NAME_MLD_QUERIER];
+	/* Part of a shell command: only the known modes ("quick" is the default). */
+	foreach (['-I' => MCB_CONF_NAME_IGMP_QUERIER, '-M' => MCB_CONF_NAME_MLD_QUERIER] as $option => $name) {
+		if (in_array($current_config[$name] ?? '', ['never', 'delay', 'defer'], true)) {
+			$start .= " {$option} {$current_config[$name]}";
+		}
 	}
 	$start .= ' -s -c ' . MCAST_BRIDGE_CONF_FILE . ' -p ' . MCAST_BRIDGE_PID_FILE;
 	$stop = '/usr/bin/killall ' . MCAST_BRIDGE_SVC_NAME;
