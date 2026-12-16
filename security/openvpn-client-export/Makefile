@@ -1,5 +1,5 @@
 PORTNAME=	openvpn-client-export
-PORTVERSION=	2.6.23
+PORTVERSION=	2.7.10
 CATEGORIES=	security
 
 MAINTAINER=	dev@freesense.org

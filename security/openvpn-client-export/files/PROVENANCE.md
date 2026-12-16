@@ -7,9 +7,10 @@
 
 The two OpenVPN Windows installers were updated after that import:
 
-- Updated: 2026-12-15, from 2.6.17-I001 to 2.6.23-I002 (amd64 and x86)
+- Updated: 2026-12-16, to 2.7.10-I001 (amd64 and x86)
 - Source: `https://build.openvpn.net/downloads/releases/`
 - Checked: valid Authenticode signatures from OpenVPN Inc.
+- Removed the same day: the unsupported 2.4.12 installers for older Windows versions
 
 The archive was verified against the matching public FreeBSD port `distinfo`
 before extraction. The files under `client-export/template` are committed as
