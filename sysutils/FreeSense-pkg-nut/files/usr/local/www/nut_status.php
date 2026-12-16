@@ -33,11 +33,12 @@ function print_row($desc, $value) {
 }
 
 function print_row_pct($desc, $value) {
+	$pct = max(0, min(100, (float)$value));
 	print '<tr>';
 	print '  <td style="width:35%"><b>' . $desc . ':</b></td>';
 	print '  <td>';
 	print '    <div class="progress" style="max-width:300px">';
-	print '      <div class="progress-bar progress-bar-striped" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $value . '" style="width: ' . $value . '%">';
+	print '      <div class="progress-bar progress-bar-striped" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $pct . '" style="width: ' . $pct . '%">';
 	print '	     </div>';
 	print '	   </div>';
 	print      htmlspecialchars($value) . '%';
