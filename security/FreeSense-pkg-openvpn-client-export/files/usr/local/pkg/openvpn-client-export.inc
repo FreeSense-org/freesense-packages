@@ -67,6 +67,8 @@ function openvpn_client_export_prefix($srvid, $usrid = null, $crtid = null) {
 	} elseif (isset($crtid) && is_numeric($crtid)) {
 		$filename_addition = "-" . str_replace(' ', '_', cert_get_cn(config_get_path("cert/{$crtid}/crt")));
 	}
+	/* The name becomes part of paths and commands, and a certificate can have any common name. */
+	$filename_addition = preg_replace('/[^A-Za-z0-9._@+-]/', '_', $filename_addition);
 	return "{$host}-{$prot}-{$port}{$filename_addition}";
 }
 
@@ -549,9 +551,9 @@ EOF;
 				$keyfile = "{$keydir}/client1.key";
 				file_put_contents($keyfile, base64_decode($cert['prv']));
 			}
-			exec("tar -C {$tempdir} -cf {$g['tmp_path']}/client.tar ./keys ./vpn.cnf");
+			exec("tar -C " . escapeshellarg($tempdir) . " -cf {$g['tmp_path']}/client.tar ./keys ./vpn.cnf");
 			// Remove temporary directory
-			exec("rm -rf {$tempdir}");
+			exec("rm -rf " . escapeshellarg($tempdir));
 			return $g['tmp_path'] . "/client.tar";
 		// "snom" creates: /vpnclient.tar
 		case "snom":
@@ -575,9 +577,9 @@ EOF;
 				$keyfile = "{$tempdir}/phone1.key";
 				file_put_contents($keyfile, base64_decode($cert['prv']));
 			}
-			exec("cd {$tempdir}/ && tar -cf {$g['tmp_path']}/vpnclient.tar *");
+			exec("cd " . escapeshellarg($tempdir) . " && tar -cf {$g['tmp_path']}/vpnclient.tar *");
 			// Remove temporary directory
-			exec("rm -rf {$tempdir}");
+			exec("rm -rf " . escapeshellarg($tempdir));
 			return $g['tmp_path'] . "/vpnclient.tar";
 		default:
 			return $conf;
