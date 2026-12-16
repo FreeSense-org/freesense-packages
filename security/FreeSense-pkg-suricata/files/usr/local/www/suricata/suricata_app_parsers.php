@@ -577,7 +577,7 @@ if ($importalias) {
 
 	print('<form action="suricata_app_parsers.php" method="post" name="iform" id="iform" class="">');
 	print('<input name="id" type="hidden" value="' . $id . '"/>');
-	print('<input type="hidden" name="eng_id" id="eng_id" value="' . $eng_id . '"/>');
+	print('<input type="hidden" name="eng_id" id="eng_id" value="' . htmlspecialchars($eng_id) . '"/>');
 
 	if ($selectalias) {
 		print('<input type="hidden" name="eng_name" value="' . htmlspecialchars($eng_name) . '"/>');

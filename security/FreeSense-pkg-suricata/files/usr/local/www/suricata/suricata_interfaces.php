@@ -186,11 +186,13 @@ EOD;
 
 	switch ($_POST['toggle']) {
 		case 'start':
-			file_put_contents("{$g['tmp_path']}/suricata_{$if_real}{$suricatacfg['uuid']}_startcmd.php", $suricata_start_cmd);
+			/* Root runs this file, so it must not be where other users can create files. */
+			$start_cmd_file = "/usr/local/pkg/suricata/suricata_{$if_real}{$suricatacfg['uuid']}_startcmd.php";
+			file_put_contents($start_cmd_file, $suricata_start_cmd);
 			if (suricata_is_running($suricatacfg['uuid'], $if_real)) {
 				logger(LOG_NOTICE, localize_text("Restarting Suricata on %s(%s) per user request...", $if_friendly, $if_real), LOG_PREFIX_PKG_SURICATA);
 				suricata_stop($suricatacfg, $if_real);
-				mwexec_bg("/usr/local/bin/php -f {$g['tmp_path']}/suricata_{$if_real}{$suricatacfg['uuid']}_startcmd.php");
+				mwexec_bg("/usr/local/bin/php -f " . escapeshellarg($start_cmd_file));
 			}
 			else {
 				// Forcefully remove the PID file if it exists but a Suricata instance with that PID is not running.
@@ -199,7 +201,7 @@ EOD;
 					unlink_if_exists("{$g['varrun_path']}/suricata_{$if_real}{$suricatacfg['uuid']}.pid");
 				}
 				logger(LOG_NOTICE, localize_text("Starting Suricata on %s(%s) per user request...", $if_friendly, $if_real), LOG_PREFIX_PKG_SURICATA);
-				mwexec_bg("/usr/local/bin/php -f {$g['tmp_path']}/suricata_{$if_real}{$suricatacfg['uuid']}_startcmd.php");
+				mwexec_bg("/usr/local/bin/php -f " . escapeshellarg($start_cmd_file));
 			}
 			$suri_starting[$id] = TRUE;
 			break;
