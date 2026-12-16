@@ -544,6 +544,29 @@ function fleet_users_drift_ignore(string $node, string $who): void {
 	fleet_audit($who, 'users', "{$node}: drift ignored until it changes", $node);
 }
 
+/* What Adopt would change: user name => the changed parts, as words for the page. */
+function fleet_users_adopt_changes(string $node, array $drift): array {
+	$acc = fleet_users_backup_accounts($node);
+	$q = fleet_db()->prepare('SELECT * FROM fusers WHERE name = ? COLLATE NOCASE');
+	$names = array('hash' => gettext('password'), 'ssh_keys' => gettext('SSH keys'), 'fullname' => gettext('full name'),
+	    'expires' => gettext('end date'), 'disabled' => gettext('disabled'));
+	$out = array();
+	foreach ((array)($acc[0] ?? array()) as $e) {
+		if (!is_array($e) || empty($e['fleet']) || (($drift['plan']['users'][(string)$e['name']] ?? '') !== 'update')) {
+			continue;
+		}
+		$q->execute(array((string)$e['name']));
+		$row = $q->fetch();
+		$new = fleet_users_from_entry($e);
+		foreach ($names as $field => $word) {
+			if (is_array($row) && (trim((string)$row[$field]) !== trim((string)$new[$field]))) {
+				$out[(string)$e['name']][] = $word;
+			}
+		}
+	}
+	return $out;
+}
+
 /*
  * Adopt what a firewall changed locally: users changed there are taken
  * into Fleet as they are (name, keys, password hash, end date, disabled).

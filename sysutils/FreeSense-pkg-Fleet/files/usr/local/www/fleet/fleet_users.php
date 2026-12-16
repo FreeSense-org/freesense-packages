@@ -374,8 +374,12 @@ elseif ($st !== null): ?>
 <?php else: ?>
 				<?=fs_badge('warn', sprintf(ngettext('%d changed on the firewall', '%d changed on the firewall', count($drift['changes'])), count($drift['changes'])))?>
 				<div class="fs-muted"><?=htmlspecialchars(implode(', ', array_keys($drift['changes'])))?></div>
-<?php if ($manage): ?>
-				<form method="post" class="d-inline"><button class="btn btn-sm btn-link p-0 me-2" name="drift_adopt" value="<?=htmlspecialchars($node)?>" title="<?=gettext('Take the firewall\'s changes into Fleet')?>"><?=gettext('Adopt')?></button>
+<?php if ($manage):
+	$adopt = array();
+	foreach (fleet_users_adopt_changes((string)$node, $drift) as $adopt_name => $adopt_parts) {
+		$adopt[] = $adopt_name . ' (' . implode(', ', $adopt_parts) . ')';
+	} ?>
+				<form method="post" class="d-inline"><button class="btn btn-sm btn-link p-0 me-2" name="drift_adopt" value="<?=htmlspecialchars($node)?>"<?=fleet_confirm(gettext('Take these changes into Fleet?'), sprintf(gettext('The next sync gives them to every firewall these users are on. Only continue if you know who changed this: %s'), implode('; ', $adopt)), gettext('Adopt'), 'warning', 'download')?> title="<?=gettext('Take the firewall\'s changes into Fleet')?>"><?=gettext('Adopt')?></button>
 					<button class="btn btn-sm btn-link p-0" name="drift_ignore" value="<?=htmlspecialchars($node)?>"><?=gettext('Ignore')?></button></form>
 <?php endif; ?>
 <?php endif; ?>
