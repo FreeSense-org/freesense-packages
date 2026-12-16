@@ -443,6 +443,43 @@ function webgateway_auth_config($config, $directory = WEBGATEWAY_FRAGMENT_DIR) {
 	return [implode("\n", $lines) . "\n", $acl];
 }
 
+/*
+ * pure: the rules that keep clients away from the firewall itself.
+ * $inside: addresses of interfaces without a gateway, closed completely.
+ * $outside: WAN and virtual addresses, where only the WebGUI port is closed:
+ * a website published there (HAProxy) must keep working for local users.
+ */
+function webgateway_own_address_rules(array $inside, array $outside, int $webgui_port): array {
+	$lines = [];
+	$inside = array_values(array_unique(array_filter($inside, 'is_ipaddr')));
+	$outside = array_values(array_diff(array_unique(array_filter($outside, 'is_ipaddr')), $inside));
+	if (!empty($inside)) {
+		$lines[] = 'acl firewall_inside dst ' . implode(' ', $inside);
+		$lines[] = 'http_access deny firewall_inside';
+	}
+	if (!empty($outside)) {
+		$lines[] = 'acl firewall_outside dst ' . implode(' ', $outside);
+		$lines[] = 'acl firewall_webgui port ' . $webgui_port;
+		$lines[] = 'http_access deny firewall_outside firewall_webgui';
+	}
+	return $lines;
+}
+
+/* The firewall's own addresses: [those of interfaces without a gateway, WAN and virtual ones]. */
+function webgateway_own_addresses(): array {
+	$inside = $outside = [];
+	foreach ([[get_configured_ip_addresses(), 'interface_has_gateway'], [get_configured_ipv6_addresses(), 'interface_has_gatewayv6']] as [$addresses, $has_gateway]) {
+		foreach ($addresses as $if => $address) {
+			if (config_path_enabled("interfaces/{$if}", 'enable') && !$has_gateway($if)) {
+				$inside[] = (string)$address;
+			} else {
+				$outside[] = (string)$address;
+			}
+		}
+	}
+	return [$inside, $outside];
+}
+
 function webgateway_render_config($config = null, $directory = WEBGATEWAY_FRAGMENT_DIR) {
 	$config = $config ?? webgateway_config();
 	$listeners = webgateway_interface_listeners($config, $directory);
@@ -494,6 +531,9 @@ function webgateway_render_config($config = null, $directory = WEBGATEWAY_FRAGME
 		$lines[] = 'http_access deny !authenticated';
 	}
 	$lines[] = 'http_access allow always_allowed';
+	/* After the list above, so an administrator can allow the firewall's name or address there. */
+	$webgui_port = (int)(config_get_path('system/webgui/port') ?: ((config_get_path('system/webgui/protocol') === 'http') ? 80 : 443));
+	$lines = array_merge($lines, webgateway_own_address_rules(...array_merge(webgateway_own_addresses(), [$webgui_port])));
 	$lines[] = 'http_access deny blocked_destinations';
 	$lines[] = 'http_access deny blocked_urls';
 	$lines[] = 'http_access deny blocked_agents';
