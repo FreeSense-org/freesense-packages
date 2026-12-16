@@ -1213,21 +1213,6 @@ EOD;
 	$vareapconfpeapcopyrequesttotunnel = ($eapconf['vareapconfpeapcopyrequesttotunnel'] ?: 'no');
 	$vareapconfpeapusetunneledreply = ($eapconf['vareapconfpeapusetunneledreply'] ? 1 : 0);
 
-	// This is for enable/disbable MS SoH in EAP-PEAP and the virtuial-server "soh-server"
-	if ($eapconf['vareapconfpeapsohenable'] == 'Enable') {
-		$vareapconfpeapsoh = <<<EOD
-
-		soh = yes
-		soh_virtual_server = "soh-server"
-
-EOD;
-
-		symlink(FREERADIUS_SITESAVAIL . "/soh", FREERADIUS_SITESENABLED);
-	} else {
-		$vareapconfpeapsoh = '### MS SoH Server is disabled ###';
-		unlink_if_exists(FREERADIUS_SITESENABLED . "/soh");
-	}
-
 	// For FreeSense cert manager
 	$ca_cert = lookup_ca($eapconf["ssl_ca_cert"]);
 	$ca_cert = $ca_cert['item'];
@@ -1418,7 +1403,6 @@ eap {
 		copy_request_to_tunnel = {$vareapconfpeapcopyrequesttotunnel}
 	#	proxy_tunneled_request_as_eap = yes
 	#	require_client_cert = yes
-{$vareapconfpeapsoh}
 
 		virtual_server = "inner-tunnel-peap"
 		#use_tunneled_reply is deprecated, new method happens in virtual-server

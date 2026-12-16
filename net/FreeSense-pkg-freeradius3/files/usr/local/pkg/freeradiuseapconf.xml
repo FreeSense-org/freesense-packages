@@ -560,25 +560,6 @@
 				<option><name>Yes</name><value>yes</value></option>
 			</options>
 		</field>
-		<field>
-			<fielddescr>Microsoft Statement of Health (SoH) Support</fielddescr>
-			<fieldname>vareapconfpeapsohenable</fieldname>
-			<description>
-				<![CDATA[
-				You can accept/reject clients based on Microsoft's Statement of Health, e.g. if they are missing Windows Updates,
-				don't have a firewall enabled, antivirus is not in line with policy, etc.
-				You need to change <code>/usr/local/etc/raddb/sites-available/soh</code> for your needs.
-				It cannot be changed from GUI and will be deleted after package reinstallation.
-				<span class="text-info">(Default: Disable)</span>
-				]]>
-			</description>
-			<type>select</type>
-			<default_value>Disable</default_value>
-			<options>
-				<option><name>Disable</name><value>Disable</value></option>
-				<option><name>Enable</name><value>Enable</value></option>
-			</options>
-		</field>
 	</fields>
 	<custom_delete_php_command>
 		freeradius_eapconf_resync();
