@@ -1,0 +1,5 @@
+TIMESTAMP = 1797370479
+SHA256 (go/sysutils_node_exporter/node_exporter-v1.13.1/v1.13.1.mod) = f303e6561c938daaf9608cf95cc1767f70e26b63d78f966f012c2e98e774229f
+SIZE (go/sysutils_node_exporter/node_exporter-v1.13.1/v1.13.1.mod) = 2601
+SHA256 (go/sysutils_node_exporter/node_exporter-v1.13.1/v1.13.1.zip) = e922454b88493e8a4170a696af4edf4d520dc3b9429cb2503a6d31ab48dbbcd5
+SIZE (go/sysutils_node_exporter/node_exporter-v1.13.1/v1.13.1.zip) = 720885
