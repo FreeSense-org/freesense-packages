@@ -341,14 +341,17 @@ function fleet_enroll_nginx_conf(array $binds, string $tls, string $socket = FLE
 }
 
 /*
- * pure: the overlay rules, both directions. Early rules: they come before
- * "Block all IPv6", so the IPv6 overlay works when "Allow IPv6" is off.
+ * pure: the overlay rules. The controller opens every connection, so a
+ * firewall may only answer: without the block, one that was taken over could
+ * reach the controller and the networks behind it past all user rules.
+ * Early rules: they come before "Block all IPv6", so the IPv6 overlay works
+ * when "Allow IPv6" is off.
  */
 function fleet_ctl_early_rules(array $s): string {
 	if (!$s['enable']) {
 		return '';
 	}
-	return "pass in quick on " . FLEET_CTL_IF . " all keep state label \"USER_RULE: FreeSense Fleet overlay\"\n" .
+	return "block in quick on " . FLEET_CTL_IF . " all label \"USER_RULE: FreeSense Fleet overlay\"\n" .
 	    "pass out quick on " . FLEET_CTL_IF . " all keep state label \"USER_RULE: FreeSense Fleet overlay out\"\n";
 }
 
@@ -993,6 +996,11 @@ function fleet_poll_box(array $box, int $now, int $interval = 60): string {
 		list($code, $json) = fleet_conn_call($box, 'GET', '/api/v1/management/status', null, (string)$key);
 		if (($code === 200) && is_array($json['data'] ?? null)) {
 			$status = $json['data'];
+			/* Every list page decodes the status of every firewall. */
+			if (strlen((string)json_encode($status)) > 1048576) {
+				$status = null;
+				$error = 'The status is too large';
+			}
 		} else {
 			$error = "HTTP {$code} " . (string)($json['error']['code'] ?? '');
 		}

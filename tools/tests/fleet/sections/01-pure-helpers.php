@@ -35,9 +35,9 @@ check(fleet_ctl_settings_from(array('poll_interval' => '30'))['poll_interval'] =
 check(fleet_ctl_settings_from(array())['enable'] === false, 'off by default');
 check(fleet_hostport('fd12::1', 8443) === '[fd12::1]:8443' && fleet_hostport('hq', 1) === 'hq:1', 'host:port');
 $early = fleet_ctl_early_rules(fleet_ctl_settings_from(array('enable' => 'on')));
-check(strpos($early, 'pass in quick on wgfctl0') !== false && strpos($early, 'pass out quick on wgfctl0') !== false &&
+check(strpos($early, 'block in quick on wgfctl0') !== false && strpos($early, 'pass in') === false && strpos($early, 'pass out quick on wgfctl0') !== false &&
     fleet_ctl_early_rules(fleet_ctl_settings_from(array())) === '',
-    'overlay rules in both directions, as early rules (they must come before "Block all IPv6")');
+    'the controller may open connections over the overlay and a firewall may not, as early rules (they must come before "Block all IPv6")');
 $conf = fleet_enroll_nginx_conf(array(array('10.0.0.1', 8443)), '/fleet/tls.pem');
 check(strpos($conf, 'location ^~ /fleet/join/') !== false && strpos($conf, "return 404") !== false && strpos($conf, 'limit_req zone=fleetjoin') !== false &&
     strpos($conf, 'pid /var/run/fleet-enroll.pid;') !== false && !preg_match('#pid /var/run/nginx[^;]*\.pid#', $conf),
