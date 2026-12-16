@@ -90,7 +90,8 @@ class acme_sh {
 			$env = array_merge($env, $envvariables);
 		}
 		if ($this->debug) {
-			print_r($env);
+			/* Names only: the values hold DNS provider credentials and this output goes to the system log. */
+			echo "Environment: " . implode(', ', array_keys($env)) . "\n";
 		}
 		$descriptorspec = array(
 			0 => array("pipe", "r"),  // stdin is a pipe that the child will read from
@@ -120,7 +121,11 @@ class acme_sh {
 	function init($ca, $name, $email) {
 		$conf = "ACME_DIRECTORY='{$ca}'\nACCOUNT_EMAIL='{$email}'\n";
 		$cadir = parse_url($ca, PHP_URL_HOST) . parse_url($ca, PHP_URL_PATH);
-		$this->acmeconf = "/tmp/acme/{$name}/";
+		/* Holds keys and scripts that root runs: not in /tmp, and closed to other users. */
+		$workdir = "/var/db/acme_work";
+		safe_mkdir($workdir, 0700);
+		chmod($workdir, 0700);
+		$this->acmeconf = "{$workdir}/{$name}/";
 		$this->path_account = "{$this->acmeconf}/ca/{$cadir}";
 		safe_mkdir($this->path_account);
 		$this->accountconfig = "{$this->acmeconf}accountconf.conf";
