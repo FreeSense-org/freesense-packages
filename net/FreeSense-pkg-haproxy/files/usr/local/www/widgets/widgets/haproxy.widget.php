@@ -77,8 +77,10 @@ $simplefields = array("haproxy_widget_timer","haproxy_widget_showfrontends","hap
 if ($_POST['submit']) {
 	$a_config = config_get_path('widgets/haproxy', []);
 	foreach($simplefields as $fieldname) {
-		$a_config[$fieldname] = $_POST[$fieldname];
+		$a_config[$fieldname] = ($_POST[$fieldname] ?? '') === 'yes' ? 'yes' : 'no';
 	}
+	/* Goes into the script of the dashboard: a number of milliseconds */
+	$a_config['haproxy_widget_timer'] = max(1000, (int)$_POST['haproxy_widget_timer']);
 	config_set_path('widgets/haproxy', $a_config);
 	write_config("Services: HAProxy: Widget: Updated settings via dashboard.");
 	header("Location: /");
@@ -101,6 +103,7 @@ if (!$a_config['haproxy_widget_timer']) {
 }
 config_set_path('widgets/haproxy', $a_config);
 
+$a_config['haproxy_widget_timer'] = max(1000, (int)$a_config['haproxy_widget_timer']);
 $refresh_rate = $a_config['haproxy_widget_timer'];
 $show_frontends = $a_config['haproxy_widget_showfrontends']=='yes';
 $show_clients = $a_config['haproxy_widget_showclients']=='yes';
