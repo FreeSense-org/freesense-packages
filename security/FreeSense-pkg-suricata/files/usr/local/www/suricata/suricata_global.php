@@ -109,6 +109,13 @@ if ($_POST['enable_snort_custom_url'] == "on" && empty(trim(html_entity_decode($
 if ($_POST['enable_gplv2_custom_url'] == "on" && empty(trim(html_entity_decode($_POST['gplv2_custom_url']))))
 		$input_errors[] = "'Use Custom Snort GPLv2 Rule download URL' is checked, but the Snort GPLv2 Custom URL field is blank!";
 
+foreach (['etopen_custom_rule_url' => 'ET Open', 'etpro_custom_rule_url' => 'ET Pro', 'snort_custom_url' => 'Snort', 'gplv2_custom_url' => 'Snort GPLv2'] as $field => $label) {
+	$url = trim(html_entity_decode($_POST[$field] ?? ''));
+	if (($url !== '') && (!is_URL($url) || preg_match('/[\s\x00-\x1f\x7f]/', $url))) {
+		$input_errors[] = sprintf(gettext('The %s Custom URL is not a valid URL.'), $label);
+	}
+}
+
 if ($_POST['enable_extra_rules']) {
 	for ($x = 0; $x < 99; $x++) {
 		if (isset($_POST["name{$x}"]) && isset($_POST["url{$x}"])) { 

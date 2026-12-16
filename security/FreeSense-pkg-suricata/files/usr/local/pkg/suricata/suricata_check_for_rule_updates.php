@@ -535,7 +535,7 @@ if ($feodotracker_rules == 'on') {
 			file_put_contents("{$suricatadir}{$feodotracker_rules_filename}.md5", trim(md5_file("{$tmpfname}/{$feodotracker_rules_filename}")));
 			suricata_update_status(gettext("Installing Feodo Tracker Botnet C2 IP rules..."));
 			error_log(gettext("\tExtracting and installing Feodo Tracker Botnet C2 IP rules...\n"), 3, SURICATA_RULES_UPD_LOGFILE);
-			exec("/usr/bin/tar xzf {$tmpfname}/{$feodotracker_rules_filename} -C {$suricata_rules_dir}");
+			exec("/usr/bin/tar xzf " . escapeshellarg("{$tmpfname}/{$feodotracker_rules_filename}") . " -C " . escapeshellarg("{$suricata_rules_dir}"));
 			suricata_update_status(gettext("Feodo Tracker Botnet C2 IP rules were updated.") . "\n");
 			logger(LOG_NOTICE, localize_text("Feodo Tracker Botnet C2 IP rules were updated..."), LOG_PREFIX_PKG_SURICATA);
 			error_log(gettext("\tFeodo Tracker Botnet C2 IP rules were updated.\n"), 3, SURICATA_RULES_UPD_LOGFILE);
@@ -588,7 +588,7 @@ if ($sslbl_rules == 'on') {
 			file_put_contents("{$suricatadir}{$sslbl_rules_filename}.md5", trim(md5_file("{$tmpfname}/{$sslbl_rules_filename}")));
 			suricata_update_status(gettext("Installing ABUSE.ch SSL Blacklist rules..."));
 			error_log(gettext("\tExtracting and installing ABUSE.ch SSL Blacklist rules...\n"), 3, SURICATA_RULES_UPD_LOGFILE);
-			exec("/usr/bin/tar xzf {$tmpfname}/{$sslbl_rules_filename} -C {$suricata_rules_dir}");
+			exec("/usr/bin/tar xzf " . escapeshellarg("{$tmpfname}/{$sslbl_rules_filename}") . " -C " . escapeshellarg("{$suricata_rules_dir}"));
 			suricata_update_status(gettext("ABUSE.ch SSL Blacklist rules were updated.") . "\n");
 			logger(LOG_NOTICE, localize_text("ABUSE.ch SSL Blacklist rules were updated..."), LOG_PREFIX_PKG_SURICATA);
 			error_log(gettext("\tABUSE.ch SSL Blacklist rules were updated.\n"), 3, SURICATA_RULES_UPD_LOGFILE);
@@ -653,7 +653,7 @@ if (($enable_extra_rules == 'on') && !empty($extra_rules)) {
 					@copy("{$tmpextradir}/{$rulesfilename}", "{$suricata_rules_dir}{$rulesfilename}");
 				} else {
 					safe_mkdir("{$tmpextradir}/{$exrule['name']}");
-					exec("/usr/bin/tar xzf {$tmpextradir}/{$rulesfilename} -C {$tmpextradir}/{$exrule['name']}/");
+					exec("/usr/bin/tar xzf " . escapeshellarg("{$tmpextradir}/{$rulesfilename}") . " -C " . escapeshellarg("{$tmpextradir}/{$exrule['name']}/"));
 					unlink_if_exists("{$suricata_rules_dir}" . EXTRARULE_FILE_PREFIX . $exrule['name'] . "-*.rules");
 					$downloaded_rules = array();
 					$files = suricata_listfiles("{$tmpextradir}/{$exrule['name']}");
@@ -706,7 +706,7 @@ if ($emergingthreats == 'on') {
 	if (file_exists("{$tmpfname}/{$emergingthreats_filename}")) {
 		suricata_update_status(gettext("Installing {$et_name} rules..."));
 		error_log(gettext("\tExtracting and installing {$et_name} rules...\n"), 3, SURICATA_RULES_UPD_LOGFILE);
-		exec("/usr/bin/tar xzf {$tmpfname}/{$emergingthreats_filename} -C {$tmpfname}/emerging rules/");
+		exec("/usr/bin/tar xzf " . escapeshellarg("{$tmpfname}/{$emergingthreats_filename}") . " -C " . escapeshellarg("{$tmpfname}/emerging") . " rules/");
 
 		/* Remove the old Emerging Threats rules files */
 		$eto_prefix = ET_OPEN_FILE_PREFIX;
@@ -788,7 +788,7 @@ if ($snortdownload == 'on') {
 
 		/* extract snort.org rules and add prefix to all snort.org files */
 		safe_mkdir("{$tmpfname}/snortrules");
-		exec("/usr/bin/tar xzf {$tmpfname}/{$snort_filename} -C {$tmpfname}/snortrules rules/");
+		exec("/usr/bin/tar xzf " . escapeshellarg("{$tmpfname}/{$snort_filename}") . " -C " . escapeshellarg("{$tmpfname}/snortrules") . " rules/");
 		$files = glob("{$tmpfname}/snortrules/rules/*.rules");
 		$downloaded_rules = array();
 		foreach ($files as $file) {
@@ -806,7 +806,7 @@ if ($snortdownload == 'on') {
 		rmdir_recursive("{$tmpfname}/snortrules");
 
 		/* extract base etc files */
-		exec("/usr/bin/tar xzf {$tmpfname}/{$snort_filename} -C {$tmpfname} etc/");
+		exec("/usr/bin/tar xzf " . escapeshellarg("{$tmpfname}/{$snort_filename}") . " -C " . escapeshellarg("{$tmpfname}") . " etc/");
 		foreach (array("classification.config", "reference.config", "gen-msg.map", "unicode.map") as $file) {
 			if (file_exists("{$tmpfname}/etc/{$file}"))
 				@copy("{$tmpfname}/etc/{$file}", "{$tmpfname}/VRT_{$file}");
@@ -838,7 +838,7 @@ if ($snortcommunityrules == 'on') {
 	if (file_exists("{$tmpfname}/{$snort_community_rules_filename}")) {
 		suricata_update_status(gettext("Installing Snort GPLv2 Community Rules..."));
 		error_log(gettext("\tExtracting and installing Snort GPLv2 Community Rules...\n"), 3, SURICATA_RULES_UPD_LOGFILE);
-		exec("/usr/bin/tar xzf {$tmpfname}/{$snort_community_rules_filename} -C {$tmpfname}/community/");
+		exec("/usr/bin/tar xzf " . escapeshellarg("{$tmpfname}/{$snort_community_rules_filename}") . " -C " . escapeshellarg("{$tmpfname}/community/"));
 
 		$files = glob("{$tmpfname}/community/community-rules/*.rules");
 		$downloaded_rules = array();
