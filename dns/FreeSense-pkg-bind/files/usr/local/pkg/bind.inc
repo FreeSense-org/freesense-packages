@@ -948,7 +948,8 @@ JS;
 
 function bind_write_rcfile() {
 	$bind = config_get_path('installedpackages/bind/config/0');
-	$ip_version = ($bind['bind_ip_version'] ? $bind['bind_ip_version'] : "");
+	/* Part of a shell command in the rc script. */
+	$ip_version = in_array($bind['bind_ip_version'] ?? '', ['-4', '-6'], true) ? $bind['bind_ip_version'] : '';
 	$rc = array();
 	$BIND_LOCALBASE = "/usr/local";
 	$rc['file'] = 'named.sh';
