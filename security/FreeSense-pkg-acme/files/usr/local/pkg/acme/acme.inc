@@ -3433,7 +3433,6 @@ function get_certificate($name) {
 				$cert['prv'] = $certificate['keypaste']; // (already base64-encoded)
 			}
 			config_set_path('cert/', $cert);
-			echo "\n{$cert['prv']}";
 			$desc = "Acme: Add new certificate & key.";
 			write_config($desc);
 		} elseif (($certificate['keylength'] == 'custom') && ($cert['prv'] != $certificate['keypaste'])) {
