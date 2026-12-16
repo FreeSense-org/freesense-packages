@@ -85,7 +85,12 @@ function fleet_backup_due(?array $latest, array $status, int $now): bool {
 	if (($latest !== null) && hash_equals((string)$latest['sha256'], $sha)) {
 		return false;
 	}
-	return ($now - (int)($rev['time'] ?? 0)) >= 60 * fleet_opt('backup_quiet');
+	$quiet = 60 * fleet_opt('backup_quiet');
+	/* The firewall reports its own times, so the time of the last backup here counts too. */
+	if (($latest !== null) && (($now - (int)$latest['time']) < $quiet)) {
+		return false;
+	}
+	return ($now - (int)($rev['time'] ?? 0)) >= $quiet;
 }
 
 /* pure: where a backup's file lives, relative to FLEET_BACKUP_DIR. */
@@ -150,6 +155,10 @@ function fleet_backup_store(array $box, string $xml, string $reason, string $who
 	$path = FLEET_BACKUP_DIR . '/' . $file;
 	if (!is_dir(dirname($path)) && !@mkdir(dirname($path), 0700, true)) {
 		throw new RuntimeException('The backup directory could not be created.');
+	}
+	$free = @disk_free_space(dirname($path));
+	if (($free !== false) && ($free < 512 * 1048576)) {
+		throw new RuntimeException('The backup was not stored: less than 512 MB is free on the controller.');
 	}
 	$tmp = $path . '.tmp';
 	if (@file_put_contents($tmp, fleet_seal($xml, fleet_master_key()), LOCK_EX) === false) {
