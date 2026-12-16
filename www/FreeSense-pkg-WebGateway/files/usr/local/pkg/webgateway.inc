@@ -482,6 +482,10 @@ function webgateway_render_config($config = null, $directory = WEBGATEWAY_FRAGME
 		'http_access deny !Safe_ports',
 		'http_access deny CONNECT !SSL_ports',
 		'http_access deny !local_clients',
+		/* Services on the loopback address trust every caller; the proxy must not reach them for a client. */
+		'http_access deny manager',
+		'http_access deny to_localhost',
+		'http_access deny to_linklocal',
 	]);
 	[$auth, $auth_acl] = webgateway_auth_config($config, $directory);
 	if ($auth !== '') {
