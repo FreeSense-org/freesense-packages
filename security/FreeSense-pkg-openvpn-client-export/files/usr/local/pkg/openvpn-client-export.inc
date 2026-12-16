@@ -29,12 +29,8 @@ require_once("util.inc");
 require_once("freesense-utils.inc");
 
 global $current_openvpn_version, $current_openvpn_version_rev;
-$current_openvpn_version = "2.6.23";
-$current_openvpn_version_rev = "002";
-
-global $legacy_openvpn_version, $legacy_openvpn_version_rev;
-$legacy_openvpn_version = "2.4.12";
-$legacy_openvpn_version_rev = "601";
+$current_openvpn_version = "2.7.10";
+$current_openvpn_version_rev = "001";
 
 /* Ciphers not supported by legacy clients */
 $legacy_incompatible_ciphers = array("CHACHA20-POLY1305");
@@ -589,17 +585,8 @@ EOF;
 function openvpn_client_export_installer($srvid, $usrid, $crtid, $useaddr, $verifyservercn, $blockoutsidedns, $legacy, $bindmode, $usetoken, $outpass, $p12encryption, $proxy, $advancedoptions, $openvpn_version, $usepkcs11, $pkcs11providers, $pkcs11id, $silent) {
 	global $g, $input_errors;
 	global $current_openvpn_version, $current_openvpn_version_rev;
-	global $legacy_openvpn_version, $legacy_openvpn_version_rev;
 
 	switch ($openvpn_version) {
-		case "Win7":
-			$legacy = true;
-			$client_install_exe = "openvpn-install-{$legacy_openvpn_version}-I{$legacy_openvpn_version_rev}-Win7.exe";
-			break;
-		case "Win10":
-			$legacy = true;
-			$client_install_exe = "openvpn-install-{$legacy_openvpn_version}-I{$legacy_openvpn_version_rev}-Win10.exe";
-			break;
 		case "x86-current":
 			$client_install_exe = "OpenVPN-{$current_openvpn_version}-I{$current_openvpn_version_rev}-x86.msi";
 			break;
@@ -638,10 +625,8 @@ function openvpn_client_export_installer($srvid, $usrid, $crtid, $useaddr, $veri
 
 	exec("/bin/cp {$tempdir}/{$client_install_exe} {$tempdir}/{$installer_filename}");
 
-	/* OpenVPN Win7/Win10 installer stub is 32-bit, but could need to read a 64-bit registry.
-	 * Using the 64-bit-aware openvpn-postinstall works fine even on 32-bit Windows 10.
-	 */
-	if (in_array($openvpn_version, array('Win7', 'Win10', 'x64-current'))) {
+	/* The stub is 32-bit, but has to read the 64-bit registry. */
+	if ($openvpn_version !== 'x86-current') {
 		rename("{$tempdir}/openvpn-postinstall64.exe", "{$tempdir}/openvpn-postinstall.exe");
 	}
 
@@ -699,15 +684,12 @@ function openvpn_client_export_installer($srvid, $usrid, $crtid, $useaddr, $veri
 		$silentargexe = ' /S';
 		$silentargmsi = ' /qn';
 	} else {
-		$silentarg = '';
+		$silentargexe = '';
+		$silentargmsi = '';
 	}
 
-	if ($installer_parts['extension'] == 'exe') {
-		$procchain .= "RunProgram=\"openvpn-install.exe{$silentargexe}\"\n";
-	} else {
-		/* Have to use RunProgram not ExecuteFile since ExecuteFile won't chain with RunProgram */
-		$procchain .= "RunProgram=\"msiexec.exe /i openvpn-install.msi{$silentargmsi} /norestart\"\n";
-	}
+	/* Have to use RunProgram not ExecuteFile since ExecuteFile won't chain with RunProgram */
+	$procchain .= "RunProgram=\"msiexec.exe /i openvpn-install.msi{$silentargmsi} /norestart\"\n";
 
 	$procchain .= "RunProgram=\"openvpn-postinstall.exe{$silentargexe}{$tokenarg}\"\n";
 

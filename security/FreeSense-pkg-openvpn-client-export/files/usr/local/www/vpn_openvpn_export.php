@@ -30,7 +30,6 @@ require_once("certs.inc");
 require_once("classes/Form.class.php");
 
 global $current_openvpn_version, $current_openvpn_version_rev;
-global $legacy_openvpn_version, $legacy_openvpn_version_rev;
 global $dyndns_split_domain_types, $p12_encryption_levels;
 
 $a_server = config_get_path('openvpn/openvpn-server', []);
@@ -370,14 +369,6 @@ if (!empty($act)) {
 		$openvpn_version = substr($act, 5);
 		$exp_name = "openvpn-{$exp_name}-install-";
 		switch ($openvpn_version) {
-			case "Win7":
-				$legacy = true;
-				$exp_name .= "{$legacy_openvpn_version}-I{$legacy_openvpn_version_rev}-Win7.exe";
-				break;
-			case "Win10":
-				$legacy = true;
-				$exp_name .= "{$legacy_openvpn_version}-I{$legacy_openvpn_version_rev}-Win10.exe";
-				break;
 			case "x86-current":
 				$exp_name .= "{$current_openvpn_version}-I{$current_openvpn_version_rev}-x86.exe";
 				break;
@@ -842,13 +833,11 @@ unset($item);
 
 $js_flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 $cur_ver = $current_openvpn_version . '-Ix' . $current_openvpn_version_rev;
-$leg_ver = $legacy_openvpn_version . '-Ix' . $legacy_openvpn_version_rev;
 /* [label, version note, [[act, label], ...], certificate-only (server_tls)] — same order as before */
 $export_groups = array(
 	array(gettext('Inline configuration'), '', array(array('confinline', gettext('Most clients')), array('confinlinedroid', gettext('Android')), array('confinlineconnect', gettext('OpenVPN Connect (iOS/Android)'))), false),
 	array(gettext('Bundled configuration'), '', array(array('confzip', gettext('Archive')), array('conf', gettext('Config file only'))), false),
 	array(gettext('Windows installer'), $cur_ver, array(array('inst-x64-current', gettext('64-bit')), array('inst-x86-current', gettext('32-bit'))), false),
-	array(gettext('Legacy Windows installer'), $leg_ver, array(array('inst-Win10', gettext('10/2016/2019')), array('inst-Win7', gettext('7/8/8.1/2012r2'))), false),
 	array(gettext('Viscosity (macOS and Windows)'), '', array(array('visc', gettext('Viscosity bundle')), array('confinlinevisc', gettext('Viscosity inline config'))), false),
 	array(gettext('Yealink SIP handsets'), '', array(array('conf_yealink_t28', 'T28'), array('conf_yealink_t38g', 'T38G (1)'), array('conf_yealink_t38g2', 'T38G (2) / V83')), true),
 	array(gettext('Snom SIP handsets'), '', array(array('conf_snom', 'SNOM')), true),
