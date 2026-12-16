@@ -47,14 +47,26 @@ function netsnmp_install_command() {
 			'username' => 'manager',
 			'snmpv3_type' => 'user',
 			'description' => 'manager',
-			'rorwuser' => 'rwuser',
+			'rorwuser' => 'rouser',
 			'baseoid' => '',
 			'authtype' => 'SHA',
 			'password' => $temp_password,
 			'privacyprotocol' => 'AES',
 			'passphrase' => $temp_password,
-			'minseclevusm' => 'noauth'
+			'minseclevusm' => 'auth'
 		));
+	}
+
+	/* Older versions created this account with write access and without asking for its password. */
+	foreach (config_get_path('installedpackages/netsnmpusers/config', []) as $idx => $user) {
+		if (($user['username'] != 'manager') || ($user['minseclevusm'] != 'noauth')) {
+			continue;
+		}
+		config_set_path("installedpackages/netsnmpusers/config/{$idx}/minseclevusm", 'auth');
+		/* The password is still the generated one, so nobody has set this account up. */
+		if (preg_match('/^[0-9a-f]{32}$/D', $user['password'])) {
+			config_set_path("installedpackages/netsnmpusers/config/{$idx}/rorwuser", 'rouser');
+		}
 	}
 
 	if (empty(config_get_path('installedpackages/netsnmptrapgen/config/0/iquerysecname'))) {
