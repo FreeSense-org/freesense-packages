@@ -129,7 +129,7 @@ if (isset($_GET['showstatresolvers'])){
 	echo "Resolver statistics:<br/>";
 	$res = haproxy_socket_command("show resolvers globalresolvers");
 	foreach($res as $line){
-		echo "<br/>".print_r($line,true);
+		echo "<br/>" . htmlspecialchars(print_r($line, true));
 	}
 	echo "</td>";
 } elseif (isset($_GET['showsticktablecontent']) &&
@@ -139,7 +139,7 @@ if (isset($_GET['showstatresolvers'])){
 	echo "Contents of the sticktable: " . htmlspecialchars($sticktablename) . "<br/>";
 	$res = haproxy_socket_command("show table {$sticktablename}");
 	foreach($res as $line){
-		echo "<br/>".print_r($line,true);
+		echo "<br/>" . htmlspecialchars(print_r($line, true));
 	}
 	echo "</td>";
 } else {
@@ -177,10 +177,10 @@ if (isset($_GET['showstatresolvers'])){
 			<? $tables = haproxy_get_tables();
 			foreach($tables as $key => $table) { ?>
 			<tr>
-				<td class="listlr"><a href="/haproxy/haproxy_stats.php?showsticktablecontent=<?=$key;?>"><?=$key;?></td>
-				<td class="listr"><?=$table['type'];?></td>
-				<td class="listr"><?=$table['size'];?></td>
-				<td class="listr"><?=$table['used'];?></td>
+				<td class="listlr"><a href="/haproxy/haproxy_stats.php?showsticktablecontent=<?=urlencode($key);?>"><?=htmlspecialchars($key);?></a></td>
+				<td class="listr"><?=htmlspecialchars($table['type']);?></td>
+				<td class="listr"><?=htmlspecialchars($table['size']);?></td>
+				<td class="listr"><?=htmlspecialchars($table['used']);?></td>
 			</tr>
 			<? } ?>
 			</tbody>
