@@ -89,7 +89,7 @@ $ab_pending = fleet_enroll_handle('POST', '/fleet/join/abort', $parsed['token_se
 $ab_bad = fleet_enroll_handle('POST', '/fleet/join/abort', str_repeat('Z', 43), array('enrollment_id' => 'e-aaaaaaaaaaaaaaaaaaaa'), '198.51.100.7', $clock, $ctx);
 check($ab_joined[1]['state'] === 'joined' && $ab_pending[1]['state'] === 'aborted' && $ab_bad[0] === 401 &&
     fleet_db()->query("SELECT state FROM enrollments WHERE id = 'e-aaaaaaaaaaaaaaaaaaaa'")->fetchColumn() === 'aborted', 'a firewall that gives up aborts its pending request; a joined one stays joined; a wrong secret is refused');
-check($again[0] === 200 && $again[1]['node_id'] === $box['node_id'] && $wrong[0] === 403 && count($joined) === 1, 'a retried completion gets the same answer, once; a wrong key gets nothing');
+check($again[0] === 200 && $again[1]['node_id'] === $box['node_id'] && $wrong[0] === 403 && (count(array_unique(array_column($joined, 'overlay'))) === 1) && ((int)fleet_db()->query('SELECT COUNT(*) FROM boxes')->fetchColumn() === 1), 'a retried completion gets the same answer for the same firewall; a wrong key gets nothing');
 check(in_array("approval:wait:{$enr['code']}", $ev, true), 'the box and the controller show the same code');
 check(fleet_db()->query("SELECT state FROM invitations WHERE token_id = '{$tid}'")->fetchColumn() === 'used' &&
     fleet_db()->query("SELECT okm FROM invitations WHERE token_id = '{$tid}'")->fetchColumn() === '', 'the invitation is used up and its key material deleted');

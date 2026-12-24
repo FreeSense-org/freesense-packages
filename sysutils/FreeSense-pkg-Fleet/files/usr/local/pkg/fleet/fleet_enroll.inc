@@ -440,18 +440,37 @@ function fleet_enroll_decide(string $id, bool $approve, string $who, int $now): 
 	return true;
 }
 
+/*
+ * The firewall finishes its join. It repeats this request for some minutes while it gets no answer, so two can arrive at
+ * once: everything is decided under one write lock, and every repeat gets the same answer.
+ */
 function fleet_enroll_complete(array $body, string $bearer, int $now, array $ctx): array {
+	$box = null;
+	$reply = fleet_transaction(function () use ($body, $bearer, $now, $ctx, &$box): array {
+		return fleet_enroll_complete_locked($body, $bearer, $now, $ctx, $box);
+	});
+	if ($box !== null) {
+		$ctx['on_joined']($box);
+	}
+	return $reply;
+}
+
+/* Under the write lock; $box is set to the firewall whose tunnel peer is to be added. */
+function fleet_enroll_complete_locked(array $body, string $bearer, int $now, array $ctx, ?array &$box): array {
 	$e = fleet_enroll_get((string)($body['enrollment_id'] ?? ''), $bearer, $now);
 	$api_key = (string)($body['api_key'] ?? '');
 	if ($e['state'] === 'joined') {
 		/* A retry after a lost answer: the same key gets the same answer; anyone else gets nothing. */
-		$st = fleet_db()->prepare('SELECT i.*, b.node_id AS bnode, b.api_key AS bkey, b.overlay AS boverlay, b.role AS brole FROM invitations i JOIN boxes b ON b.node_id = i.node_id WHERE i.token_id = ?');
+		$st = fleet_db()->prepare('SELECT i.*, b.node_id AS bnode, b.api_key AS bkey, b.overlay AS boverlay, b.role AS brole, b.wg_pub AS bwg, b.last_seen AS bseen FROM invitations i JOIN boxes b ON b.node_id = i.node_id WHERE i.token_id = ?');
 		$st->execute(array($e['token_id']));
 		$row = $st->fetch();
 		if (!$row || ($api_key === '') || !hash_equals((string)fleet_unseal((string)$row['bkey'], fleet_master_key()), $api_key)) {
 			return fleet_enroll_error(403, 'bad_proof', 'The completion proof is wrong.');
 		}
-		return array(200, fleet_enroll_joined_reply($row, array('node_id' => $row['bnode'], 'overlay' => $row['boverlay'], 'role' => $row['brole']), $ctx));
+		$known = array('node_id' => $row['bnode'], 'overlay' => $row['boverlay'], 'role' => $row['brole'], 'wg_pub' => $row['bwg']);
+		/* Adding its peer again does no harm, and helps when the first request died before it got there. */
+		$box = ($row['bseen'] === null) ? $known : null;
+		return array(200, fleet_enroll_joined_reply($row, $known, $ctx));
 	}
 	if ($e['state'] !== 'approved') {
 		return fleet_enroll_error(409, 'not_approved', 'This box has not been approved.');
@@ -464,42 +483,34 @@ function fleet_enroll_complete(array $body, string $bearer, int $now, array $ctx
 		return fleet_enroll_error(403, 'bad_proof', 'The completion proof is wrong.');
 	}
 	$db = fleet_db();
-	$db->exec('BEGIN IMMEDIATE');
-	try {
-		/* A tunnel address is never given out twice, also not after its firewall was removed. */
-		$host = max(FLEET_FIRST_HOST, (int)$db->query('SELECT COALESCE(MAX(host_no), 0) + 1 FROM boxes')->fetchColumn(), (int)fleet_setting('host_next', '0'));
-		fleet_setting_set('host_next', (string)($host + 1));
-		$prefix = (string)fleet_setting('overlay_prefix');
-		$node_id = 'node-' . bin2hex(random_bytes(8));
-		$inventory = json_decode((string)$e['inventory'], true) ?: array();
-		$box = array('node_id' => $node_id, 'name' => (string)($inventory['hostname'] ?? $inv['label']), 'label' => $inv['label'],
-		    'host_no' => $host, 'overlay' => fleet_overlay_host($prefix, $host), 'wg_pub' => $e['node_wg_pub'], 'role' => $inv['role']);
-		$db->prepare('INSERT INTO boxes (node_id, name, label, host_no, overlay, wg_pub, api_key, cert_sha256, role, joined, via) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-		    ->execute(array($node_id, $box['name'], $box['label'], $host, $box['overlay'], $box['wg_pub'], fleet_seal($api_key, fleet_master_key()),
-		    $cert, $box['role'], $now, (string)($inv['via'] ?? '')));
-		/* The key material stays until the firewall answers its first check: until then its join can still be undone (fleet_enroll_abort()). */
-		$db->prepare("UPDATE invitations SET state = 'used', node_id = ? WHERE token_id = ?")->execute(array($node_id, $inv['token_id']));
-		/* The invitation's naming group: the firewall joins it and takes its name. */
-		if ((int)($inv['group_id'] ?? 0) > 0) {
-			$db->prepare('INSERT OR IGNORE INTO box_groups (node_id, group_id) VALUES (?, ?)')->execute(array($node_id, (int)$inv['group_id']));
-		}
-		if ((string)($inv['hostname'] ?? '') !== '') {
-			$db->prepare('UPDATE boxes SET name = ? WHERE node_id = ?')->execute(array($inv['hostname'] . ((($inv['domain'] ?? '') !== '') ? '.' . $inv['domain'] : ''), $node_id));
-		}
-		/* Invited over Tailscale or direct: the API moves to that path by itself once the firewall answers there; the tunnel stays as the fallback. */
-		if (($inv['via'] ?? '') === 'tailscale') {
-			$db->prepare("UPDATE boxes SET conn_method = 'tailscale', conn_iface = 'tailscale', conn_auto = 1 WHERE node_id = ?")->execute(array($node_id));
-		} elseif ((($inv['via'] ?? '') === 'direct') && fleet_conn_iface_ok((string)($inv['via_iface'] ?? ''))) {
-			$db->prepare("UPDATE boxes SET conn_method = 'direct', conn_iface = ?, conn_auto = 1 WHERE node_id = ?")->execute(array($inv['via_iface'], $node_id));
-		}
-		$db->prepare("UPDATE enrollments SET state = 'joined' WHERE id = ?")->execute(array($e['id']));
-		$db->exec('COMMIT');
-	} catch (Throwable $t) {
-		$db->exec('ROLLBACK');
-		throw $t;
+	/* A tunnel address is never given out twice, also not after its firewall was removed. */
+	$host = max(FLEET_FIRST_HOST, (int)$db->query('SELECT COALESCE(MAX(host_no), 0) + 1 FROM boxes')->fetchColumn(), (int)fleet_setting('host_next', '0'));
+	fleet_setting_set('host_next', (string)($host + 1));
+	$prefix = (string)fleet_setting('overlay_prefix');
+	$node_id = 'node-' . bin2hex(random_bytes(8));
+	$inventory = json_decode((string)$e['inventory'], true) ?: array();
+	$box = array('node_id' => $node_id, 'name' => (string)($inventory['hostname'] ?? $inv['label']), 'label' => $inv['label'],
+	    'host_no' => $host, 'overlay' => fleet_overlay_host($prefix, $host), 'wg_pub' => $e['node_wg_pub'], 'role' => $inv['role']);
+	$db->prepare('INSERT INTO boxes (node_id, name, label, host_no, overlay, wg_pub, api_key, cert_sha256, role, joined, via) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+	    ->execute(array($node_id, $box['name'], $box['label'], $host, $box['overlay'], $box['wg_pub'], fleet_seal($api_key, fleet_master_key()),
+	    $cert, $box['role'], $now, (string)($inv['via'] ?? '')));
+	/* The key material stays until the firewall answers its first check: until then its join can still be undone (fleet_enroll_abort()). */
+	$db->prepare("UPDATE invitations SET state = 'used', node_id = ? WHERE token_id = ?")->execute(array($node_id, $inv['token_id']));
+	/* The invitation's naming group: the firewall joins it and takes its name. */
+	if ((int)($inv['group_id'] ?? 0) > 0) {
+		$db->prepare('INSERT OR IGNORE INTO box_groups (node_id, group_id) VALUES (?, ?)')->execute(array($node_id, (int)$inv['group_id']));
 	}
+	if ((string)($inv['hostname'] ?? '') !== '') {
+		$db->prepare('UPDATE boxes SET name = ? WHERE node_id = ?')->execute(array($inv['hostname'] . ((($inv['domain'] ?? '') !== '') ? '.' . $inv['domain'] : ''), $node_id));
+	}
+	/* Invited over Tailscale or direct: the API moves to that path by itself once the firewall answers there; the tunnel stays as the fallback. */
+	if (($inv['via'] ?? '') === 'tailscale') {
+		$db->prepare("UPDATE boxes SET conn_method = 'tailscale', conn_iface = 'tailscale', conn_auto = 1 WHERE node_id = ?")->execute(array($node_id));
+	} elseif ((($inv['via'] ?? '') === 'direct') && fleet_conn_iface_ok((string)($inv['via_iface'] ?? ''))) {
+		$db->prepare("UPDATE boxes SET conn_method = 'direct', conn_iface = ?, conn_auto = 1 WHERE node_id = ?")->execute(array($inv['via_iface'], $node_id));
+	}
+	$db->prepare("UPDATE enrollments SET state = 'joined' WHERE id = ?")->execute(array($e['id']));
 	fleet_audit('enrollment', 'joined', "{$node_id} ({$box['label']}) at {$box['overlay']}");
-	$ctx['on_joined']($box);
 	return array(200, fleet_enroll_joined_reply($inv, $box, $ctx));
 }
 

@@ -371,6 +371,8 @@ function fleet_standby_endpoints_tick(?callable $ask = null, float $budget = 40.
 	$ts = $ts ?? (string)fleet_setting('ts_address', '');
 	$tailnet = ($ts === '') ? '' : fleet_hostport($ts, fleet_ctl_settings()['wg_port']);
 	$standby = fleet_standby_peer_endpoint();
+	/* Tailscale is set up here but has not said its address yet. */
+	$ts_wait = ($tailnet === '') && (fleet_ctl_point(fleet_ctl_settings(), 'tailscale') !== null) && is_executable('/usr/local/bin/tailscale');
 	$epoch = fleet_ctl_epoch();
 	$start = microtime(true);
 	foreach (fleet_db()->query("SELECT * FROM boxes WHERE state = 'online'")->fetchAll() as $box) {
@@ -378,7 +380,8 @@ function fleet_standby_endpoints_tick(?callable $ask = null, float $budget = 40.
 			break;
 		}
 		$want = fleet_standby_box_endpoints((string)$box['via'], $own, $tailnet, $standby);
-		if (empty($want)) {
+		/* A firewall moves to the first of the list when the one it uses is not in it: never send one that joined over Tailscale a list without the tailnet. */
+		if (empty($want) || ($ts_wait && ((string)$box['via'] === 'tailscale'))) {
 			continue;
 		}
 		/* One firewall that times out must not stop the rest (or the poll's other stages). */
