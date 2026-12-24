@@ -167,11 +167,18 @@ function fleet_update_info(array $box): ?array {
 
 /* Ask the box about updates now (refresh: make it check its repository again) and keep the answer. */
 function fleet_update_check(array $box, bool $refresh = false): array {
-	try {
-		list($code, $json) = fleet_box_call($box, 'GET', '/api/v1/system/version' . ($refresh ? '?refresh=true' : ''));
-	} catch (RuntimeException $e) {
-		$code = 0;
-		$json = array('error' => array('message' => $e->getMessage()));
+	/*
+	 * The first check after a release loads the whole package catalogue, which can outlast the call. The firewall
+	 * finishes it anyway, so a second question gets the answer; without it a rollout would leave the firewall out.
+	 */
+	foreach ($refresh ? array('?refresh=true', '') : array('') as $query) {
+		try {
+			list($code, $json) = fleet_box_call($box, 'GET', '/api/v1/system/version' . $query);
+			break;
+		} catch (RuntimeException $e) {
+			$code = 0;
+			$json = array('error' => array('message' => $e->getMessage()));
+		}
 	}
 	$info = fleet_update_info_from((int)$code, (array)$json, time());
 	fleet_db()->prepare('UPDATE boxes SET update_info = ? WHERE node_id = ?')->execute(array(json_encode($info), $box['node_id']));
