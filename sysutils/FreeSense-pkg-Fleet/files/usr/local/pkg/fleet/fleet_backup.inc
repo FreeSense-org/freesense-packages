@@ -243,6 +243,38 @@ function fleet_confirm_keep(array $box, string $id): array {
 	return array((($code === 409) && in_array($json['error']['code'] ?? '', array('reverted', 'reverting'), true)) ? 'reverted' : '', $why);
 }
 
+/*
+ * Have a firewall put the snapshot of a window back now. Returns 'reverted'; 'confirmed' when the change was kept
+ * after all; '' when it did not say: it then puts the snapshot back at the deadline.
+ */
+function fleet_confirm_cancel(array $box, string $id, ?callable $sleep = null): string {
+	for ($try = 1; $try <= 3; $try++) {
+		try {
+			list($code, $json) = fleet_box_call($box, 'DELETE', '/api/v1/management/commit-confirm/' . rawurlencode($id));
+		} catch (RuntimeException $e) {
+			$code = 0;
+			$json = array();
+		}
+		if (($code >= 200) && ($code < 300)) {
+			return 'reverted';
+		}
+		if (($code === 409) && (($json['error']['code'] ?? '') === 'confirmed')) {
+			return 'confirmed';
+		}
+		if (!in_array($code, array(0, 503), true)) {
+			break;
+		}
+		($sleep ?? 'sleep')(3);
+	}
+	return '';
+}
+
+/* pure: what became of a change that failed, for the end of its error message. $result: fleet_confirm_cancel()'s. */
+function fleet_confirm_cancel_text(string $result): string {
+	return array('reverted' => 'Rolled back: the firewall has its previous configuration.', 'confirmed' => 'The firewall kept the change: check it there.')[$result] ??
+	    'The firewall did not answer the rollback; it puts its previous configuration back by itself at the deadline.';
+}
+
 /* A box's running configuration, fetched over the tunnel. */
 function fleet_backup_fetch(array $box): string {
 	list($code, , $raw) = fleet_box_call($box, 'GET', '/api/v1/config/revisions/current');
@@ -356,8 +388,15 @@ function fleet_backup_restore(array $box, array $row, string $who, ?callable $sl
 	}
 	$step('Sending the configuration', 45);
 	try {
-		list($code, $json) = fleet_box_call($box, 'POST', '/api/v1/management/restore',
-		    array('config' => $xml, 'commit_confirm' => $id, 'description' => "Restored from the Fleet backup of {$when} by {$who}"));
+		/* 503: busy for a moment and nothing was done. A lost answer is another matter: that restore is never sent twice. */
+		for ($try = 1; $try <= 5; $try++) {
+			list($code, $json) = fleet_box_call($box, 'POST', '/api/v1/management/restore',
+			    array('config' => $xml, 'commit_confirm' => $id, 'description' => "Restored from the Fleet backup of {$when} by {$who}"));
+			if ($code !== 503) {
+				break;
+			}
+			$sleep(3);
+		}
 	} catch (Throwable $e) {
 		/*
 		 * The answer was lost: the restore may have been applied. It is not confirmed (nothing says it is healthy), so
@@ -369,11 +408,8 @@ function fleet_backup_restore(array $box, array $row, string $who, ?callable $sl
 		throw new RuntimeException($text);
 	}
 	if ($code !== 200) {
-		/* Nothing was restored; close the window (the snapshot is the running configuration). */
-		try {
-			fleet_box_call($box, 'DELETE', '/api/v1/management/commit-confirm/' . rawurlencode($id));
-		} catch (RuntimeException $e) {
-		}
+		/* Nothing was restored (409 reverted: the window ended before it could be); close the window (the snapshot is the running configuration). */
+		fleet_confirm_cancel($box, $id, $sleep);
 		fleet_audit($who, 'restore_failed', "{$box['node_id']} ({$box['label']}): " . fleet_box_error($code, $json));
 		throw new RuntimeException('The box refused the restore: ' . fleet_box_error($code, $json));
 	}

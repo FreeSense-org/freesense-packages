@@ -501,13 +501,10 @@ function fleet_tlist_apply_box(array $t, array $box, string $who, ?callable $pro
 	}
 	if (!empty($errors)) {
 		/* Put the snapshot back at once; if even that fails, the firewall does it at the deadline. */
-		try {
-			fleet_box_call($box, 'DELETE', '/api/v1/management/commit-confirm/' . rawurlencode($cid));
-		} catch (Throwable $e) {
-		}
-		fleet_template_state_set((int)$t['id'], $box['node_id'], $hash, 'failed', implode('; ', $errors) . ' (rolled back)');
-		fleet_audit($who, 'template', "{$t['name']} on {$box['label']}: " . implode('; ', $errors) . '; rolled back');
-		throw new RuntimeException(rtrim(implode('; ', $errors), '.') . '. Rolled back: the firewall has its previous rules.');
+		$err = rtrim(implode('; ', $errors), '.') . '. ' . fleet_confirm_cancel_text(fleet_confirm_cancel($box, $cid));
+		fleet_template_state_set((int)$t['id'], $box['node_id'], $hash, 'failed', $err);
+		fleet_audit($who, 'template', "{$t['name']} on {$box['label']}: {$err}");
+		throw new RuntimeException($err);
 	}
 	$say('Checking Fleet still reaches the firewall', 85);
 	$ok = false;

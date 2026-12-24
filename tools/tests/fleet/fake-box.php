@@ -58,6 +58,26 @@ while (true) {
 			$out = array('data' => array('confirmed' => true));
 		}
 	}
+	if (preg_match('#^/api/v1/management/commit-confirm/([^/]+)$#', $path) && ($method === 'DELETE')) {
+		$name = 'cancel';
+		if (!empty($st['kept'])) {
+			$code = 409;
+			$out = array('error' => array('code' => 'confirmed', 'message' => 'The change was confirmed, so it stays.'));
+		} else {
+			$out = array('data' => array('reverted' => true));
+		}
+	}
+	/* "busy": these answer 503 once. */
+	$busy = array_search(($path === '/api/v1/management/restore') ? 'restore' : $name, (array)($st['busy'] ?? array()), true);
+	if ($busy !== false) {
+		unset($st['busy'][$busy]);
+		$code = 503;
+		$out = array('error' => array('code' => 'busy', 'message' => 'Busy.'));
+	}
+	if (($path === '/api/v1/management/restore') && !empty($st['ended'])) {
+		$code = 409;
+		$out = array('error' => array('code' => 'reverted', 'message' => 'The change window ended before the configuration was restored; nothing was changed.'));
+	}
 	$drop = array_search($name, (array)($st['drop'] ?? array()), true);
 	if (($name !== '') && ($drop !== false)) {
 		unset($st['drop'][$drop]);
