@@ -106,7 +106,7 @@ function fleet_access_from(array $j): array {
 
 /*
  * pure: the allowed addresses with where each comes from: cidr =>
- * reason. $seen: node label => address firewalls connect from; $invites:
+ * reason. $seen: {label, ip} of the addresses firewalls connect from; $invites:
  * {ip, label, expires}; $extra: cidr => reason (the standby).
  */
 function fleet_access_allowed(array $acc, array $seen, array $invites, array $extra, int $now): array {
@@ -115,7 +115,7 @@ function fleet_access_allowed(array $acc, array $seen, array $invites, array $ex
 		$out[$e['cidr']] = ($e['note'] !== '') ? $e['note'] : 'Added by hand';
 	}
 	if ($acc['firewalls']) {
-		foreach ($seen as $label => $ip) {
+		foreach ($seen as list($label, $ip)) {
 			if ((fleet_access_cidr($ip) !== null) && !isset($out[$ip])) {
 				$out[$ip] = "Firewall {$label}";
 			}
@@ -315,7 +315,8 @@ function fleet_access_allowed_now(int $now): array {
 	}
 	foreach (fleet_access_json('access_seen') as $node => $ip) {
 		if (isset($labels[$node])) {
-			$seen[$labels[$node]] = $ip;
+			/* A list, not a map by name: two firewalls can have the same name. */
+			$seen[] = array((string)$labels[$node], (string)$ip);
 		}
 	}
 	$extra = array();
@@ -399,6 +400,16 @@ function fleet_access_invite_ip(string $token_id, string $ip, string $label, int
 	fleet_setting_set('access_invites', json_encode($inv));
 	fleet_access_reload();
 	return null;
+}
+
+/* An invitation is over (revoked, burned, replaced): the address given with it is not allowed any more. */
+function fleet_access_invite_forget(string $token_id): void {
+	$inv = fleet_access_json('access_invites');
+	if (isset($inv[$token_id])) {
+		unset($inv[$token_id]);
+		fleet_setting_set('access_invites', json_encode($inv, JSON_FORCE_OBJECT));
+		fleet_access_reload();
+	}
 }
 
 /*

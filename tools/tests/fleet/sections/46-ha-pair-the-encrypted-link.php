@@ -103,10 +103,10 @@ $acd = fleet_access_from(array());
 check(($acd['enroll'] === 'any') && ($acd['tunnel'] === 'any') && $acd['firewalls'] && $acd['block'] && ($acd['block_after'] === 5) && ($acd['block_minutes'] === 60),
     'access defaults: open as before, firewalls allowed automatically, wrong keys blocked after 5 for an hour');
 $acl = fleet_access_from(array('enroll' => 'list', 'entries' => array(array('cidr' => '198.51.100.0/24', 'note' => 'Office'), array('cidr' => 'bad'))));
-$alw = fleet_access_allowed($acl, array('Shop' => '203.0.113.9'), array(array('ip' => '192.0.2.4', 'label' => 'New', 'expires' => 2000), array('ip' => '192.0.2.5', 'label' => 'Old', 'expires' => 500)),
+$alw = fleet_access_allowed($acl, array(array('Shop', '203.0.113.9')), array(array('ip' => '192.0.2.4', 'label' => 'New', 'expires' => 2000), array('ip' => '192.0.2.5', 'label' => 'Old', 'expires' => 500)),
     array('192.0.2.200' => 'Standby controller'), 1000);
 check(($alw === array('198.51.100.0/24' => 'Office', '203.0.113.9' => 'Firewall Shop', '192.0.2.4' => 'Invitation New', '192.0.2.200' => 'Standby controller')) &&
-    !isset(fleet_access_allowed(array('firewalls' => false) + $acl, array('Shop' => '203.0.113.9'), array(), array(), 1000)['203.0.113.9']),
+    !isset(fleet_access_allowed(array('firewalls' => false) + $acl, array(array('Shop', '203.0.113.9')), array(), array(), 1000)['203.0.113.9']),
     'the allowed list: entries, firewalls\' addresses, open invitations and the standby (an expired invitation is gone)');
 $ars = array('enable' => true, 'enroll_port' => 8443, 'wg_port' => 51830);
 $ars = fleet_ctl_settings_from(array('enable' => 'on'));
