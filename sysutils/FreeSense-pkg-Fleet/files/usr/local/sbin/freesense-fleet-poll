@@ -99,6 +99,7 @@ do {
 	if ($first) {
 		/* Operations nothing is running any more fail instead of staying "running" for ever. */
 		fleet_poll_stage('reaper', function () { fleet_ops_reap(time()); });
+		fleet_poll_stage('enroll_watch', function () { fleet_ctl_enroll_watch(); });
 		/* Rollouts move on once a minute: the next firewall when its ring's window is open. */
 		fleet_poll_stage('rollouts', function () { fleet_rollouts_tick(time()); });
 		fleet_poll_stage('conn_auto', function () { fleet_conn_auto_tick(); });

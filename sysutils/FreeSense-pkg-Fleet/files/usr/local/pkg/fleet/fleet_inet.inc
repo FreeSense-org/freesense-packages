@@ -378,21 +378,21 @@ function fleet_inet_rollup(int $now): void {
 		$k = $r['node_id'] . "\n" . $r['gw'] . "\n" . (intdiv((int)$r['time'], 3600) * 3600);
 		$hours[$k][] = $r;
 	}
-	$db->exec('BEGIN IMMEDIATE');
-	$ins = $db->prepare('INSERT INTO gw_hourly (node_id, time, gw, is_default, n, delay_ms, delay_max, stddev_ms, loss_pct, loss_max, down_n, flaps, loss_n)
-	    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-	$avg = function (array $v) { $v = array_filter($v, 'is_numeric'); return empty($v) ? null : array_sum($v) / count($v); };
-	foreach ($hours as $k => $rows) {
-		list($node, $gw, $t) = explode("\n", $k);
-		$ins->execute(array($node, (int)$t, $gw, max(array_column($rows, 'is_default')), count($rows), $avg(array_column($rows, 'delay_ms')),
-		    max(array_map('floatval', array_column($rows, 'delay_ms'))), $avg(array_column($rows, 'stddev_ms')), $avg(array_column($rows, 'loss_pct')),
-		    max(array_map('floatval', array_column($rows, 'loss_pct'))), count(array_keys(array_column($rows, 'state'), 'down', true)),
-		    fleet_inet_flaps(array_column($rows, 'state')), count(array_filter(array_column($rows, 'loss_pct'), function ($l) { return (float)$l > 0; }))));
-	}
-	$db->prepare('DELETE FROM gw_samples WHERE time < ?')->execute(array($cut));
-	$db->prepare('DELETE FROM gw_hourly WHERE time < ?')->execute(array($now - FLEET_SAMPLES_KEEP));
-	$db->prepare('DELETE FROM inet_log WHERE time < ?')->execute(array($now - FLEET_SAMPLES_KEEP));
-	$db->exec('COMMIT');
+	fleet_transaction(function () use ($db, $hours, $cut, $now): void {
+		$ins = $db->prepare('INSERT INTO gw_hourly (node_id, time, gw, is_default, n, delay_ms, delay_max, stddev_ms, loss_pct, loss_max, down_n, flaps, loss_n)
+		    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+		$avg = function (array $v) { $v = array_filter($v, 'is_numeric'); return empty($v) ? null : array_sum($v) / count($v); };
+		foreach ($hours as $k => $rows) {
+			list($node, $gw, $t) = explode("\n", $k);
+			$ins->execute(array($node, (int)$t, $gw, max(array_column($rows, 'is_default')), count($rows), $avg(array_column($rows, 'delay_ms')),
+			    max(array_map('floatval', array_column($rows, 'delay_ms'))), $avg(array_column($rows, 'stddev_ms')), $avg(array_column($rows, 'loss_pct')),
+			    max(array_map('floatval', array_column($rows, 'loss_pct'))), count(array_keys(array_column($rows, 'state'), 'down', true)),
+			    fleet_inet_flaps(array_column($rows, 'state')), count(array_filter(array_column($rows, 'loss_pct'), function ($l) { return (float)$l > 0; }))));
+		}
+		$db->prepare('DELETE FROM gw_samples WHERE time < ?')->execute(array($cut));
+		$db->prepare('DELETE FROM gw_hourly WHERE time < ?')->execute(array($now - FLEET_SAMPLES_KEEP));
+		$db->prepare('DELETE FROM inet_log WHERE time < ?')->execute(array($now - FLEET_SAMPLES_KEEP));
+	});
 }
 
 /* ------------------------------------------------------------------ */

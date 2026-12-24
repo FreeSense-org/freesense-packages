@@ -164,14 +164,14 @@ function fleet_samples_rollup(int $now): void {
 	$q->execute(array($cut));
 	$rows = $q->fetchAll();
 	$q->closeCursor();
-	$db->exec('BEGIN IMMEDIATE');
-	$ins = $db->prepare('INSERT INTO samples_hourly (node_id, time, n, cpu, cpu_max, mem, states, states_max, temp, rx_bps, tx_bps) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-	foreach (fleet_samples_hourly($rows) as $h) {
-		$ins->execute(array($h['node_id'], $h['time'], $h['n'], $h['cpu'], $h['cpu_max'], $h['mem'], $h['states'], $h['states_max'], $h['temp'], $h['rx_bps'], $h['tx_bps']));
-	}
-	$db->prepare('DELETE FROM samples WHERE time < ?')->execute(array($cut));
-	$db->prepare('DELETE FROM samples_hourly WHERE time < ?')->execute(array($now - FLEET_SAMPLES_KEEP));
-	$db->exec('COMMIT');
+	fleet_transaction(function () use ($db, $rows, $cut, $now): void {
+		$ins = $db->prepare('INSERT INTO samples_hourly (node_id, time, n, cpu, cpu_max, mem, states, states_max, temp, rx_bps, tx_bps) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+		foreach (fleet_samples_hourly($rows) as $h) {
+			$ins->execute(array($h['node_id'], $h['time'], $h['n'], $h['cpu'], $h['cpu_max'], $h['mem'], $h['states'], $h['states_max'], $h['temp'], $h['rx_bps'], $h['tx_bps']));
+		}
+		$db->prepare('DELETE FROM samples WHERE time < ?')->execute(array($cut));
+		$db->prepare('DELETE FROM samples_hourly WHERE time < ?')->execute(array($now - FLEET_SAMPLES_KEEP));
+	});
 }
 
 /*

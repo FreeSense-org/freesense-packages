@@ -577,6 +577,44 @@ function fleet_ctl_enroll_stop(): void {
 	}
 }
 
+/* Is the process of a pid file alive? */
+function fleet_ctl_pid_alive(string $file): bool {
+	$pid = is_file($file) ? (int)trim((string)file_get_contents($file)) : 0;
+	return ($pid > 0) && (posix_kill($pid, 0) || (posix_get_last_error() === 1));
+}
+
+/* pure: what the enrollment endpoint lacks, from which of its two processes run: '' when both do. */
+function fleet_ctl_enroll_missing(bool $web, bool $php): string {
+	return ($web && $php) ? '' : ((!$web && !$php) ? gettext('not running') : ($web ? gettext('its PHP process stopped') : gettext('its web server stopped')));
+}
+
+/* The minute poll: start the enrollment endpoint again when a part of it died. Nothing to do before any connection point has an address. */
+function fleet_ctl_enroll_watch(): void {
+	$s = fleet_ctl_settings();
+	$missing = fleet_ctl_enroll_missing(fleet_ctl_pid_alive(FLEET_ENROLL_PID), fleet_ctl_pid_alive(FLEET_ENROLL_FPM_PID));
+	if (($missing === '') || empty(fleet_ctl_listen_binds($s))) {
+		return;
+	}
+	$err = fleet_ctl_enroll_start($s);
+	logger(LOG_WARNING, localize_text('FreeSense Fleet: the enrollment endpoint was started again (%s)%s', $missing, ($err === null) ? '' : ": {$err}"));
+	if ($err !== null) {
+		throw new RuntimeException("The enrollment endpoint did not start: {$err}");
+	}
+}
+
+/* The errors of the poll's stages in the last 24 hours: stage => array(time, text), newest first. */
+function fleet_poll_errors(int $now): array {
+	$out = array();
+	foreach (fleet_db()->query("SELECT name, value FROM settings WHERE name LIKE 'poll_error_%'")->fetchAll() as $r) {
+		$e = json_decode((string)$r['value'], true) ?: array();
+		if (($now - (int)($e['time'] ?? 0)) < 86400) {
+			$out[substr((string)$r['name'], strlen('poll_error_'))] = array((int)$e['time'], (string)($e['text'] ?? ''));
+		}
+	}
+	uasort($out, function ($a, $b) { return $b[0] <=> $a[0]; });
+	return $out;
+}
+
 /*
  * The self-check: everything firewalls need to reach and trust this
  * controller. Each item: {title, state (pass|warn|block|info), text, fix,
@@ -591,10 +629,10 @@ function fleet_selfcheck(array $s): array {
 		$add(gettext('Controller'), 'block', gettext('Fleet is switched off (Settings > Controller).'));
 		return $out;
 	}
-	$pid = is_file(FLEET_ENROLL_PID) ? (int)trim((string)file_get_contents(FLEET_ENROLL_PID)) : 0;
-	$running = ($pid > 0) && (posix_kill($pid, 0) || (posix_get_last_error() === 1));
+	$missing = fleet_ctl_enroll_missing(fleet_ctl_pid_alive(FLEET_ENROLL_PID), fleet_ctl_pid_alive(FLEET_ENROLL_FPM_PID));
+	$running = ($missing === '');
 	$add(gettext('Enrollment endpoint'), $running ? 'pass' : 'block', $running ? sprintf(gettext('Listening on %s.'), implode(', ', array_map(function ($b) { return fleet_hostport($b[0], $b[1]); }, fleet_ctl_listen_binds($s)))) :
-	    gettext('Not running: firewalls cannot join.'),
+	    sprintf(gettext('Firewalls cannot join: %s. The status poll starts it again within a minute.'), $missing),
 	    $running ? '' : 'restart', gettext('Start it'));
 	$host = $s['public_host'];
 	$resolved = is_ipaddr($host) ? array($host) : (array)@gethostbynamel($host);
@@ -628,6 +666,13 @@ function fleet_selfcheck(array $s): array {
 	}
 	$add(gettext('Tunnel'), ($boxes === 0) ? 'info' : (($recent > 0) ? 'pass' : 'block'), ($boxes === 0) ? gettext('No firewall has joined yet.') :
 	    sprintf(gettext('%1$d of %2$d firewalls spoke over the tunnel in the last 5 minutes.'), $recent, $boxes), (($boxes > 0) && ($recent === 0)) ? 'restart' : '', gettext('Restart the tunnel'));
+	/* The status poll: does it reach every firewall in time, and does every part of it work? */
+	$behind = (int)fleet_db()->query('SELECT COUNT(*) FROM boxes WHERE checked < ' . (time() - 300))->fetchColumn();
+	$add(gettext('Status checks'), ($behind === 0) ? 'pass' : 'warn', ($behind === 0) ? gettext('Every firewall was checked in the last 5 minutes.') :
+	    sprintf(gettext('%d firewalls were not checked in the last 5 minutes, so what Fleet shows for them may be old. Raise "Check at once at most" in Settings > Monitoring.'), $behind));
+	foreach (array_slice(fleet_poll_errors(time()), 0, 5, true) as $stage => list($when, $text)) {
+		$add(sprintf(gettext('Background task "%s"'), $stage), 'warn', sprintf(gettext('Failed at %1$s: %2$s'), date('Y-m-d H:i', $when), $text));
+	}
 	list($tsp, $tsa) = fleet_ts_join_ready();
 	$add(gettext('Tailscale'), empty($tsp) ? 'pass' : 'info', empty($tsp) ? sprintf(gettext('Ready: %s in the tailnet; firewalls can join over Tailscale.'), $tsa) :
 	    gettext('Not set up (optional): ') . implode(' ', array_map('gettext', $tsp)));
