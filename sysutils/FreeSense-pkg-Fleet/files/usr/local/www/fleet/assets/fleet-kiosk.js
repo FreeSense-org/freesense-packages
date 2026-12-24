@@ -526,11 +526,28 @@
 		var cs = getComputedStyle(grid);
 		var cols = cs.gridTemplateColumns.split(' ').length;
 		var gap = parseFloat(cs.rowGap) || 12;
-		var rowH = parseFloat(cs.gridAutoRows) || 115;
+		var rowH = tileHeight();
 		return Math.max(1, cols * Math.max(1, Math.floor((grid.clientHeight + gap) / (rowH + gap))));
 	}
 
-	function drawTiles() {
+	/* The height of a tile with every line this fleet has, measured: it depends on the screen, the style and the font. */
+	function tileHeight() {
+		var has = function (k) { return data.boxes.some(function (b) { return b[k] !== null && b[k] !== undefined && b[k] !== ''; }); };
+		if (!data.boxes.length) { return 115; }
+		var probe = tile(Object.assign({}, data.boxes[0], {
+			state: 'offline', host: has('host') ? 'x' : '', problem: 'x', cpu: (has('cpu') || has('mem')) ? 100 : null, mem: null
+		}));
+		probe.style.position = 'absolute';
+		probe.style.visibility = 'hidden';
+		probe.style.animation = 'none';
+		grid.appendChild(probe);
+		var h = Math.ceil(probe.getBoundingClientRect().height);
+		grid.removeChild(probe);
+		grid.style.setProperty('--k-tile-h', h + 'px');
+		return h;
+	}
+
+	function drawTiles(again) {
 		var per = capacity();
 		var pages = Math.max(1, Math.ceil(data.boxes.length / per));
 		if (page >= pages) { page = 0; }
@@ -538,6 +555,8 @@
 		if (!data.boxes.length) { grid.appendChild(el('p', 'k-empty', 'No firewalls to show.')); }
 		data.boxes.slice(page * per, page * per + per).forEach(function (b) { grid.appendChild(tile(b)); });
 		pager(pages, $('k-pager'), page, data.counts.offline && cfg.hold ? 'held while a firewall is offline' : '');
+		/* the page counter just took some of the room: count once more */
+		if (!again && capacity() < per) { return drawTiles(true); }
 		return pages;
 	}
 
@@ -709,7 +728,7 @@
 		backups: function (p, b) {
 			var s = el('div', 'k-stats');
 			s.appendChild(stat('with a backup', p['with'] + ' / ' + p.total, p['with'] < p.total ? 'warn' : 'ok'));
-			s.appendChild(stat('oldest newest backup', p.oldest ? ago(p.oldest) : '-', p.oldest && Date.now() / 1000 - p.oldest > 7 * 86400 ? 'warn' : ''));
+			s.appendChild(stat('longest without a backup', p.oldest ? ago(p.oldest) : '-', p.oldest && Date.now() / 1000 - p.oldest > 7 * 86400 ? 'warn' : ''));
 			s.appendChild(stat('made (24 h)', String(p.ok_24h)));
 			b.appendChild(s);
 			return chartBox(b, { type: 'bars', labels: p.days.map(day), series: [{ name: 'Made', data: p.day.ok, tone: 'pass' }, { name: 'Failed', data: p.day.failed, tone: 'block' }] });

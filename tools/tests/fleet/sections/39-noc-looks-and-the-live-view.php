@@ -44,3 +44,9 @@ $kx = fleet_kiosk_view(array('boxes' => array(array('id' => 'n7', 'state' => 'on
     'update' => null, 'op' => null, 'label' => 'A', 'host' => 'a', 'problem' => '')), 'headline' => '', 'total' => 1, 'counts' => array(), 'checked' => 0, 'now' => 0), array(), false, 'T',
     array('freesense', 'auto'), null, array('n7' => array('cpu' => 5.0)));
 check(($kx['boxes'][0]['id'] === 'n7') && ($kx['boxes'][0]['cpu'] === 5.0), 'the live view links each firewall (the dashboard rows carry id, not node_id)');
+
+/* Tiles: the text grows with the screen, so the tile height is measured from its lines and no line is squeezed. */
+$kc = (string)file_get_contents("{$repo}/sysutils/FreeSense-pkg-Fleet/files/usr/local/www/fleet/assets/fleet-kiosk.css");
+$kj = (string)file_get_contents("{$repo}/sysutils/FreeSense-pkg-Fleet/files/usr/local/www/fleet/assets/fleet-kiosk.js");
+check(strpos($kc, '.k-tile > * { flex: none; }') !== false && strpos($kj, "setProperty('--k-tile-h', h + 'px')") !== false && strpos($kj, 'var rowH = tileHeight();') !== false,
+    'NOC tiles are as high as their lines, and the paging counts with that height');

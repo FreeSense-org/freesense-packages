@@ -160,7 +160,7 @@ button[aria-pressed="true"] { color: var(--k-text); border-color: var(--k-info);
 .k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Status rings: the share of the fleet in each state, the number inside. */
 .k-rings { gap: 1.25rem; }
-.k-rings li { align-items: center; gap: .3rem; }
+.k-counts.k-rings li { align-items: center; gap: .3rem; }
 .k-ring { position: relative; display: grid; place-items: center; width: calc(var(--k-count-size) * 1.9); height: calc(var(--k-count-size) * 1.9); }
 .k-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .k-ring-track { fill: none; stroke: var(--k-line); stroke-width: 3; }
@@ -245,7 +245,7 @@ button[aria-pressed="true"] { color: var(--k-text); border-color: var(--k-info);
 .k-stats { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
 .k-stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .55rem 1rem; }
 .k-stat { display: flex; flex-direction: column; min-width: 0; }
-.k-stat b { font-family: var(--k-num-font); font-size: 1.45em; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: var(--k-glow); }
+.k-stat b { font-family: var(--k-num-font); font-size: 1.45em; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: var(--k-glow); }
 .k-stat span { color: var(--k-muted); font-size: .78em; }
 .k-t-ok b, b.k-t-ok { color: var(--k-ok); }
 .k-t-warn b, .k-t-warn { color: var(--k-warn); }
@@ -331,7 +331,8 @@ a.k-lrow:hover { border-color: var(--k-info); }
 
 /* ---- tiles (a screen may want them instead of the list) ---- */
 .k-grid {
-	flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--k-tile-min), 1fr)); grid-auto-rows: var(--k-tile-h);
+	/* the text grows with the screen (--k-base), so the width does too; the script measures the height (tileHeight) */
+	flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--k-tile-min), 19em)), 1fr)); grid-auto-rows: var(--k-tile-h);
 	align-content: start; gap: var(--k-gap); overflow: hidden;
 }
 .k-tile {
@@ -339,15 +340,20 @@ a.k-lrow:hover { border-color: var(--k-info); }
 	background: var(--k-panel); border: var(--k-border) solid var(--k-line); border-radius: var(--k-radius); box-shadow: var(--k-tile-shadow);
 	color: inherit; text-decoration: none;
 }
+/* a line is never squeezed: the tile is as high as its lines */
+.k-tile > * { flex: none; }
+.k-tile .k-name { font-size: max(var(--k-name-size), 1.1em); }
 a.k-tile:hover { border-color: var(--k-info); opacity: 1; }
 .k-host, .k-meta { color: var(--k-muted); font-size: .82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-tile.k-online { opacity: var(--k-quiet); }
 .k-tile.k-degraded { border-color: var(--k-warn); }
 .k-tile.k-offline { border: calc(var(--k-border) + 1px) solid var(--k-bad); background: var(--k-bad-bg); }
-.k-tile.k-offline .k-name { font-size: calc(var(--k-name-size) * 1.14); }
+.k-tile.k-offline .k-name { font-size: calc(max(var(--k-name-size), 1.1em) * 1.14); }
 .k-row { display: flex; align-items: center; gap: .5rem; }
 .k-row .k-flags { margin-left: auto; }
-.k-tmeters { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: .4rem; align-items: center; margin-top: auto; }
+.k-tmeters { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: .4rem .6rem; align-items: center; margin-top: auto; padding-top: .15rem; }
+.k-tmeters .k-sub { margin: 0; overflow: visible; }
+.k-tmeters .k-meter-v { min-width: 2.6em; }
 
 /* ---- the charts (fleet-charts.js) in the screen's colours ---- */
 .fs-fc { position: relative; }
@@ -356,7 +362,7 @@ a.k-tile:hover { border-color: var(--k-info); opacity: 1; }
 .fs-fleet-chart-axis { fill: var(--k-muted); font-size: 11px; font-family: var(--k-font); }
 .fs-fleet-chart-line { fill: none; stroke-width: 2.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; filter: var(--k-chart-glow); }
 .k-chart { overflow: hidden; }
-.fs-fleet-chart-legend { display: flex; flex-wrap: wrap; gap: .2rem .4rem; color: var(--k-muted); font-size: .75em; margin-top: .2rem; }
+.fs-fleet-chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .4rem; color: var(--k-muted); font-size: .75em; margin-top: .2rem; }
 .fs-fc-c1 { --fc: var(--k-s1); } .fs-fc-c2 { --fc: var(--k-s2); } .fs-fc-c3 { --fc: var(--k-s3); } .fs-fc-c4 { --fc: var(--k-s4); } .fs-fc-c5 { --fc: var(--k-s5); }
 .fs-fc-pass { --fc: var(--k-ok); } .fs-fc-warn { --fc: var(--k-warn); } .fs-fc-block { --fc: var(--k-bad); } .fs-fc-info { --fc: var(--k-info); } .fs-fc-neutral { --fc: var(--k-muted); }
 .fs-fc .fs-fleet-chart-line { stroke: var(--fc); }
