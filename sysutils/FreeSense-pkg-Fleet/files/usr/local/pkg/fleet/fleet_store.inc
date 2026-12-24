@@ -247,7 +247,8 @@ function fleet_db(bool $reopen = false): PDO {
 	if ($db === null) {
 		$handle = new PDO('sqlite:' . FLEET_DATA . '/fleet.db', null, null, array(PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
 		    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC));
-		$handle->exec('PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;');
+		/* One writer at a time, and each commit waits for the disk: on a busy disk the queue can take a while. */
+		$handle->exec('PRAGMA busy_timeout=20000; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;');
 		/* The WAL switch (first open only) fails at once instead of waiting when another process is opening the file: try again. */
 		for ($try = 0;; $try++) {
 			try {

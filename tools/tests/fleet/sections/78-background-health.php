@@ -25,3 +25,9 @@ try {
 check($bh_failed && !$bh->inTransaction() && ($bh->query('SELECT COUNT(*) FROM samples_hourly')->fetchColumn() == 0) && ($bh->query('SELECT COUNT(*) FROM samples')->fetchColumn() == 1),
     'an hourly roll-up that fails is undone and does not hold the store');
 $bh->exec('DROP TRIGGER bh_fail; DELETE FROM samples');
+
+/* A busy disk: writers wait for each other instead of failing, and a failed check of one firewall is no crash. */
+check((int)fleet_db()->query('PRAGMA busy_timeout')->fetchColumn() === 20000, 'the store waits up to 20 seconds for another writer');
+$pollrun = (string)file_get_contents($repo . '/sysutils/FreeSense-pkg-Fleet/files/usr/local/sbin/freesense-fleet-poll');
+$pollone = substr($pollrun, (int)strpos($pollrun, "=== 'one') {"), 900);
+check((strpos($pollone, 'catch (Throwable $e)') !== false) && (strpos($pollone, 'echo json_encode($out);') !== false), 'the check of one firewall always answers with a state');

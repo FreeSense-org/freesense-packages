@@ -36,8 +36,18 @@ if (!fleet_ctl_settings()['enable'] || !is_file(FLEET_DATA . '/fleet.db')) {
 }
 /* One firewall (started by a poll round to check many at once): print its state as JSON. */
 if (($argv[1] ?? '') === 'one') {
-	$box = fleet_box_get((string)($argv[2] ?? ''));
-	echo json_encode(($box === null) ? array('state' => '', 'due' => false) : fleet_poll_one($box, (int)($argv[3] ?? 60), ($argv[4] ?? '0') === '1'));
+	$out = array('state' => '', 'due' => false);
+	try {
+		$box = fleet_box_get((string)($argv[2] ?? ''));
+		if ($box !== null) {
+			$out['state'] = (string)$box['state'];
+			$out = fleet_poll_one($box, (int)($argv[3] ?? 60), ($argv[4] ?? '0') === '1');
+		}
+	} catch (Throwable $e) {
+		/* Not a crash report every few seconds: the firewall keeps its state and is asked again in the next round. */
+		logger(LOG_WARNING, 'Fleet: checking ' . (string)($argv[2] ?? '') . ' failed: ' . $e->getMessage() . '; trying again in the next round.');
+	}
+	echo json_encode($out);
 	exit(0);
 }
 /* The standby controller's copy, built apart from the poll round (started by fleet_standby_outbox_tick). */
