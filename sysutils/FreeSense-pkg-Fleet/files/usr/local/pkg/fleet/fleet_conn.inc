@@ -198,8 +198,10 @@ function fleet_conn_cfg_from(array $in, bool $fleet_level): array {
 function fleet_conn_set_fleet(array $in, string $who): void {
 	$c = fleet_conn_cfg_from($in, true);
 	fleet_setting_set('conn_method', $c['method']);
-	fleet_setting_set('conn_iface', ($c['method'] === 'direct') ? $c['iface'] : (string)fleet_setting('conn_iface', 'lan'));
-	fleet_audit($who, 'connections', 'Fleet default: ' . FLEET_CONN_METHODS[$c['method']][0] . (($c['method'] === 'direct') ? " on {$c['iface']}" : ''));
+	/* The interface of a direct path; the other methods keep the one chosen before for when Direct is chosen again. */
+	$direct = in_array('direct', FLEET_CONN_PATHS[$c['method']], true);
+	fleet_setting_set('conn_iface', $direct ? $c['iface'] : (string)fleet_setting('conn_iface', 'lan'));
+	fleet_audit($who, 'connections', 'Fleet default: ' . FLEET_CONN_METHODS[$c['method']][0] . ($direct ? " on {$c['iface']}" : ''));
 }
 
 function fleet_conn_set_group(int $gid, array $in, string $who): void {
@@ -207,7 +209,7 @@ function fleet_conn_set_group(int $gid, array $in, string $who): void {
 	fleet_db()->prepare('UPDATE fleet_groups SET conn_method = ?, conn_iface = ? WHERE id = ?')->execute(array($c['method'], $c['iface'], $gid));
 	$g = fleet_group_get($gid);
 	fleet_audit($who, 'connections', 'Group ' . ($g['name'] ?? $gid) . ': ' . (($c['method'] === '') ? 'as the fleet' : FLEET_CONN_METHODS[$c['method']][0] .
-	    (($c['method'] === 'direct') ? " on {$c['iface']}" : '')));
+	    (in_array('direct', FLEET_CONN_PATHS[$c['method']], true) ? " on {$c['iface']}" : '')));
 }
 
 function fleet_conn_set_box(string $node, array $in, string $who): void {
@@ -215,7 +217,7 @@ function fleet_conn_set_box(string $node, array $in, string $who): void {
 	fleet_db()->prepare('UPDATE boxes SET conn_method = ?, conn_iface = ? WHERE node_id = ?')->execute(array($c['method'], $c['iface'], $node));
 	$b = fleet_box_get($node);
 	fleet_audit($who, 'connections', ($b['label'] ?? $node) . ': ' . (($c['method'] === '') ? 'as its groups' : FLEET_CONN_METHODS[$c['method']][0] .
-	    (($c['method'] === 'direct') ? " on {$c['iface']}" : '')));
+	    (in_array('direct', FLEET_CONN_PATHS[$c['method']], true) ? " on {$c['iface']}" : '')));
 }
 
 /* A fingerprint of the connection changes waiting to be applied (which firewalls, to what), for fleet_review_token(). */

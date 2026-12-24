@@ -231,8 +231,12 @@ function fleet_ts_check(array $overview): ?array {
 	}
 	$out = array();
 	foreach ($overview as $node => $r) {
-		$address = (string)($r['state']['address'] ?? '');
-		if ((($r['state']['method'] ?? '') !== 'tailscale') || ($address === '')) {
+		/* Alone or beside a direct path. */
+		$address = '';
+		foreach (fleet_conn_paths($r['state'] ?? null) as $p) {
+			$address = (($p['method'] ?? '') === 'tailscale') ? (string)($p['address'] ?? '') : $address;
+		}
+		if ($address === '') {
 			continue;
 		}
 		$d = fleet_ts_device_for($devices, $address);
