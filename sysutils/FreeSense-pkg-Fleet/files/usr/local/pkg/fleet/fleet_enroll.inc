@@ -167,18 +167,59 @@ function fleet_invite_create(string $role, string $label, int $ttl, string $who,
 	return array(fleet_invite_link_build($authority, $token_id, $secret, $cert, $method, $ts), $shown, $token_id, $now + $ttl, $tskey);
 }
 
+/* Invitations whose time is over are closed, so the names they hold are free again. */
+function fleet_invites_expire(int $now): void {
+	fleet_db()->prepare("UPDATE invitations SET state = 'expired' WHERE state = 'open' AND expires < ?")->execute(array($now));
+}
+
+/*
+ * A new link and key for an open invitation with everything else as it was: access, name, group, the serial it is
+ * bound to, its Deployment Factory row, its expected address and its length. The old one stops working once the new one
+ * exists. $authority: how the firewall reaches this controller. Returns array(fleet_invite_create()'s answer, label, name).
+ */
+function fleet_invite_reissue(string $token_id, string $who, string $authority, int $now): array {
+	$q = fleet_db()->prepare("SELECT * FROM invitations WHERE token_id = ? AND state = 'open'");
+	$q->execute(array($token_id));
+	$old = $q->fetch();
+	if (!is_array($old)) {
+		throw new InvalidArgumentException('That invitation is not open any more.');
+	}
+	$ttl = max(3600, min(FLEET_INVITE_TTL_MAX, (int)$old['expires'] - (int)$old['created']));
+	$new = fleet_invite_create((string)$old['role'], (string)$old['label'], $ttl, $who, $authority, $now, (string)($old['via'] ?: 'tunnel'),
+	    function (string $tid) use ($old, $ttl, $who) { return fleet_ts_authkey_mint((string)$old['label'], $ttl, $who, $tid); }, (string)$old['via_iface']);
+	$address = (string)(fleet_access_json('access_invites')[$token_id]['ip'] ?? '');
+	fleet_transaction(function () use ($old, $new): void {
+		fleet_db()->prepare("UPDATE invitations SET state = 'revoked' WHERE token_id = ?")->execute(array($old['token_id']));
+		fleet_db()->prepare('UPDATE invitations SET group_id = ?, hostname = ?, domain = ?, bind_serial = ?, bind_instance = ?, auto_approve = ?, batch_id = ? WHERE token_id = ?')
+		    ->execute(array($old['group_id'], $old['hostname'], $old['domain'], $old['bind_serial'], $old['bind_instance'], $old['auto_approve'], $old['batch_id'], $new[2]));
+		fleet_db()->prepare('UPDATE batch_rows SET token_id = ? WHERE token_id = ?')->execute(array($new[2], $old['token_id']));
+	});
+	fleet_invite_over($old, $who);
+	if ($address !== '') {
+		fleet_access_invite_ip($new[2], $address, (string)$old['label'], $new[3]);
+	}
+	fleet_audit($who, 'revoke', "{$old['token_id']} (replaced by {$new[2]})");
+	return array($new, (string)$old['label'], array((string)$old['hostname'], (string)$old['domain']));
+}
+
+/* What goes with an invitation that no longer works: its one-time Tailscale key and the address that was allowed for it. */
+function fleet_invite_over(array $inv, string $who): void {
+	if (((string)($inv['ts_key_id'] ?? '') !== '') && function_exists('fleet_ts_authkey_delete')) {
+		fleet_ts_authkey_delete((string)$inv['ts_key_id'], $who);
+	}
+	if (function_exists('fleet_access_invite_forget')) {
+		fleet_access_invite_forget((string)$inv['token_id']);
+	}
+}
+
 function fleet_invite_revoke(string $token_id, string $who): bool {
 	$st = fleet_db()->prepare("UPDATE invitations SET state = 'revoked' WHERE token_id = ? AND state = 'open'");
 	$st->execute(array($token_id));
 	if ($st->rowCount() > 0) {
 		fleet_audit($who, 'revoke', $token_id);
-		/* Its one-time Tailscale key goes too, so it cannot be used later. */
-		$ts = fleet_db()->prepare('SELECT ts_key_id FROM invitations WHERE token_id = ?');
-		$ts->execute(array($token_id));
-		$kid = (string)$ts->fetchColumn();
-		if (($kid !== '') && function_exists('fleet_ts_authkey_delete')) {
-			fleet_ts_authkey_delete($kid, $who);
-		}
+		$inv = fleet_db()->prepare('SELECT token_id, ts_key_id FROM invitations WHERE token_id = ?');
+		$inv->execute(array($token_id));
+		fleet_invite_over($inv->fetch(), $who);
 		return true;
 	}
 	return false;
@@ -259,7 +300,7 @@ function fleet_enroll_handle(string $method, string $path, string $bearer, array
 		}
 		if (($method === 'GET') && preg_match('#^/fleet/join/status/(e-[0-9a-z]{16,40})$#D', $path, $m)) {
 			$e = fleet_enroll_get($m[1], $bearer, $now);
-			if (($e['state'] === 'pending') && ((int)$e['created'] + FLEET_ENROLL_PENDING_TTL < $now)) {
+			if (($e['state'] === 'expired') || (($e['state'] === 'pending') && ((int)$e['created'] + FLEET_ENROLL_PENDING_TTL < $now))) {
 				return fleet_enroll_error(410, 'token_expired', 'Nobody approved this box in time.');
 			}
 			return array(200, array('state' => $e['state']));
@@ -268,7 +309,7 @@ function fleet_enroll_handle(string $method, string $path, string $bearer, array
 			return fleet_enroll_complete($body, $bearer, $now, $ctx);
 		}
 		if (($method === 'POST') && ($path === '/fleet/join/abort')) {
-			return fleet_enroll_abort($body, $bearer);
+			return fleet_enroll_abort($body, $bearer, $ctx);
 		}
 		return fleet_enroll_error(404, 'not_found', 'No such enrollment request.');
 	} catch (FleetEnrollReply $r) {
@@ -298,9 +339,8 @@ function fleet_enroll_enroll(array $body, string $bearer, string $ip, int $now, 
 		fleet_db()->prepare('UPDATE invitations SET failures = ?, state = ? WHERE token_id = ?')
 		    ->execute(array($failures, $burned ? 'burned' : 'open', $inv['token_id']));
 		fleet_audit('enrollment', $burned ? 'burned' : 'bad_proof', "{$inv['token_id']} from {$ip} ({$failures})");
-		/* A burned invitation's one-time Tailscale key is deleted too. */
-		if ($burned && ((string)($inv['ts_key_id'] ?? '') !== '') && function_exists('fleet_ts_authkey_delete')) {
-			fleet_ts_authkey_delete((string)$inv['ts_key_id'], 'enrollment');
+		if ($burned) {
+			fleet_invite_over($inv, 'enrollment');
 		}
 		return $burned ? fleet_enroll_error(410, 'invitation_burned', 'Too many wrong keys: this invitation is no longer valid.') :
 		    fleet_enroll_error(403, 'bad_proof', 'The join key is wrong.');
@@ -333,24 +373,70 @@ function fleet_enroll_get(string $id, string $bearer, int $now): array {
 	return $e;
 }
 
-/* The firewall gave up (its join failed part-way and was undone): the request stops waiting; the invitation stays open for another try. */
-function fleet_enroll_abort(array $body, string $bearer): array {
+/*
+ * The firewall gave up (its join failed part-way and was undone): the request stops waiting; the invitation
+ * stays open for another try. When the controller had recorded the firewall already but never heard from it
+ * (the answer to the completion got lost), it is taken out again and the invitation is opened again. One that has
+ * answered a check really joined: it stays.
+ */
+function fleet_enroll_abort(array $body, string $bearer, array $ctx = array()): array {
 	$e = fleet_enroll_get((string)($body['enrollment_id'] ?? ''), $bearer, time());
+	if ($e['state'] === 'joined') {
+		$box = fleet_transaction(function () use ($e): ?array {
+			$q = fleet_db()->prepare('SELECT b.* FROM boxes b JOIN invitations i ON i.node_id = b.node_id WHERE i.token_id = ? AND b.wg_pub = ? AND b.last_seen IS NULL');
+			$q->execute(array($e['token_id'], $e['node_wg_pub']));
+			$box = $q->fetch();
+			if (!is_array($box)) {
+				return null;
+			}
+			$q = fleet_db()->prepare('SELECT okm FROM invitations WHERE token_id = ?');
+			$q->execute(array($e['token_id']));
+			$okm = (string)$q->fetchColumn();
+			fleet_box_forget((string)$box['node_id']);
+			fleet_db()->prepare("UPDATE enrollments SET state = 'aborted', decided_by = 'firewall', decided = ? WHERE id = ?")->execute(array(time(), $e['id']));
+			/* Its key material is still there: it is only cleared by the first answer to a check. */
+			fleet_db()->prepare("UPDATE invitations SET state = 'open', node_id = NULL, challenge = NULL, okm = ? WHERE token_id = ?")->execute(array($okm, $e['token_id']));
+			return $box;
+		});
+		if ($box === null) {
+			return array(200, array('state' => 'joined'));
+		}
+		if (isset($ctx['on_left'])) {
+			$ctx['on_left']($box);
+		}
+		fleet_audit('enrollment', 'aborted', "{$e['id']}: the firewall undid its join before it was ever reached; its invitation is open again");
+		return array(200, array('state' => 'aborted'));
+	}
 	if (in_array($e['state'], array('pending', 'approved'), true)) {
 		fleet_db()->prepare("UPDATE enrollments SET state = 'aborted', decided_by = 'firewall', decided = ? WHERE id = ? AND state IN ('pending', 'approved')")->execute(array(time(), $e['id']));
 		fleet_audit('enrollment', 'aborted', "{$e['id']}: the firewall gave up and undid its join");
 	}
-	return array(200, array('state' => ($e['state'] === 'joined') ? 'joined' : 'aborted'));
+	return array(200, array('state' => 'aborted'));
 }
 
-/* An admin approves or rejects a pending box (after comparing the code). */
+/* Requests nobody decided in time stop waiting: the firewall gave up long ago. */
+function fleet_enroll_expire(int $now): void {
+	fleet_db()->prepare("UPDATE enrollments SET state = 'expired' WHERE state = 'pending' AND created < ?")->execute(array($now - FLEET_ENROLL_PENDING_TTL));
+}
+
+/*
+ * An admin approves or rejects a pending box (after comparing the code). Rejecting also uses up the invitation (and
+ * any other request made with it): somebody has its link and key who should not. false: it is not waiting any more.
+ */
 function fleet_enroll_decide(string $id, bool $approve, string $who, int $now): bool {
-	$st = fleet_db()->prepare("UPDATE enrollments SET state = ?, decided_by = ?, decided = ? WHERE id = ? AND state = 'pending'");
-	$st->execute(array($approve ? 'approved' : 'rejected', $who, $now, $id));
+	$st = fleet_db()->prepare("UPDATE enrollments SET state = ?, decided_by = ?, decided = ? WHERE id = ? AND state = 'pending' AND created >= ?");
+	$st->execute(array($approve ? 'approved' : 'rejected', $who, $now, $id, $now - FLEET_ENROLL_PENDING_TTL));
 	if ($st->rowCount() === 0) {
 		return false;
 	}
 	fleet_audit($who, $approve ? 'approve' : 'reject', $id);
+	if (!$approve) {
+		$q = fleet_db()->prepare('SELECT token_id FROM enrollments WHERE id = ?');
+		$q->execute(array($id));
+		$token = (string)$q->fetchColumn();
+		fleet_db()->prepare("UPDATE enrollments SET state = 'rejected', decided_by = ?, decided = ? WHERE token_id = ? AND state = 'pending'")->execute(array($who, $now, $token));
+		fleet_invite_revoke($token, $who);
+	}
 	return true;
 }
 
@@ -380,16 +466,19 @@ function fleet_enroll_complete(array $body, string $bearer, int $now, array $ctx
 	$db = fleet_db();
 	$db->exec('BEGIN IMMEDIATE');
 	try {
-		$host = max(FLEET_FIRST_HOST, (int)$db->query('SELECT COALESCE(MAX(host_no), 0) + 1 FROM boxes')->fetchColumn());
+		/* A tunnel address is never given out twice, also not after its firewall was removed. */
+		$host = max(FLEET_FIRST_HOST, (int)$db->query('SELECT COALESCE(MAX(host_no), 0) + 1 FROM boxes')->fetchColumn(), (int)fleet_setting('host_next', '0'));
+		fleet_setting_set('host_next', (string)($host + 1));
 		$prefix = (string)fleet_setting('overlay_prefix');
 		$node_id = 'node-' . bin2hex(random_bytes(8));
 		$inventory = json_decode((string)$e['inventory'], true) ?: array();
 		$box = array('node_id' => $node_id, 'name' => (string)($inventory['hostname'] ?? $inv['label']), 'label' => $inv['label'],
 		    'host_no' => $host, 'overlay' => fleet_overlay_host($prefix, $host), 'wg_pub' => $e['node_wg_pub'], 'role' => $inv['role']);
-		$db->prepare('INSERT INTO boxes (node_id, name, label, host_no, overlay, wg_pub, api_key, cert_sha256, role, joined) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+		$db->prepare('INSERT INTO boxes (node_id, name, label, host_no, overlay, wg_pub, api_key, cert_sha256, role, joined, via) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
 		    ->execute(array($node_id, $box['name'], $box['label'], $host, $box['overlay'], $box['wg_pub'], fleet_seal($api_key, fleet_master_key()),
-		    $cert, $box['role'], $now));
-		$db->prepare("UPDATE invitations SET state = 'used', okm = '', node_id = ? WHERE token_id = ?")->execute(array($node_id, $inv['token_id']));
+		    $cert, $box['role'], $now, (string)($inv['via'] ?? '')));
+		/* The key material stays until the firewall answers its first check: until then its join can still be undone (fleet_enroll_abort()). */
+		$db->prepare("UPDATE invitations SET state = 'used', node_id = ? WHERE token_id = ?")->execute(array($node_id, $inv['token_id']));
 		/* The invitation's naming group: the firewall joins it and takes its name. */
 		if ((int)($inv['group_id'] ?? 0) > 0) {
 			$db->prepare('INSERT OR IGNORE INTO box_groups (node_id, group_id) VALUES (?, ?)')->execute(array($node_id, (int)$inv['group_id']));

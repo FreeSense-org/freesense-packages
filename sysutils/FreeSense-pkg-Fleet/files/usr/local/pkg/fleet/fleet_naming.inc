@@ -155,7 +155,7 @@ function fleet_naming_set(int $gid, string $pattern, string $domain, string $who
 /* Every hostname in the fleet now and every name an open invitation holds. */
 function fleet_naming_taken(): array {
 	$names = fleet_db()->query('SELECT name FROM boxes')->fetchAll(PDO::FETCH_COLUMN);
-	$names = array_merge($names, fleet_db()->query("SELECT hostname FROM invitations WHERE hostname != '' AND state = 'open'")->fetchAll(PDO::FETCH_COLUMN));
+	$names = array_merge($names, fleet_db()->query("SELECT hostname FROM invitations WHERE hostname != '' AND state = 'open' AND expires >= " . time())->fetchAll(PDO::FETCH_COLUMN));
 	return array_values(array_filter(array_map(function ($n) { return strtolower(strtok((string)$n, '.')); }, $names), 'strlen'));
 }
 
@@ -246,6 +246,7 @@ function fleet_invite_set_name(string $token_id, int $gid, string $site, string 
 	$db = fleet_db();
 	$db->exec('BEGIN IMMEDIATE');
 	try {
+		fleet_invites_expire(time());
 		if ($hostname !== '') {
 			if (in_array($hostname, fleet_naming_taken(), true)) {
 				throw new InvalidArgumentException("Another firewall or invitation already has the name {$hostname}.");

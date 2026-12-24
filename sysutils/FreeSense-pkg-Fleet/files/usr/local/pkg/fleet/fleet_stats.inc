@@ -331,8 +331,10 @@ function fleet_retention_prune(int $now): array {
 		$run('ops', 'DELETE FROM ops WHERE parent IS NULL AND finished IS NOT NULL AND finished < ?', array($ops));
 		$run('alerts', 'DELETE FROM alerts WHERE time < ?', array($now - $day * fleet_opt('keep_alerts')));
 		$run('enrollments', "DELETE FROM enrollments WHERE state != 'pending' AND created < ?", array($enroll));
-		/* A join key is no use once its invitation is over. */
-		$run('okm', "UPDATE invitations SET okm = '' WHERE okm != '' AND (state != 'open' OR expires < ?)", array($now));
+		fleet_invites_expire($now);
+		/* A join key is no use once its invitation is over (one just used may still be undone until its firewall answers). */
+		$run('okm', "UPDATE invitations SET okm = '' WHERE okm != '' AND (state != 'open' OR expires < ?)
+		    AND NOT (state = 'used' AND expires >= ? AND node_id IN (SELECT node_id FROM boxes WHERE last_seen IS NULL))", array($now, $now));
 		$run('invitations', "DELETE FROM invitations WHERE (state != 'open' OR expires < ?) AND expires < ? AND token_id NOT IN (SELECT token_id FROM enrollments)
 		    AND token_id NOT IN (SELECT token_id FROM batch_rows)", array($now, $enroll));
 		$run('exceptions', 'DELETE FROM policy_exceptions WHERE expires < ?', array($audit));

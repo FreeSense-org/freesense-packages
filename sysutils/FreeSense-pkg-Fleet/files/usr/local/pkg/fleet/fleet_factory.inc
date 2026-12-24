@@ -365,6 +365,7 @@ function fleet_factory_generate(array $settings, string $csv, string $passphrase
 		$authority = fleet_invite_authority(fleet_ctl_settings(), 'tailscale', '');
 	}
 	$now = time();
+	fleet_invites_expire($now);
 	fleet_db()->prepare('INSERT INTO batches (name, settings, created, who) VALUES (?, ?, ?, ?)')->execute(array($settings['name'], json_encode($settings), $now, $who));
 	$bid = (int)fleet_db()->lastInsertId();
 	$dir = FLEET_DATA . '/tmp/batch-' . $bid;

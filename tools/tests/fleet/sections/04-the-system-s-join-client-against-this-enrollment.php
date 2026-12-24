@@ -68,6 +68,19 @@ check($box['label'] === 'Copenhagen office' && $box['name'] === 'edge01' && $box
     'the box record: label, name, pinned certificate, and the API key encrypted');
 check(in_array('role:managed', $ev, true) && count(preg_grep('/^approval:wait:\d{6}$/', $ev)) === 1, 'the role reaches the box; the code is shown');
 $enr = fleet_db()->query('SELECT * FROM enrollments WHERE state = \'joined\'')->fetch();
+check(fleet_db()->query("SELECT okm FROM invitations WHERE token_id = '{$tid}'")->fetchColumn() !== '', 'the key material stays until the firewall answers its first check');
+/* The firewall never got the answer and undid its join: the controller forgets it and the same invitation joins again, at a new tunnel address. */
+$left = array();
+$ab_undo = fleet_enroll_handle('POST', '/fleet/join/abort', $parsed['token_secret'], array('enrollment_id' => $enr['id']), '198.51.100.7', $clock, array('on_left' => function ($b) use (&$left) { $left[] = $b['node_id']; }) + $ctx);
+check(($ab_undo[1]['state'] === 'aborted') && ($left === array($box['node_id'])) && ((int)fleet_db()->query('SELECT COUNT(*) FROM boxes')->fetchColumn() === 0) &&
+    (fleet_db()->query("SELECT state FROM invitations WHERE token_id = '{$tid}'")->fetchColumn() === 'open'), 'a join that was undone before the first check leaves no firewall behind and opens its invitation again');
+$ev = array();
+$joined = array();
+$m = fleet_join_run($parsed, fleet_join_key_normalize($key), $io($ev, $un));
+$box = fleet_db()->query('SELECT * FROM boxes')->fetch();
+check(($m['node_id'] === $box['node_id']) && ((int)$box['host_no'] === 17), 'and the same link joins again');
+$enr = fleet_db()->query('SELECT * FROM enrollments WHERE state = \'joined\'')->fetch();
+fleet_poll_result($box, array('version' => '1.2.0'), '', $clock, 60);
 $again = fleet_enroll_complete(array('enrollment_id' => $enr['id'], 'api_key' => 'fsk_0123456789ab_' . str_repeat('B', 43)), $parsed['token_secret'], $clock, $ctx);
 $wrong = fleet_enroll_complete(array('enrollment_id' => $enr['id'], 'api_key' => 'fsk_0123456789ab_' . str_repeat('C', 43)), $parsed['token_secret'], $clock, $ctx);
 $ab_joined = fleet_enroll_handle('POST', '/fleet/join/abort', $parsed['token_secret'], array('enrollment_id' => $enr['id']), '198.51.100.7', $clock, $ctx);

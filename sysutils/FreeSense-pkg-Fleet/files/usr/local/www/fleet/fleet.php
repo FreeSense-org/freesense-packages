@@ -54,16 +54,16 @@ if ($s['enable'] && isset($_GET['removed'])) {
 	$savemsg = ($gone === '') ? null : sprintf(gettext('Removed from the fleet: %s. A firewall that was not told still has to leave on its own page: System > Central Management > Leave the fleet.'), $gone);
 }
 
-/* New key: revoke an open invitation and make it again with the same settings (the key is shown only once). */
+/* New key: the same invitation with a new link and key (the key is shown only once). */
 if (isset($_POST['reissue']) && $s['enable']) {
-	$old = fleet_db()->prepare("SELECT * FROM invitations WHERE token_id = ? AND state = 'open'");
-	$old->execute(array((string)$_POST['reissue']));
-	$old = $old->fetch();
-	if ($old) {
-		fleet_invite_revoke((string)$old['token_id'], $who);
-		$_POST = array('invite' => '1', 'role' => (string)$old['role'], 'label' => (string)$old['label'], 'via' => (string)($old['via'] ?? 'tunnel'), 'via_iface' => (string)($old['via_iface'] ?? ''),
-		    'naming_group' => (string)(int)($old['group_id'] ?? 0), 'hostname' => (string)($old['hostname'] ?? ''),
-		    'hours' => (string)max(1, (int)round(((int)$old['expires'] - (int)$old['created']) / 3600)));
+	try {
+		$old = fleet_db()->prepare('SELECT via, via_iface FROM invitations WHERE token_id = ?');
+		$old->execute(array((string)$_POST['reissue']));
+		$old = $old->fetch() ?: array('via' => 'tunnel', 'via_iface' => '');
+		list($new_invite, $_POST['label'], $new_name) = fleet_invite_reissue((string)$_POST['reissue'], $who,
+		    fleet_invite_authority($s, (string)($old['via'] ?: 'tunnel'), (string)$old['via_iface']), time());
+	} catch (InvalidArgumentException $e) {
+		$input_errors[] = $e->getMessage();
 	}
 }
 
@@ -204,7 +204,9 @@ if (isset($_POST['save_section']) && array_key_exists((string)$_POST['save_secti
 	if (fleet_enroll_decide((string)$_POST['enrollment'], $_POST['decide'] === 'approve', $who, time())) {
 		$savemsg = ($_POST['decide'] === 'approve') ?
 		    gettext('Approved. The firewall finishes joining by itself and appears on the dashboard.') :
-		    gettext('Rejected. The firewall was told to stop.');
+		    gettext('Rejected. The firewall was told to stop, and its invitation no longer works.');
+	} else {
+		$input_errors[] = gettext('That request is not waiting any more: the firewall gave up, or somebody else decided. Start the join again on the firewall.');
 	}
 } elseif (($_POST['backup_all'] ?? false) && $s['enable']) {
 	/* In the background: many boxes take a while, and the page must not wait. */

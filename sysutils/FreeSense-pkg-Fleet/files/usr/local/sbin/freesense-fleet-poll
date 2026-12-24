@@ -120,6 +120,7 @@ do {
 		if (!fleet_ctl_settings()['enable']) {
 			break;
 		}
+		fleet_poll_stage('enroll_expire', function () { fleet_enroll_expire(time()); fleet_invites_expire(time()); });
 		fleet_poll_stage('prune', function () { fleet_stats_prune(time()); });
 		fleet_poll_stage('schedules', function () { fleet_schedules_tick(time()); });
 		fleet_poll_stage('compliance', function () {

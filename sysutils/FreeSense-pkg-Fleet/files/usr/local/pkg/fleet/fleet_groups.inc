@@ -126,7 +126,7 @@ function fleet_group_users(int $id): array {
 			$found['NOC screen'][] = $k['name'];
 		}
 	}
-	$q = $db->prepare("SELECT label FROM invitations WHERE state = 'open' AND group_id = ? ORDER BY created");
+	$q = $db->prepare("SELECT label FROM invitations WHERE state = 'open' AND expires >= " . time() . " AND group_id = ? ORDER BY created");
 	$q->execute(array($id));
 	$found['open invitation'] = $q->fetchAll(PDO::FETCH_COLUMN);
 	return fleet_group_users_words($found);

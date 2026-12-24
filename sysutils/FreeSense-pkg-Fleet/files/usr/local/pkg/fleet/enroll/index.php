@@ -63,6 +63,7 @@ try {
 		'controller_wg_pub' => (string)base64_decode((string)fleet_setting('wg_public', '')),
 		'endpoint' => (string)fleet_setting('wg_endpoint', ''),
 		'on_joined' => 'fleet_ctl_peer_add',
+		'on_left' => 'fleet_ctl_peer_remove',
 		'ts_address' => function_exists('fleet_ts_controller_address') ? fleet_ts_controller_address() : null,
 	));
 } catch (Throwable $e) {
