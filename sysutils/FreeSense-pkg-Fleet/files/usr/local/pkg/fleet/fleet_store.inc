@@ -186,7 +186,7 @@ function fleet_cached(string $name, int $ttl, callable $make) {
 	if (($st !== false) && (time() - $st['mtime'] < $ttl) && (($v = $read()) !== null)) {
 		return $v;
 	}
-	$lock = fopen($f . '.lock', 'c');
+	$lock = fopen($f . '.lock', 'ce');
 	if ($lock === false) {
 		return $make();
 	}

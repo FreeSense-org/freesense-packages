@@ -30,7 +30,7 @@ require_once('config.inc');
 require_once('functions.inc');
 require_once('fleet.inc');
 
-$lock = fopen('/var/run/fleet-standby.lock', 'c');
+$lock = fopen('/var/run/fleet-standby.lock', 'ce');
 if (!flock($lock, LOCK_EX | LOCK_NB)) {
 	exit(0);
 }

@@ -55,7 +55,7 @@ if (!in_array($cmd, array('reboot-group', 'update-group', 'restore', 'template',
 	echo "usage: freesense-fleet-run reboot-group|update-group <op id> | restore <op id> <backup id> | template <op id> <template id>\n";
 	exit(64);
 }
-$lock = fopen("/var/run/fleet-op-{$op_id}.lock", 'c');
+$lock = fopen("/var/run/fleet-op-{$op_id}.lock", 'ce');
 if (!flock($lock, LOCK_EX | LOCK_NB)) {
 	exit(0);
 }

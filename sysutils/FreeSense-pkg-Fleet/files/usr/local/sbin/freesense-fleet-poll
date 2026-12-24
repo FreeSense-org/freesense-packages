@@ -45,7 +45,8 @@ if (($argv[1] ?? '') === 'snapshot') {
 	fleet_standby_snapshot_build();
 	exit(0);
 }
-$lock = fopen('/var/run/fleet-poll.lock', 'c');
+/* "e" (close on exec): what the poll starts in the background (a scheduled group reboot) must not keep this lock, or no later poll runs. */
+$lock = fopen('/var/run/fleet-poll.lock', 'ce');
 if (!flock($lock, LOCK_EX | LOCK_NB)) {
 	exit(0);
 }

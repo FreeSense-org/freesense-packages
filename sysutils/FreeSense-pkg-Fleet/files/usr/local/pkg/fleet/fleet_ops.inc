@@ -414,11 +414,12 @@ function fleet_op_fail_open(int $id, string $text): void {
 /*
  * An exclusive lock for starting something on one firewall, so that "is anything running?" and "now this
  * is running" cannot be interleaved by two clicks, two admins or a schedule and a rollout. Hold it
- * until the operation is recorded (fclose() releases it).
+ * until the operation is recorded (fclose() releases it). Every lock file is opened with "e" (close on
+ * exec): a background process started while it is open must not keep the lock.
  * @return resource
  */
 function fleet_node_lock(string $node_id) {
-	$lock = fopen(FLEET_DATA . '/op-' . substr(hash('sha256', $node_id), 0, 16) . '.lock', 'c');
+	$lock = fopen(FLEET_DATA . '/op-' . substr(hash('sha256', $node_id), 0, 16) . '.lock', 'ce');
 	if (($lock === false) || !flock($lock, LOCK_EX)) {
 		throw new RuntimeException('Could not take the lock for this firewall.');
 	}
@@ -440,8 +441,9 @@ function fleet_op_start_guarded(string $node_id, string $kind, string $text, str
 
 /* A queued task is mine now: false when it was cancelled or taken meanwhile (one statement, so only one caller wins). */
 function fleet_op_claim(int $id, string $text = 'Starting'): bool {
-	$st = fleet_db()->prepare("UPDATE ops SET state = 'running', text = ?, updated = ? WHERE id = ? AND state = 'queued'");
-	$st->execute(array($text, time(), $id));
+	/* It starts now: the time it waited in line must not count towards a time-out. */
+	$st = fleet_db()->prepare("UPDATE ops SET state = 'running', text = ?, started = ?, updated = ? WHERE id = ? AND state = 'queued'");
+	$st->execute(array($text, time(), time(), $id));
 	return $st->rowCount() === 1;
 }
 
@@ -449,13 +451,32 @@ function fleet_op_claim(int $id, string $text = 'Starting'): bool {
 /* Operations whose runner died, and cancelling                        */
 /* ------------------------------------------------------------------ */
 
-/* Is a runner process (freesense-fleet-run) alive for this operation? It holds the lock file of its operation id. */
+/*
+ * This process works on a group operation outside freesense-fleet-run (a group backup, a copy sync): hold the
+ * operation's lock file like a runner does, so Cancel and the reaper see that it is alive. $on false: done.
+ */
+function fleet_op_hold(int $id, bool $on = true): void {
+	static $held = array();
+	if (!$on) {
+		if (isset($held[$id])) {
+			fclose($held[$id]);
+			unset($held[$id]);
+		}
+		return;
+	}
+	$h = fopen("/var/run/fleet-op-{$id}.lock", 'ce');
+	if (($h !== false) && flock($h, LOCK_EX | LOCK_NB)) {
+		$held[$id] = $h;
+	}
+}
+
+/* Is a process (freesense-fleet-run, a group backup, a copy sync) alive for this operation? It holds the lock file of its operation id. */
 function fleet_op_runner_alive(int $id): bool {
 	$path = "/var/run/fleet-op-{$id}.lock";
 	if (!is_file($path)) {
 		return false;
 	}
-	$h = fopen($path, 'c');
+	$h = fopen($path, 'ce');
 	if ($h === false) {
 		return false;
 	}

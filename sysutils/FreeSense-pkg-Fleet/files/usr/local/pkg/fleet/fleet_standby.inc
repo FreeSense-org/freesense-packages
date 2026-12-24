@@ -314,7 +314,7 @@ function fleet_standby_snapshot_build(): void {
 	if (!is_dir(FLEET_STANDBY_DIR)) {
 		@mkdir(FLEET_STANDBY_DIR, 0700, true);
 	}
-	$lock = @fopen(FLEET_STANDBY_DIR . '/build.lock', 'c');
+	$lock = @fopen(FLEET_STANDBY_DIR . '/build.lock', 'ce');
 	if (($lock === false) || !flock($lock, LOCK_EX | LOCK_NB)) {
 		return;
 	}

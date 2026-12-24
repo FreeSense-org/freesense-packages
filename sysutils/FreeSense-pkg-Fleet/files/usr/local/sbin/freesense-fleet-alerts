@@ -31,7 +31,7 @@ require_once('fleet.inc');
 if (!fleet_ctl_settings()['enable'] || !is_file(FLEET_DATA . '/fleet.db')) {
 	exit(0);
 }
-$lock = fopen('/var/run/fleet-alerts.lock', 'c');
+$lock = fopen('/var/run/fleet-alerts.lock', 'ce');
 if (!flock($lock, LOCK_EX | LOCK_NB)) {
 	exit(0);
 }
