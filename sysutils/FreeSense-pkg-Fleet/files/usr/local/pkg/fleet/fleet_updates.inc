@@ -220,6 +220,12 @@ function fleet_box_update(array $box, string $who, ?int $task = null): string {
 		if (($task === null) && (($ha = fleet_ha_wait($box['node_id'])) !== null)) {
 			throw new RuntimeException($ha . '. Wait until the pair is healthy.');
 		}
+		/* The way back when the new version misbehaves later: no backup, no update. */
+		try {
+			fleet_backup_box($box, 'update', $who);
+		} catch (RuntimeException $e) {
+			throw new RuntimeException('The backup before the update failed, so nothing was changed: ' . $e->getMessage());
+		}
 		list($code, $json) = fleet_box_call($box, 'POST', '/api/v1/management/update', array('confirm' => true, 'operator' => fleet_operator($who)));
 		if ($code !== 202) {
 			throw new RuntimeException('The firewall did not start the update: ' . fleet_box_error($code, $json));
@@ -230,7 +236,8 @@ function fleet_box_update(array $box, string $who, ?int $task = null): string {
 		if ($task === null) {
 			$task = fleet_op_start($box['node_id'], 'update', 'Downloading and installing', $who);
 		}
-		fleet_db()->prepare("UPDATE ops SET state = 'running', text = 'Downloading and installing', started = ?, updated = ?, progress = 10, data = ? WHERE id = ?")
+		/* Added to what the task already holds: a rollout keeps the ring number there. */
+		fleet_db()->prepare("UPDATE ops SET state = 'running', text = 'Downloading and installing', started = ?, updated = ?, progress = 10, data = json_patch(COALESCE(data, '{}'), ?) WHERE id = ?")
 		    ->execute(array(time(), time(), $data, $task));
 	} finally {
 		fclose($lock);

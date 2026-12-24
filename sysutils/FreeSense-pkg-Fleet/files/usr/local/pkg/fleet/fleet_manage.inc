@@ -73,7 +73,7 @@ function fleet_service_body(array $svc): array {
 
 /* Who asks, as the box logs it: "admin@fleetctl". */
 function fleet_operator(string $who): string {
-	return substr($who . '@' . (string)config_get_path('system/hostname', 'controller'), 0, 80);
+	return substr($who . '@' . (function_exists('config_get_path') ? (string)config_get_path('system/hostname', 'controller') : 'controller'), 0, 80);
 }
 
 function fleet_manage_require(array $box): void {
