@@ -143,6 +143,18 @@ if ($manage && isset($_POST['manage_action'])) {
 		$input_errors[] = $e->getMessage();
 	}
 }
+/* Remove it from the fleet: the page is gone with it, so the list shows the result. */
+if ($manage && isset($_POST['box_remove'])) {
+	try {
+		fleet_box_remove($box['node_id'], $who);
+		$gone = fleet_db()->prepare("SELECT MAX(id) FROM audit WHERE action = 'removed' AND node_id = ?");
+		$gone->execute(array($box['node_id']));
+		header('Location: /fleet/fleet.php?removed=' . (int)$gone->fetchColumn());
+		exit;
+	} catch (RuntimeException $e) {
+		$input_errors[] = $e->getMessage();
+	}
+}
 if ($manage && isset($_POST['set_groups'])) {
 	fleet_box_set_groups($box, (array)($_POST['groups'] ?? array()), $who);
 	$savemsg = gettext('Groups saved.');
@@ -898,6 +910,20 @@ if ($savemsg) {
 	<div class="panel-footer small fs-muted"><?=gettext('The services as the firewall reports them now, like Status > Services on the firewall itself.')?></div>
 </div>
 <?php endif; ?>
+
+<div class="panel panel-default">
+	<div class="panel-heading"><h2 class="panel-title"><i class="fa-solid fa-link-slash icon-embed-btn" aria-hidden="true"></i><?=gettext('Remove from the fleet')?></h2></div>
+	<div class="panel-body fs-fleet-pad">
+		<p class="fs-fleet-lead"><?=gettext('For a firewall that was replaced, taken out of service or belongs somewhere else. It also works when the firewall is offline or gone for good. The firewall itself keeps running with its configuration.')?></p>
+		<form method="post" action="<?=$here('manage')?>"><button class="btn btn-outline-danger" type="submit" name="box_remove" value="1"<?=fleet_confirm(sprintf(gettext('Remove %s from the fleet?'), $box['label']),
+		    gettext('The controller forgets this firewall. To manage it again it has to join with a new invitation.'), gettext('Remove from the fleet'), 'danger', 'link-slash', array(
+		    gettext('Its management tunnel and access key are deleted: the controller cannot reach it any more.'),
+		    gettext('Its groups, policy results, exceptions and charts are deleted. Events and past actions stay in the logs.'),
+		    sprintf(gettext('Its backups are removed %d days after they were taken; pinned ones stay. Download what you need first: this page goes away.'), fleet_opt('keep_removed')),
+		    ($offline || !fleet_manage_allowed($box)) ? gettext('It cannot be told now: also choose "Leave the fleet" on the firewall itself (System > Central Management).') :
+		    gettext('The firewall is told to leave the fleet. It keeps its configuration, the Fleet users on it included.')))?>><i class="fa-solid fa-link-slash icon-embed-btn" aria-hidden="true"></i><?=gettext('Remove from the fleet')?>&hellip;</button></form>
+	</div>
+</div>
 
 <?php else: ?>
 <?=fleet_list_filterbar(array('id' => $box['node_id'], 'view' => 'events'), $ev_filters,

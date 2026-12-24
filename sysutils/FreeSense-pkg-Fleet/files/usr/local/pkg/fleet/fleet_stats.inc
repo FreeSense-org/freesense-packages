@@ -358,4 +358,6 @@ function fleet_stats_prune(int $now): void {
 	/* Each firewall keeps its last change before the cut: its state when the kept time starts. */
 	fleet_db()->prepare('DELETE FROM state_log WHERE time < ? AND id NOT IN (SELECT MAX(id) FROM state_log WHERE time < ? GROUP BY node_id)')
 	    ->execute(array($now - FLEET_STATS_KEEP, $now - FLEET_STATS_KEEP));
+	/* A check that was under way while its firewall was removed can have left a last line. */
+	fleet_db()->exec('DELETE FROM state_log WHERE node_id NOT IN (SELECT node_id FROM boxes)');
 }

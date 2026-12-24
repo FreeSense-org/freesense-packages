@@ -46,6 +46,13 @@ $inv_steps = array('who' => gettext('Name and access'), 'how' => gettext('How it
 $new_name = null;
 $standby_code = null;
 $setup_done = false;
+/* A firewall was removed on its own page, which is gone now. */
+if ($s['enable'] && isset($_GET['removed'])) {
+	$gone = fleet_db()->prepare("SELECT detail FROM audit WHERE id = ? AND action = 'removed'");
+	$gone->execute(array((int)$_GET['removed']));
+	$gone = (string)$gone->fetchColumn();
+	$savemsg = ($gone === '') ? null : sprintf(gettext('Removed from the fleet: %s. A firewall that was not told still has to leave on its own page: System > Central Management > Leave the fleet.'), $gone);
+}
 
 /* New key: revoke an open invitation and make it again with the same settings (the key is shown only once). */
 if (isset($_POST['reissue']) && $s['enable']) {

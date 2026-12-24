@@ -115,6 +115,72 @@ function fleet_box_reboot(array $box, string $who, ?int $task = null): string {
 	return 'The firewall is rebooting. It is usually back within a few minutes; the dashboard shows when it is online again.';
 }
 
+/* Every table with rows about one firewall (its history in the audit log, Activity, alerts and backups stays). */
+define('FLEET_BOX_TABLES', array('box_groups', 'compliance', 'policy_exceptions', 'bundle_state', 'remediation_state', 'users_sync', 'template_state', 'template_ignores',
+    'state_log', 'samples', 'samples_hourly', 'gw_samples', 'gw_hourly', 'inet_state', 'inet_log', 'boxes'));
+
+/* Delete everything the store knows about one firewall, its sealed API key included. Call it inside a transaction. */
+function fleet_box_forget(string $node): void {
+	foreach (FLEET_BOX_TABLES as $table) {
+		fleet_db()->prepare("DELETE FROM {$table} WHERE node_id = ?")->execute(array($node));
+	}
+	fleet_db()->prepare("UPDATE invitations SET okm = '' WHERE node_id = ?")->execute(array($node));
+	foreach (array('replica_status', 'verify_results', 'users_drift_ignored') as $name) {
+		$all = json_decode((string)fleet_setting($name, '{}'), true) ?: array();
+		if (isset($all[$node])) {
+			unset($all[$node]);
+			fleet_setting_set($name, json_encode($all, JSON_FORCE_OBJECT));
+		}
+	}
+}
+
+/*
+ * Remove a firewall from the fleet, also one that is offline or gone for good. A managed firewall that answers
+ * is told to leave first; then its tunnel peer and everything the controller knows about it go. Its backups
+ * stay for the "keep backups of removed firewalls" time. Returns the words for the result; throws
+ * RuntimeException while something runs on it.
+ */
+function fleet_box_remove(string $node, string $who): string {
+	$lock = fleet_node_lock($node);
+	try {
+		$box = fleet_box_get($node);
+		if ($box === null) {
+			throw new RuntimeException('That firewall is not in the fleet any more.');
+		}
+		$busy = fleet_op_running($node);
+		if ($busy !== null) {
+			throw new RuntimeException('Something is running on this firewall (' . lcfirst((string)$busy['text']) . '). Wait until it is done, then remove it.');
+		}
+		$left = false;
+		if (fleet_manage_allowed($box) && ($box['state'] === 'online')) {
+			try {
+				list($code) = fleet_box_call($box, 'POST', '/api/v1/management/leave', array('confirm' => true));
+				$left = ($code === 200);
+			} catch (RuntimeException $e) {
+				/* It cannot be told: the controller forgets it all the same. */
+			}
+		}
+		$groups = array();
+		fleet_transaction(function () use ($node, &$groups): void {
+			$q = fleet_db()->prepare("SELECT id, parent FROM ops WHERE node_id = ? AND state = 'queued'");
+			$q->execute(array($node));
+			foreach ($q->fetchAll() as $t) {
+				fleet_op_set((int)$t['id'], 'skipped', 'Skipped: the firewall was removed from the fleet');
+				$groups[(int)$t['parent']] = true;
+			}
+			fleet_box_forget($node);
+		});
+		foreach (array_keys(array_filter($groups, function ($id) { return $id > 0; }, ARRAY_FILTER_USE_KEY)) as $id) {
+			fleet_op_group_update($id);
+		}
+	} finally {
+		fclose($lock);
+	}
+	fleet_ctl_peer_remove($box);
+	fleet_audit($who, 'removed', "{$node} ({$box['label']}): " . ($left ? 'told to leave the fleet' : 'not told (it was offline, monitor only or did not answer)'), $node);
+	return sprintf('%s was removed from the fleet.', $box['label']) . ($left ? '' : ' It could not be told: on the firewall itself, choose System > Central Management > Leave the fleet.');
+}
+
 /* The firewall's services, as it reports them now. */
 function fleet_box_services(array $box): array {
 	list($code, $json) = fleet_box_call($box, 'GET', '/api/v1/status/services');
