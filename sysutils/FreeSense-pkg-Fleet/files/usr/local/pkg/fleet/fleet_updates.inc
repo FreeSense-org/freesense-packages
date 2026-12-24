@@ -253,6 +253,10 @@ function fleet_update_follow(array $box, ?array $status, int $now): void {
 		return;
 	}
 	$d = json_decode((string)$op['data'], true) ?: array();
+	if (!isset($d['to'])) {
+		/* Claimed, but the firewall has not taken the request yet (a rollout's task holds its ring from the start). */
+		return;
+	}
 	$installed = null;
 	if (($status !== null) && fleet_version_same((string)($d['from'] ?? ''), (string)($d['to'] ?? '')) && ((int)($status['boot_time'] ?? 0) > (int)$op['started'])) {
 		$installed = fleet_update_installed($box);

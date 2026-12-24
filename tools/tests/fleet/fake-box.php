@@ -51,8 +51,12 @@ while (true) {
 		$out = array('data' => array('id' => $id));
 	} elseif (preg_match('#^/api/v1/management/commit-confirm/([^/]+)/confirm$#', $path, $m)) {
 		$name = 'confirm';
-		$windows[$m[1]] = !empty($st['revert']) ? 'reverted' : 'confirmed';
-		$out = array('data' => array('confirmed' => $windows[$m[1]] === 'confirmed', 'state' => $windows[$m[1]]));
+		if (!empty($st['revert'])) {
+			$code = 409;
+			$out = array('error' => array('code' => 'reverted', 'message' => 'Too late: the change was put back.'));
+		} else {
+			$out = array('data' => array('confirmed' => true));
+		}
 	}
 	$drop = array_search($name, (array)($st['drop'] ?? array()), true);
 	if (($name !== '') && ($drop !== false)) {

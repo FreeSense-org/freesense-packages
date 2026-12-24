@@ -12,8 +12,8 @@ for ($i = 0; ($i < 50) && !is_file("{$fk_state}.ready"); $i++) {
 	usleep(100000);
 }
 register_shutdown_function(function () use ($fk_srv) { proc_terminate($fk_srv); });
-$fk_box = function (string $id, int $n, string $level = '{"api_level": 21}') use ($fk, $fk_pem): array {
-	$fk->prepare("INSERT INTO boxes (node_id, name, label, host_no, overlay, wg_pub, api_key, cert_sha256, role, joined, last_seen, state, status) VALUES (?, ?, ?, ?, '127.0.0.1', ?, ?, ?, 'managed', 1, ?, 'online', ?)")
+$fk_box = function (string $id, int $n, string $level = '{"api_level": 21}') use ($fk_pem): array {
+	fleet_db()->prepare("INSERT INTO boxes (node_id, name, label, host_no, overlay, wg_pub, api_key, cert_sha256, role, joined, last_seen, state, status) VALUES (?, ?, ?, ?, '127.0.0.1', ?, ?, ?, 'managed', 1, ?, 'online', ?)")
 	    ->execute(array($id, $id, $id, $n, "wg-{$id}", fleet_seal('k', fleet_master_key()), fleet_cert_fingerprint((string)file_get_contents($fk_pem)), time(), $level));
 	return fleet_box_get($id);
 };

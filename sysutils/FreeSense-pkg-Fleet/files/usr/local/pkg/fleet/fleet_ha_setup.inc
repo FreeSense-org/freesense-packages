@@ -555,10 +555,10 @@ function fleet_ha_setup_launch(array $plan, string $who): int {
 /* One firewall's part, under commit-confirm. $bodies: [[method, path, body], ...]. Throws with what went wrong (rolled back). */
 function fleet_ha_setup_box(array $box, string $who, string $label, array $bodies, callable $say): void {
 	fleet_backup_box($box, 'change', $who);
-	list($code, $json) = fleet_box_call($box, 'POST', '/api/v1/management/commit-confirm', array('seconds' => FLEET_HA_CONFIRM, 'label' => $label));
-	$cid = (string)($json['data']['id'] ?? '');
-	if ((($code !== 200) && ($code !== 201)) || ($cid === '')) {
-		throw new RuntimeException('Commit-confirm could not start, so nothing was changed: ' . fleet_box_error($code, $json));
+	try {
+		$cid = fleet_confirm_open($box, FLEET_HA_CONFIRM, $label);
+	} catch (RuntimeException $e) {
+		throw new RuntimeException('Commit-confirm could not start, so nothing was changed: ' . $e->getMessage());
 	}
 	foreach ($bodies as list($method, $path, $body, $what, $landed)) {
 		$say($what);
@@ -594,14 +594,18 @@ function fleet_ha_setup_box(array $box, string $who, string $label, array $bodie
 				$last = "HTTP {$code}";
 				continue;
 			}
-			list($code, $json) = fleet_box_call($now, 'POST', '/api/v1/management/commit-confirm/' . rawurlencode($cid) . '/confirm');
-			if (($code >= 200) && ($code < 300)) {
-				return;
-			}
-			$last = 'Confirm: ' . fleet_box_error($code, $json);
 		} catch (Throwable $e) {
 			$last = $e->getMessage();
+			continue;
 		}
+		list($kept, $why) = fleet_confirm_keep($now, $cid);
+		if ($kept === 'confirmed') {
+			return;
+		}
+		if ($kept === 'reverted') {
+			throw new RuntimeException('FLEET-E310: The change was not confirmed in time, so the firewall put its previous configuration back.');
+		}
+		$last = 'Confirm: ' . $why;
 	} while (time() < $until);
 	throw new RuntimeException("FLEET-E310: Fleet could not reach and confirm the firewall after the change ({$last}); it puts its previous configuration back by itself.");
 }
@@ -630,7 +634,8 @@ function fleet_ha_setup_undo(array $box, bool $primary): array {
 	try {
 		list($code, $json) = fleet_box_call($box, 'GET', '/api/v1/management/commit-confirm');
 		foreach ((($code === 200) ? (array)($json['data'] ?? array()) : array()) as $c) {
-			if (($c['label'] ?? '') === FLEET_HA_LABEL) {
+			/* The setup's own window and the one of the encrypted link. */
+			if (strpos((string)($c['label'] ?? ''), FLEET_HA_LABEL) === 0) {
 				fleet_box_call($box, 'DELETE', '/api/v1/management/commit-confirm/' . rawurlencode((string)$c['id']));
 			}
 		}

@@ -196,6 +196,53 @@ function fleet_box_call(array $box, string $method, string $path, ?array $body =
 	}
 }
 
+/* The firewall API level that takes a window id from the caller and answers a repeated begin or confirm the same way. */
+define('FLEET_CONFIRM_ID_LEVEL', 21);
+
+/*
+ * Open a commit-confirm window on a firewall and return its id. The id is chosen here, so when the answer gets lost
+ * the same request is sent again and gives the same window; a firewall on an older System names the window itself and
+ * is asked once. Throws RuntimeException: nothing was changed (a window that may have opened ends by itself).
+ */
+function fleet_confirm_open(array $box, int $seconds, string $label, ?callable $sleep = null): string {
+	$named = (int)((json_decode((string)($box['status'] ?? ''), true) ?: array())['api_level'] ?? 0) >= FLEET_CONFIRM_ID_LEVEL;
+	$body = array('seconds' => $seconds, 'label' => $label) + ($named ? array('id' => 'c-' . bin2hex(random_bytes(8))) : array());
+	for ($try = 1;; $try++) {
+		try {
+			list($code, $json) = fleet_box_call($box, 'POST', '/api/v1/management/commit-confirm', $body);
+		} catch (RuntimeException $e) {
+			$code = 0;
+			$json = array('error' => array('message' => $e->getMessage()));
+		}
+		$id = (string)($json['data']['id'] ?? '');
+		if ((($code === 200) || ($code === 201)) && ($id !== '')) {
+			return $id;
+		}
+		/* No answer, or busy for a moment: the same window again. */
+		if (!$named || ($try >= 4) || !in_array($code, array(0, 503), true)) {
+			throw new RuntimeException(fleet_box_error($code, (array)$json));
+		}
+		($sleep ?? 'sleep')(3);
+	}
+}
+
+/*
+ * Ask a firewall once to keep the change of a window. Returns array(result, why): 'confirmed'; 'reverted' (it already put
+ * its snapshot back, or is doing so); '' when that is not known, and asking again is safe.
+ */
+function fleet_confirm_keep(array $box, string $id): array {
+	try {
+		list($code, $json) = fleet_box_call($box, 'POST', '/api/v1/management/commit-confirm/' . rawurlencode($id) . '/confirm');
+	} catch (RuntimeException $e) {
+		return array('', $e->getMessage());
+	}
+	if (($code >= 200) && ($code < 300)) {
+		return array('confirmed', '');
+	}
+	$why = fleet_box_error($code, (array)$json);
+	return array((($code === 409) && in_array($json['error']['code'] ?? '', array('reverted', 'reverting'), true)) ? 'reverted' : '', $why);
+}
+
 /* A box's running configuration, fetched over the tunnel. */
 function fleet_backup_fetch(array $box): string {
 	list($code, , $raw) = fleet_box_call($box, 'GET', '/api/v1/config/revisions/current');
@@ -288,6 +335,11 @@ function fleet_backup_restore(array $box, array $row, string $who, ?callable $sl
 	/* $step(text, percent): where the restore is, for its operation's progress bar. */
 	$step = $step ?? function (string $text, int $percent): void {
 	};
+	/* Not while Fleet reboots or updates the partner of an HA pair. A partner that is broken is no reason to refuse: the restore may be the repair. */
+	$busy = fleet_ha_partner_busy((string)$box['node_id']);
+	if ($busy !== null) {
+		throw new RuntimeException($busy . '. Wait until that is done.');
+	}
 	$step('Reading the backup', 5);
 	$xml = fleet_backup_read($row);
 	if ($xml === null) {
@@ -297,11 +349,10 @@ function fleet_backup_restore(array $box, array $row, string $who, ?callable $sl
 	fleet_backup_box($box, 'safety', $who);
 	$step('Asking the firewall for a snapshot', 30);
 	$when = date('Y-m-d H:i', (int)$row['time']);
-	list($code, $json) = fleet_box_call($box, 'POST', '/api/v1/management/commit-confirm',
-	    array('seconds' => 60 * fleet_opt('restore_confirm'), 'label' => "Fleet: restore of the backup from {$when}"));
-	$id = (string)($json['data']['id'] ?? '');
-	if (($code !== 201) || ($id === '')) {
-		throw new RuntimeException('The box could not take a snapshot first: ' . fleet_box_error($code, $json));
+	try {
+		$id = fleet_confirm_open($box, 60 * fleet_opt('restore_confirm'), "Fleet: restore of the backup from {$when}", $sleep);
+	} catch (RuntimeException $e) {
+		throw new RuntimeException('The box could not take a snapshot first: ' . $e->getMessage());
 	}
 	$step('Sending the configuration', 45);
 	try {
@@ -330,13 +381,14 @@ function fleet_backup_restore(array $box, array $row, string $who, ?callable $sl
 	for ($try = 0; $try < 12; $try++) {
 		$step('Checking that the firewall still answers', 60 + 3 * $try);
 		$sleep(5);
-		try {
-			list($code) = fleet_box_call($box, 'POST', '/api/v1/management/commit-confirm/' . rawurlencode($id) . '/confirm');
-			if ($code === 200) {
-				fleet_audit($who, 'restore', "{$box['node_id']} ({$box['label']}): backup of {$when}");
-				return "Restored the backup of {$when}. The firewall answered afterwards, so the restore was kept.";
-			}
-		} catch (RuntimeException $e) {
+		list($kept) = fleet_confirm_keep($box, $id);
+		if ($kept === 'confirmed') {
+			fleet_audit($who, 'restore', "{$box['node_id']} ({$box['label']}): backup of {$when}");
+			return "Restored the backup of {$when}. The firewall answered afterwards, so the restore was kept.";
+		}
+		if ($kept === 'reverted') {
+			fleet_audit($who, 'restore_failed', "{$box['node_id']} ({$box['label']}): the restore of {$when} was not confirmed in time; the firewall put its previous configuration back");
+			throw new RuntimeException('FLEET-E310: The restore was not confirmed in time, so the firewall put its previous configuration back.');
 		}
 	}
 	fleet_audit($who, 'restore_failed', "{$box['node_id']} ({$box['label']}): no answer after the restore of {$when}; it reverts by itself");

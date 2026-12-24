@@ -437,11 +437,10 @@ function fleet_tlist_apply_box(array $t, array $box, string $who, ?callable $pro
 	$say('Safety backup', 15);
 	fleet_backup_box($box, 'template', $who);
 	$say('Starting commit-confirm', 20);
-	list($code, $json) = fleet_box_call($box, 'POST', '/api/v1/management/commit-confirm', array('seconds' => FLEET_TLIST_CONFIRM,
-	    'label' => mb_substr("Fleet template {$t['name']}", 0, 120)));
-	$cid = (string)($json['data']['id'] ?? '');
-	if ((($code !== 200) && ($code !== 201)) || ($cid === '')) {
-		throw new RuntimeException('Commit-confirm could not start, so nothing was changed: ' . fleet_box_error($code, $json));
+	try {
+		$cid = fleet_confirm_open($box, FLEET_TLIST_CONFIRM, mb_substr("Fleet template {$t['name']}", 0, 120));
+	} catch (RuntimeException $e) {
+		throw new RuntimeException('Commit-confirm could not start, so nothing was changed: ' . $e->getMessage());
 	}
 	$items = array();
 	foreach ($t['items'] as $item) {
@@ -528,9 +527,19 @@ function fleet_tlist_apply_box(array $t, array $box, string $who, ?callable $pro
 		fleet_audit($who, 'template', "{$t['name']} on {$box['label']}: FLEET-E310 not reachable after the change; the firewall reverts it by {$back}");
 		throw new RuntimeException("FLEET-E310: After the change Fleet could not reach the firewall, so it was not confirmed. The firewall puts its previous configuration back by itself by {$back}. Check the template does not block the Fleet tunnel or path.");
 	}
-	list($code, $json) = fleet_box_call($box, 'POST', '/api/v1/management/commit-confirm/' . rawurlencode($cid) . '/confirm');
-	if (($code < 200) || ($code >= 300)) {
-		throw new RuntimeException('The change worked but could not be confirmed (' . fleet_box_error($code, $json) . '); the firewall will revert it at the deadline. Apply again.');
+	for ($try = 1; $try <= 6; $try++) {
+		list($kept, $why) = fleet_confirm_keep(fleet_box_get($box['node_id']) ?? $box, $cid);
+		if ($kept !== '') {
+			break;
+		}
+		sleep(5);
+	}
+	if ($kept !== 'confirmed') {
+		$err = ($kept === 'reverted') ? 'FLEET-E310: The change was not confirmed in time, so the firewall put its previous rules back. Apply again.' :
+		    "The change worked but could not be confirmed ({$why}); the firewall reverts it at the deadline. Apply again.";
+		fleet_template_state_set((int)$t['id'], $box['node_id'], $hash, 'failed', $err);
+		fleet_audit($who, 'template', "{$t['name']} on {$box['label']}: {$err}", $box['node_id']);
+		throw new RuntimeException($err);
 	}
 	try {
 		fleet_backup_box($box, 'change', $who);
