@@ -1235,3 +1235,6 @@ legend.form-label { font-size: inherit; font-weight: 500; margin-bottom: .5rem; 
 .fleet-confirm-type { margin-top: var(--fs-sp-3); }
 .fleet-confirm .modal-footer { border-top: 0; justify-content: flex-end; flex-wrap: nowrap; }
 .fleet-confirm .btn-warning { color: #1b1305; }
+
+/* NOC screens: a device that had the right link in the wrong place. */
+.fs-fleet-refused { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin-top: .35rem; font-family: var(--fs-font-ui); }

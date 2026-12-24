@@ -61,6 +61,20 @@ function fleet_kiosk_networks(string $text): array {
 	return array(array_values(array_unique($out)), null);
 }
 
+/*
+ * pure: what is wrong with allowing only this firewall itself, or null. $own: its addresses.
+ * The screen is another device, so its own address as the only host never works.
+ */
+function fleet_kiosk_own_problem(array $networks, array $own): ?string {
+	foreach ($networks as $n) {
+		list($ip, $bits) = explode('/', $n, 2);
+		if (((int)$bits === ((strpos($ip, ':') !== false) ? 128 : 32)) && in_array($ip, $own, true)) {
+			return sprintf('%s is the address of this firewall. Give the address of the screen, or its network (like 10.0.5.0/24).', $ip);
+		}
+	}
+	return null;
+}
+
 /* pure: is $ip in one of the networks? */
 function fleet_kiosk_ip_allowed(string $ip, array $networks): bool {
 	$bin = @inet_pton($ip);
@@ -520,6 +534,63 @@ function fleet_kiosk_view(array $data, array $running, bool $hide, string $title
 /* Keys                                                                */
 /* ------------------------------------------------------------------ */
 
+/* The addresses of this firewall's interfaces. */
+function fleet_kiosk_own_addresses(): array {
+	/* both lists are keyed by interface: without array_values() IPv6 would replace IPv4 */
+	return array_values(array_filter(array_merge(array_values(get_configured_ip_addresses()), array_values(get_configured_ipv6_addresses())), function ($ip) {
+		return filter_var($ip, FILTER_VALIDATE_IP) !== false;
+	}));
+}
+
+/* The networks from a screen's form, or InvalidArgumentException. */
+function fleet_kiosk_networks_checked(array $in): array {
+	list($nets, $problem) = fleet_kiosk_networks((string)($in['networks'] ?? ''));
+	$problem = $problem ?? fleet_kiosk_own_problem($nets, fleet_kiosk_own_addresses());
+	if ($problem !== null) {
+		throw new InvalidArgumentException($problem);
+	}
+	return $nets;
+}
+
+/*
+ * What the page suggests for the browser in front of it: array(address, its
+ * network or null), or null for a browser on this firewall or behind a tunnel.
+ */
+function fleet_kiosk_suggest(string $ip): ?array {
+	if ((filter_var($ip, FILTER_VALIDATE_IP) === false) || in_array($ip, array('127.0.0.1', '::1'), true) || in_array($ip, fleet_kiosk_own_addresses(), true)) {
+		return null;
+	}
+	if (strpos($ip, ':') === false) {
+		foreach (array_keys(get_configured_interface_with_descr()) as $if) {
+			$own = get_interface_ip($if);
+			$bits = (int)get_interface_subnet($if);
+			if (!empty($own) && ($bits > 0) && ($bits < 31) && ip_in_subnet($ip, gen_subnet($own, $bits) . "/{$bits}")) {
+				return array($ip, gen_subnet($own, $bits) . "/{$bits}");
+			}
+		}
+	}
+	return array($ip, null);
+}
+
+/* pure: the device a screen's link was refused from in the last 7 days and that is still not allowed, or null. */
+function fleet_kiosk_refused(array $row, int $now): ?string {
+	$ip = (string)($row['denied_ip'] ?? '');
+	return (($ip !== '') && ($now - (int)($row['denied_at'] ?? 0) < 7 * 86400) && !fleet_kiosk_ip_allowed($ip, $row['networks'])) ? $ip : null;
+}
+
+/* Allow the device the link was last refused from; $ip is the one the admin saw. */
+function fleet_kiosk_allow_refused(int $id, string $ip, string $who): void {
+	$q = fleet_db()->prepare('SELECT * FROM kiosk_keys WHERE id = ? AND revoked IS NULL');
+	$q->execute(array($id));
+	$row = $q->fetch();
+	if (!is_array($row) || (fleet_kiosk_refused(($row = fleet_kiosk_row($row)), time()) !== $ip)) {
+		throw new InvalidArgumentException('Another device was refused since this page was loaded. Look again before you allow it.');
+	}
+	$nets = array_merge($row['networks'], array($ip . ((strpos($ip, ':') !== false) ? '/128' : '/32')));
+	fleet_db()->prepare('UPDATE kiosk_keys SET networks = ?, denied_ip = NULL, denied_at = NULL WHERE id = ?')->execute(array(json_encode($nets), $id));
+	fleet_audit($who, 'kiosk', sprintf('Screen %s: from %s', $row['name'], implode(', ', $nets)));
+}
+
 function fleet_kiosk_row(array $r): array {
 	$r['networks'] = json_decode((string)$r['networks'], true) ?: array();
 	return $r;
@@ -541,10 +612,7 @@ function fleet_kiosk_name(array $in): string {
 /* A new screen: returns array(id, key). The key is shown once. */
 function fleet_kiosk_create(array $in, string $who): array {
 	$name = fleet_kiosk_name($in);
-	list($nets, $problem) = fleet_kiosk_networks((string)($in['networks'] ?? ''));
-	if ($problem !== null) {
-		throw new InvalidArgumentException($problem);
-	}
+	$nets = fleet_kiosk_networks_checked($in);
 	$key = fleet_kiosk_key_new();
 	list($style, $theme) = fleet_kiosk_look((string)($in['style'] ?? ''), (string)($in['theme'] ?? ''));
 	fleet_db()->prepare('INSERT INTO kiosk_keys (name, hash, networks, hide, created, who, style, theme) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
@@ -557,10 +625,7 @@ function fleet_kiosk_create(array $in, string $who): array {
 /* Change a screen's name, networks or hiding (the key stays). */
 function fleet_kiosk_update(int $id, array $in, string $who): void {
 	$name = fleet_kiosk_name($in);
-	list($nets, $problem) = fleet_kiosk_networks((string)($in['networks'] ?? ''));
-	if ($problem !== null) {
-		throw new InvalidArgumentException($problem);
-	}
+	$nets = fleet_kiosk_networks_checked($in);
 	list($style, $theme) = fleet_kiosk_look((string)($in['style'] ?? ''), (string)($in['theme'] ?? ''));
 	fleet_db()->prepare('UPDATE kiosk_keys SET name = ?, networks = ?, hide = ?, style = ?, theme = ? WHERE id = ? AND revoked IS NULL')
 	    ->execute(array($name, json_encode($nets), empty($in['hide']) ? 0 : 1, $style, $theme, $id));
@@ -575,7 +640,7 @@ function fleet_kiosk_key_new(): string {
 /* A screen gets a new key and keeps its settings; the old key stops working at once. Returns the new key (shown once). */
 function fleet_kiosk_rotate(int $id, string $who): string {
 	$key = fleet_kiosk_key_new();
-	$st = fleet_db()->prepare('UPDATE kiosk_keys SET hash = ?, last_used = NULL, last_ip = NULL WHERE id = ? AND revoked IS NULL');
+	$st = fleet_db()->prepare('UPDATE kiosk_keys SET hash = ?, last_used = NULL, last_ip = NULL, denied_ip = NULL, denied_at = NULL WHERE id = ? AND revoked IS NULL');
 	$st->execute(array(hash('sha256', $key), $id));
 	if ($st->rowCount() === 0) {
 		throw new InvalidArgumentException('That screen is gone or its link was revoked.');
@@ -605,6 +670,10 @@ function fleet_kiosk_check(string $key, string $ip, int $now): array {
 	}
 	$row = fleet_kiosk_row($row);
 	if (!fleet_kiosk_ip_allowed($ip, $row['networks'])) {
+		/* The key is right, only the place is not: the NOC screens page shows the device and can allow it. */
+		if (($ip !== (string)($row['denied_ip'] ?? '')) || ($now - (int)$row['denied_at'] > 60)) {
+			fleet_db()->prepare('UPDATE kiosk_keys SET denied_ip = ?, denied_at = ? WHERE id = ?')->execute(array($ip, $now, (int)$row['id']));
+		}
 		return array(null, "screen {$row['name']} used from {$ip}");
 	}
 	if ($now - (int)$row['last_used'] > 60) {

@@ -35,3 +35,26 @@ fleet_kiosk_revoke($rid, 'test');
 $rot_bad = false;
 try { fleet_kiosk_rotate($rid, 'test'); } catch (InvalidArgumentException $e) { $rot_bad = true; }
 check($rot_bad, 'a revoked screen cannot get a new key');
+
+/* The firewall's own address is not a screen; a network that holds it is fine. */
+check(fleet_kiosk_own_problem(array('10.20.5.1/32'), array('10.20.5.1')) !== null && fleet_kiosk_own_problem(array('fd00::1/128'), array('fd00::1')) !== null &&
+    fleet_kiosk_own_problem(array('10.20.5.1/24', '10.20.5.9/32'), array('10.20.5.1')) === null, 'only the firewall itself as a screen is refused');
+$own_bad = false;
+try { fleet_kiosk_create(array('name' => 'Self', 'networks' => '10.20.5.1'), 'test'); } catch (InvalidArgumentException $e) { $own_bad = strpos($e->getMessage(), 'address of this firewall') !== false; }
+check($own_bad, 'a new screen cannot be allowed from this firewall itself');
+
+/* A device with the right link and the wrong address is remembered and can be allowed; one without the key is not. */
+list($aid, $akey) = fleet_kiosk_create(array('name' => 'Allow me', 'networks' => '10.20.5.9'), 'test');
+$arow = function () use ($aid) { return fleet_kiosk_row(fleet_db()->query("SELECT * FROM kiosk_keys WHERE id = {$aid}")->fetch()); };
+fleet_kiosk_check($akey . 'x', '203.0.113.66', time());
+check(fleet_kiosk_refused($arow(), time()) === null, 'a device without the key leaves no trace on the screen');
+check(fleet_kiosk_check($akey, '10.20.6.4', time())[0] === null && fleet_kiosk_refused($arow(), time()) === '10.20.6.4', 'a device with the key and the wrong address is shown as refused');
+check(fleet_kiosk_refused($arow(), time() + 8 * 86400) === null, 'a refusal is forgotten after a week');
+$other = false;
+try { fleet_kiosk_allow_refused($aid, '10.20.6.5', 'test'); } catch (InvalidArgumentException $e) { $other = true; }
+check($other && fleet_kiosk_check($akey, '10.20.6.5', time())[0] === null, 'only the device that was shown can be allowed');
+fleet_kiosk_check($akey, '10.20.6.4', time() + 120);
+fleet_kiosk_allow_refused($aid, '10.20.6.4', 'test');
+check(($arow()['networks'] === array('10.20.5.9/32', '10.20.6.4/32')) && (fleet_kiosk_check($akey, '10.20.6.4', time())[0]['name'] ?? '') === 'Allow me' && fleet_kiosk_refused($arow(), time()) === null,
+    'an allowed device connects with the same link, and the notice goes away');
+fleet_kiosk_revoke($aid, 'test');

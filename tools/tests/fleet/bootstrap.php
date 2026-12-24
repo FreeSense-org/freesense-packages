@@ -34,3 +34,13 @@ register_shutdown_function(function () use ($data) {
 	}
 	@rmdir($data);
 });
+
+/* The addresses of the firewall the tests pretend to run on. */
+if (!function_exists('get_configured_ip_addresses')) {
+	function get_configured_ip_addresses() {
+		return array('lan' => '10.20.5.1');
+	}
+	function get_configured_ipv6_addresses() {
+		return array('lan' => 'fd00::1');
+	}
+}

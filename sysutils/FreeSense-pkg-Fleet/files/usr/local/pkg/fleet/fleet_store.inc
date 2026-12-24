@@ -39,7 +39,7 @@
  */
 
 define('FLEET_DATA', getenv('FLEET_DATA') ?: '/fleet');
-define('FLEET_DB_SCHEMA', 35);
+define('FLEET_DB_SCHEMA', 36);
 
 /* ------------------------------------------------------------------ */
 /* Pure: secrets                                                       */
@@ -692,6 +692,14 @@ ALTER TABLE boxes ADD COLUMN via TEXT NOT NULL DEFAULT '';
 UPDATE boxes SET via = COALESCE((SELECT i.via FROM invitations i WHERE i.node_id = boxes.node_id ORDER BY i.created DESC LIMIT 1),
     CASE WHEN conn_method = 'tailscale' THEN 'tailscale' ELSE '' END);
 PRAGMA user_version = 35;
+SQL);
+	}
+	if ($version < 36) {
+		/* The last device a NOC screen's link was refused from: it had the key, but not an allowed address. */
+		$db->exec(<<<'SQL'
+ALTER TABLE kiosk_keys ADD COLUMN denied_ip TEXT;
+ALTER TABLE kiosk_keys ADD COLUMN denied_at INTEGER;
+PRAGMA user_version = 36;
 SQL);
 	}
 }

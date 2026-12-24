@@ -58,6 +58,9 @@ if ($ready && $manage && ($_SERVER['REQUEST_METHOD'] === 'POST')) {
 		} elseif (isset($_POST['rotate'])) {
 			$key = fleet_kiosk_rotate((int)$_POST['rotate'], $who);
 			$new_link = 'https://' . (string)($_SERVER['HTTP_HOST'] ?? '') . '/fleet/kiosk.php#' . $key;
+		} elseif (isset($_POST['allow_refused'])) {
+			fleet_kiosk_allow_refused((int)$_POST['allow_refused'], (string)($_POST['ip'] ?? ''), $who);
+			$savemsg = gettext('Device allowed. The screen connects when its page is opened again.');
 		} elseif (isset($_POST['revoke'])) {
 			fleet_kiosk_revoke((int)$_POST['revoke'], $who);
 			$savemsg = gettext('Link revoked. That screen shows "not connected" within 10 seconds.');
@@ -68,10 +71,12 @@ if ($ready && $manage && ($_SERVER['REQUEST_METHOD'] === 'POST')) {
 		    'style' => fleet_kiosk_look((string)($_POST['style'] ?? ''), '')[0], 'theme' => fleet_kiosk_look('', (string)($_POST['theme'] ?? ''))[1]);
 	}
 }
+/* The browser in front of this page: often the screen itself, or on its network. */
+$suggest = ($ready && $manage) ? fleet_kiosk_suggest((string)($_SERVER['REMOTE_ADDR'] ?? '')) : null;
 if ($ready && $manage && ($kconf === null)) {
 	fs_page_action(gettext('Configure live view'), '/fleet/fleet_kiosks.php?config=live', 'fa-sliders', 'secondary');
 	fs_page_action(gettext('Add screen'), '#', 'fa-plus', 'primary', array('data-fs-modal' => '#kiosk-modal', 'data-fs-modal-title' => gettext('Add a NOC screen'),
-	    'data-fs-fill' => json_encode(array('id' => '', 'name' => '', 'networks' => '', 'hide' => false, 'style' => 'freesense', 'theme' => 'auto'))));
+	    'data-fs-fill' => json_encode(array('id' => '', 'name' => '', 'networks' => $suggest[0] ?? '', 'hide' => false, 'style' => 'freesense', 'theme' => 'auto'))));
 }
 if ($ready) {
 	fs_page_action(gettext('Open live view'), '/fleet/noc.php', 'fa-display', 'secondary', array('target' => '_blank', 'rel' => 'noopener'));
@@ -300,7 +305,15 @@ endif;
 		<tbody>
 <?php foreach ($screens as $k): ?>
 		<tr><td><strong><?=htmlspecialchars($k['name'])?></strong><div class="fs-muted small"><?=htmlspecialchars(sprintf(gettext('Made %1$s by %2$s'), date('Y-m-d', (int)$k['created']), $k['who']))?></div></td>
-			<td class="fs-mono small"><?=htmlspecialchars(implode(', ', $k['networks']))?></td>
+			<td class="fs-mono small"><?=htmlspecialchars(implode(', ', $k['networks']))?>
+<?php if (($refused = fleet_kiosk_refused($k, time())) !== null): ?>
+				<div class="fs-fleet-refused"><?=fs_badge('warn', gettext('Refused'))?> <span><?=htmlspecialchars(sprintf(gettext('%1$s tried to open the link, %2$s'), $refused, date('Y-m-d H:i', (int)$k['denied_at'])))?></span>
+<?php if ($manage): ?>
+					<form method="post" class="d-inline"><input type="hidden" name="ip" value="<?=htmlspecialchars($refused)?>"/><button class="btn btn-sm btn-link p-0" name="allow_refused" value="<?=(int)$k['id']?>"<?=fleet_confirm(sprintf(gettext('Allow %1$s to show "%2$s"?'), $refused, $k['name']), gettext('Allow it only when you know this device: it can watch the fleet with this link.'), gettext('Allow'), 'warning', 'check')?>><?=gettext('Allow')?></button></form>
+<?php endif; ?>
+				</div>
+<?php endif; ?>
+			</td>
 			<td><?=!empty($k['hide']) ? fs_badge('info', gettext('Hidden')) : '<span class="fs-muted small">' . gettext('Shown') . '</span>'?></td>
 			<td class="small"><?=htmlspecialchars(gettext(FLEET_KIOSK_STYLES[$k['style'] ?? 'freesense'][0] ?? 'FreeSense'))?>
 				<span class="fs-muted"><?=htmlspecialchars(gettext(FLEET_KIOSK_THEMES[$k['theme'] ?? 'auto'] ?? ''))?></span></td>
@@ -327,7 +340,16 @@ endif;
 		<div class="form-text"><?=gettext('Shown at the top of the screen.')?></div></div>
 	<div class="mb-3"><label class="form-label" for="knets"><?=gettext('Allowed from')?></label>
 		<textarea class="form-control fs-mono" id="knets" name="networks" rows="3" required placeholder="10.20.0.15&#10;10.20.5.0/24"></textarea>
-		<div class="form-text"><?=gettext('The address or network of the screen, one per line. The link does nothing from anywhere else.')?></div></div>
+		<div class="form-text"><?=gettext('The address or network of the screen or PC that shows the page, not of this firewall. One per line. The link does nothing from anywhere else.')?></div>
+<?php if ($suggest !== null): ?>
+		<div class="d-flex flex-wrap gap-2 mt-2">
+			<button type="button" class="btn btn-sm btn-outline-secondary" data-fleet-net="<?=htmlspecialchars($suggest[0])?>"><?=htmlspecialchars(sprintf(gettext('Add this device (%s)'), $suggest[0]))?></button>
+<?php if ($suggest[1] !== null): ?>
+			<button type="button" class="btn btn-sm btn-outline-secondary" data-fleet-net="<?=htmlspecialchars($suggest[1])?>"><?=htmlspecialchars(sprintf(gettext('Add its network (%s)'), $suggest[1]))?></button>
+<?php endif; ?>
+		</div>
+<?php endif; ?>
+	</div>
 	<fieldset class="mb-3"><legend class="form-label"><?=gettext('Style')?></legend>
 		<div class="fs-fleet-styles">
 <?php foreach (FLEET_KIOSK_STYLES as $sk => list($sname, $sdesc)): ?>
@@ -348,5 +370,17 @@ endif;
 <?php
 	fs_modal_form_end(gettext('Save screen'), 'save', '1', 'fa-floppy-disk');
 endif; ?>
+<script>
+//<![CDATA[
+document.querySelectorAll('[data-fleet-net]').forEach(function (b) {
+	b.addEventListener('click', function () {
+		var t = document.getElementById('knets'), lines = t.value.split(/[\s,]+/).filter(Boolean);
+		if (lines.indexOf(b.dataset.fleetNet) < 0) { lines.push(b.dataset.fleetNet); }
+		t.value = lines.join('\n');
+		t.focus();
+	});
+});
+//]]>
+</script>
 <?=fleet_confirm_script()?>
 <?php include('foot.inc');
