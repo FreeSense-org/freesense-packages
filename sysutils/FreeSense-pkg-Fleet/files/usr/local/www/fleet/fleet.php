@@ -1025,6 +1025,9 @@ endif;
 		<dl class="fs-fleet-facts mb-3">
 			<dt><?=gettext('Standby')?></dt><dd><?=($ov['addr'] !== '') ? htmlspecialchars($ov['addr']) . ($ov['version'] !== '' ? ' <span class="fs-muted small">' . htmlspecialchars($ov['version']) . '</span>' : '') : '<span class="fs-muted">' . gettext('Waiting for the standby to connect with the pairing code') . '</span>'?></dd>
 			<dt><?=gettext('Last copy fetched')?></dt><dd><?=($ov['seen'] > 0) ? fs_badge($late ? 'warn' : 'pass', $late ? gettext('Late') : gettext('Up to date')) . ' ' . htmlspecialchars($sb_ago($ov['seen'])) : '<span class="fs-muted">' . gettext('never') . '</span>'?></dd>
+<?php if (fleet_standby_copy_old($ov['copy_made'], $ov['interval'], time())): ?>
+			<dt><?=gettext('Last copy made')?></dt><dd><?=fs_badge('warn', gettext('Old'))?> <?=htmlspecialchars($sb_ago($ov['copy_made']))?> <span class="fs-fleet-problem small"><?=gettext('This controller could not make a new copy: a takeover would go back to that state. Check the free space here.')?></span></dd>
+<?php endif; ?>
 			<dt><?=gettext('Firewalls that know it')?></dt><dd><?=($ov['addr'] !== '') ? htmlspecialchars(sprintf(gettext('%1$d of %2$d'), $ov['known'], $ov['total'])) . ' <span class="fs-muted small">' . gettext('(firewalls on System API level 13 learn it within a minute, also ones that join later)') . '</span>' : '<span class="fs-muted">-</span>'?></dd>
 		</dl>
 <?php endif; ?>
@@ -1057,15 +1060,16 @@ endif;
 		<p class="fs-fleet-lead"><?=gettext('It keeps a verified, encrypted copy of the Fleet controller and can take over. It does not manage firewalls while it is the standby.')?></p>
 		<dl class="fs-fleet-facts mb-3">
 			<dt><?=gettext('Primary controller')?></dt><dd><?=htmlspecialchars(fleet_standby_url_host($sp['url']))?></dd>
-			<dt><?=gettext('Last fetch')?></dt><dd><?=empty($ss['last_error']) ? fs_badge('pass', gettext('Up to date')) . ' ' . htmlspecialchars($sb_ago((int)($ss['last_ok'] ?? 0))) :
+			<dt><?=gettext('Last fetch')?></dt><dd><?=empty($ss['last_error']) ? fs_badge('pass', gettext('Working')) . ' ' . htmlspecialchars($sb_ago((int)($ss['last_ok'] ?? 0))) :
 			    fs_badge('warn', gettext('Failing')) . ' <span class="fs-fleet-problem">' . htmlspecialchars($ss['last_error']) . '</span> <span class="fs-muted small">' . htmlspecialchars(sprintf(gettext('last good %s'), $sb_ago((int)($ss['last_ok'] ?? 0)))) . '</span>'?></dd>
-			<dt><?=gettext('Copy')?></dt><dd><?=!empty($snap) ? htmlspecialchars(sprintf(gettext('Controller as of %1$s: %2$d firewalls, %3$d groups'), date('Y-m-d H:i', (int)$snap['created']), (int)($snap['boxes'] ?? 0), (int)($snap['groups'] ?? 0))) : '<span class="fs-muted">' . gettext('none yet') . '</span>'?></dd>
+			<dt><?=gettext('Copy')?></dt><dd><?=!empty($snap) ? htmlspecialchars(sprintf(gettext('Controller as of %1$s: %2$d firewalls, %3$d groups'), date('Y-m-d H:i', (int)$snap['created']), (int)($snap['boxes'] ?? 0), (int)($snap['groups'] ?? 0))) . (fleet_standby_copy_old((int)$snap['created'], (int)($ss['interval'] ?? 5), time()) ? ' ' . fs_badge('warn', gettext('Old')) . ' <span class="fs-fleet-problem small">' .
+			    gettext('The primary makes no new copies: a takeover would go back to that state. Check the primary.') . '</span>' : '') : '<span class="fs-muted">' . gettext('none yet') . '</span>'?></dd>
 			<dt><?=gettext('Take over')?></dt><dd><?=(($ss['takeover'] ?? 'manual') === 'auto') ? htmlspecialchars(sprintf(gettext('Automatically, after %d minutes without the primary'), (int)($ss['auto_minutes'] ?? 15))) : gettext('By hand (below)')?> <span class="fs-muted small"><?=gettext('(set on the primary)')?></span></dd>
 			<dt><?=gettext('This server\'s address')?></dt><dd><?=htmlspecialchars((string)$sp['own_addr'])?></dd>
 		</dl>
 		<form method="post" action="?tab=settings&amp;view=standby" class="d-flex gap-2 flex-wrap">
 			<button class="btn btn-outline-secondary" type="submit" name="standby_action" value="pull"><i class="fa-solid fa-rotate icon-embed-btn" aria-hidden="true"></i><?=gettext('Fetch now')?></button>
-			<button class="btn btn-outline-secondary" type="submit" name="standby_action" value="leave"<?=fleet_confirm(gettext('Stop being the standby?'), gettext('This server stops fetching copies from the primary controller and can no longer take over. The copy it holds is kept.'), gettext('Stop being the standby'), 'warning', 'link-slash')?>><i class="fa-solid fa-link-slash icon-embed-btn" aria-hidden="true"></i><?=gettext('Stop being the standby')?></button>
+			<button class="btn btn-outline-secondary" type="submit" name="standby_action" value="leave"<?=fleet_confirm(gettext('Stop being the standby?'), gettext('This server stops fetching copies from the primary controller and can no longer take over. The copy it holds is deleted.'), gettext('Stop being the standby'), 'warning', 'link-slash')?>><i class="fa-solid fa-link-slash icon-embed-btn" aria-hidden="true"></i><?=gettext('Stop being the standby')?></button>
 		</form>
 	</div>
 </div>

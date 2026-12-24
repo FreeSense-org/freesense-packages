@@ -117,7 +117,7 @@ function fleet_standby_unseal(string $sealed, string $key): ?string {
 
 /* pure: the controller endpoints firewalls should know: this controller, then the standby. */
 function fleet_standby_endpoints_want(string $own, string $standby): array {
-	return (($standby === '') || ($standby === $own)) ? array($own) : array($own, $standby);
+	return fleet_standby_box_endpoints('', $own, '', $standby);
 }
 
 /*
@@ -153,6 +153,21 @@ function fleet_standby_takeover_due(array $pairing, array $state, int $now): boo
 	$minutes = in_array((int)($state['auto_minutes'] ?? 0), FLEET_STANDBY_AUTO_MINUTES, true) ? (int)$state['auto_minutes'] : 15;
 	/* Only after the primary answered at least once, and has been silent since. */
 	return ((int)($state['last_alive'] ?? 0) > 0) && (($now - (int)$state['last_alive']) >= 60 * $minutes);
+}
+
+/* pure: is the copy made at $made too old? It should be renewed every $interval minutes; three in a row may be missed. */
+function fleet_standby_copy_old(int $made, int $interval, int $now): bool {
+	return ($made > 0) && (($now - $made) > max(FLEET_STANDBY_LATE, 180 * $interval));
+}
+
+/*
+ * pure: where one firewall finds its controllers, in order. One that joined over Tailscale reaches this controller at its
+ * tailnet address first: the public one may not be open at all. $via: how it joined; $tailnet: this controller's
+ * endpoint in the tailnet or ''.
+ */
+function fleet_standby_box_endpoints(string $via, string $own, string $tailnet, string $standby): array {
+	$list = array_values(array_unique(array_filter(array(($via === 'tailscale') ? $tailnet : '', $own, $standby), 'strlen')));
+	return $list;
 }
 
 /* pure: the host part of an https://host:port URL. */
@@ -348,15 +363,23 @@ function fleet_standby_snapshot_build(): void {
  */
 function fleet_standby_endpoints_tick(?callable $ask = null, float $budget = 40.0): void {
 	$own = (string)fleet_setting('wg_endpoint', '');
-	if ($own === '') {
-		return;
+	/* The last tailnet address is kept: while Tailscale restarts here, the firewalls' lists must not change back and forth. */
+	$ts = fleet_ts_controller_address();
+	if (($ts !== null) && ($ts !== fleet_setting('ts_address', ''))) {
+		fleet_setting_set('ts_address', $ts);
 	}
-	$want = fleet_standby_endpoints_want($own, fleet_standby_peer_endpoint());
+	$ts = $ts ?? (string)fleet_setting('ts_address', '');
+	$tailnet = ($ts === '') ? '' : fleet_hostport($ts, fleet_ctl_settings()['wg_port']);
+	$standby = fleet_standby_peer_endpoint();
 	$epoch = fleet_ctl_epoch();
 	$start = microtime(true);
 	foreach (fleet_db()->query("SELECT * FROM boxes WHERE state = 'online'")->fetchAll() as $box) {
 		if ((microtime(true) - $start) > $budget) {
 			break;
+		}
+		$want = fleet_standby_box_endpoints((string)$box['via'], $own, $tailnet, $standby);
+		if (empty($want)) {
+			continue;
 		}
 		/* One firewall that times out must not stop the rest (or the poll's other stages). */
 		try {
@@ -427,7 +450,7 @@ function fleet_standby_fence_tick(int $now): void {
 	}
 }
 
-/* Is the standby late? Alerts once when it stops pulling, once when it is back. */
+/* Is the standby late, or the copy made for it old? Alerts once when it starts, once when it is over. */
 function fleet_standby_watch_tick(int $now): void {
 	$p = fleet_standby_pairing();
 	if (($p['role'] ?? '') !== 'primary') {
@@ -441,6 +464,21 @@ function fleet_standby_watch_tick(int $now): void {
 		    sprintf('The standby controller %s has not fetched a copy for %d minutes.', $p['peer_addr'], round(($now - (int)$p['peer_seen']) / 60)) :
 		    sprintf('The standby controller %s is fetching copies again.', $p['peer_addr']));
 	}
+	/* Fetching goes on when this controller cannot make a new copy (disk full, an error): the standby then keeps an old one. */
+	$made = fleet_standby_copy_made();
+	$old = ((int)($p['peer_seen'] ?? 0) > 0) && fleet_standby_copy_old($made, fleet_standby_settings()['interval'], $now);
+	if ($old !== (fleet_setting('standby_copy_old', '0') === '1')) {
+		fleet_setting_set('standby_copy_old', $old ? '1' : '0');
+		fleet_alert($old ? 'standby_problem' : 'standby_ok', '', $old ?
+		    sprintf('No new copy for the standby controller was made for %d minutes. A takeover now would go back to that state. Check the free space on this controller.', round(($now - $made) / 60)) :
+		    'New copies for the standby controller are made again.');
+	}
+}
+
+/* When the copy for the standby was last made (the pairing's time when there is none yet). */
+function fleet_standby_copy_made(): int {
+	clearstatcache(true, FLEET_STANDBY_OUTBOX);
+	return (int)@filemtime(FLEET_STANDBY_OUTBOX) ?: (int)(fleet_standby_pairing()['created'] ?? 0);
 }
 
 /*
@@ -659,6 +697,8 @@ function fleet_standby_promote(string $who, string $why): void {
 	config_set_path('installedpackages/fleet/config/0', $settings);
 	write_config('FreeSense Fleet: this server took over as the Fleet controller.');
 	fleet_setting_set('ctl_epoch', (string)$epoch);
+	/* The other server's tailnet address: this one has its own. */
+	fleet_setting_set('ts_address', '');
 	fleet_setting_set('standby_settings', json_encode(array_intersect_key($st, array('takeover' => 1, 'interval' => 1, 'auto_minutes' => 1))));
 	fleet_standby_pairing_save(array('role' => 'primary', 'token' => $p['token'], 'key' => $p['key'], 'created' => time(),
 	    'peer_addr' => fleet_standby_url_host($p['url']), 'peer_seen' => 0, 'peer_version' => ''));
@@ -680,7 +720,26 @@ function fleet_standby_tick(int $now): string {
 		fleet_standby_promote('system', 'the primary did not answer for ' . (int)fleet_standby_state()['auto_minutes'] . ' minutes');
 		return 'took over';
 	}
+	fleet_standby_copy_check($now);
 	return $problem ?? 'up to date';
+}
+
+/* On the standby: say once (notice and system log) when the copy it holds is old, although fetching works. */
+function fleet_standby_copy_check(int $now): void {
+	$st = fleet_standby_state();
+	$made = (int)($st['snapshot']['created'] ?? 0);
+	$old = fleet_standby_copy_old($made, (int)($st['interval'] ?? 5), $now);
+	if ($old === !empty($st['copy_old'])) {
+		return;
+	}
+	fleet_standby_state_merge(array('copy_old' => $old));
+	if ($old) {
+		$text = sprintf('The copy of the Fleet controller on this standby is from %s. A takeover now would go back to that state. Check the primary controller.', date('Y-m-d H:i', $made));
+		logger(LOG_WARNING, localize_text('FreeSense Fleet standby: %s', $text));
+		if (function_exists('file_notice')) {
+			file_notice('fleet', $text, 'FreeSense Fleet', '');
+		}
+	}
 }
 
 /* The standby as this primary sees it, for Settings and the firewall list: address, last fetch, and how many firewalls know it. */
@@ -695,6 +754,6 @@ function fleet_standby_overview(): array {
 			$known++;
 		}
 	}
-	return array('role' => (string)($p['role'] ?? ''), 'addr' => (string)($p['peer_addr'] ?? ''), 'seen' => (int)($p['peer_seen'] ?? 0),
+	return array('copy_made' => fleet_standby_copy_made(), 'role' => (string)($p['role'] ?? ''), 'addr' => (string)($p['peer_addr'] ?? ''), 'seen' => (int)($p['peer_seen'] ?? 0),
 	    'version' => (string)($p['peer_version'] ?? ''), 'endpoint' => $ep, 'known' => $known, 'total' => $total) + fleet_standby_settings();
 }
