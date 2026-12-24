@@ -225,7 +225,8 @@ function threatshield_health_pf(array $cfg): array {
 	}
 	$checks[] = threatshield_health_check('pf', gettext('Firewall rules'), empty($missing) ? 'ok' : 'fail', empty($missing)
 	    ? (empty($expect) ? gettext('No firewall rules needed.') : sprintf(gettext('Loaded: %s.'), implode(', ', array_values($expect))))
-	    : sprintf(gettext('Not loaded: %s.'), implode(', ', $missing)), empty($missing) ? '' : 'reload_filter');
+	    : sprintf(gettext('Not loaded: %s.'), implode(', ', $missing)) .
+	    (threatshield_rules_registered() ? '' : ' ' . gettext('The firewall does not ask Threat Shield for its rules; reloading repairs that.')), empty($missing) ? '' : 'reload_filter');
 
 	if (($cfg['catch_rogue_dns'] ?? 'off') === 'on' && !empty($cfg['dns_intercept_interfaces'])) {
 		$present = threatshield_pf_rdr_present(threatshield_pf_redirect_target($cfg));
@@ -368,6 +369,11 @@ function threatshield_reconcile(bool $after_start = false): void {
 		}
 	}
 	$reload = false;
+	if (threatshield_register_rules()) {
+		write_config(gettext('Threat Shield: registered its firewall rules'));
+		logger(LOG_WARNING, 'Threat Shield: its firewall rules were not registered, so none were active; repaired.');
+		$reload = true;
+	}
 	if (($cfg['catch_rogue_dns'] ?? 'off') === 'on' && !empty(threatshield_normalize_list($cfg['dns_intercept_interfaces'] ?? []))) {
 		$healthy = threatshield_listener_healthy($cfg);
 		$present = threatshield_pf_rdr_present(threatshield_pf_redirect_target($cfg));
