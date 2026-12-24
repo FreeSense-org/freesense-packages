@@ -54,11 +54,6 @@ define('FLEET_HA_WAIT', 600);
  * its partner took over). A pair with a silent member is never healthy.
  */
 function fleet_ha_pairs(array $boxes): array {
-	$owner = array();
-	$parent = array();
-	$find = function (string $n) use (&$parent, &$find): string {
-		return ($parent[$n] === $n) ? $n : ($parent[$n] = $find($parent[$n]));
-	};
 	$info = array();
 	foreach ($boxes as $b) {
 		$st = is_array($b['status'] ?? null) ? $b['status'] : (json_decode((string)($b['status'] ?? ''), true) ?: array());
@@ -72,27 +67,10 @@ function fleet_ha_pairs(array $boxes): array {
 		if (empty($vips)) {
 			continue;
 		}
-		$info[$node] = array('vips' => $vips, 'online' => ((($b['state'] ?? '') === 'online') && ((int)($b['misses'] ?? 0) === 0)), 'peer' => (string)($st['hasync']['peer'] ?? ''));
-		$parent[$node] = $node;
-		foreach (array_keys($vips) as $k) {
-			if (isset($owner[$k])) {
-				$parent[$find($node)] = $find($owner[$k]);
-			} else {
-				$owner[$k] = $node;
-			}
-		}
-	}
-	$groups = array();
-	foreach (array_keys($info) as $node) {
-		$groups[$find($node)][] = $node;
+		$info[$node] = array('vips' => $vips, 'online' => ((($b['state'] ?? '') === 'online') && ((int)($b['misses'] ?? 0) === 0)), 'peer' => (string)($st['hasync']['peer'] ?? ''), 'addresses' => fleet_ha_addresses($st));
 	}
 	$out = array();
-	foreach ($groups as $nodes) {
-		/* A pair is two firewalls. More that share a virtual IP are sites that reuse the same default (1@192.168.1.1), not a cluster:
-		 * they are left as single firewalls, so no split-brain alarm, no blocked rollout and no "Remove the pair" across customers. */
-		if (count($nodes) !== 2) {
-			continue;
-		}
+	foreach (fleet_ha_match($info) as $nodes) {
 		sort($nodes);
 		$vips = array();
 		$masters = array();
@@ -135,6 +113,90 @@ function fleet_ha_pairs(array $boxes): array {
 		$out[] = array('nodes' => $nodes, 'vips' => $vips, 'masters' => array_keys($masters), 'primary' => $primary, 'problem' => $problem);
 	}
 	return $out;
+}
+
+/* pure: the addresses a firewall reports as its own: those its WebGUI answers on and its connection paths. */
+function fleet_ha_addresses(array $status): array {
+	$out = array();
+	foreach ((array)($status['webgui'] ?? array()) as $w) {
+		$host = trim((string)parse_url((string)(is_array($w) ? ($w['url'] ?? '') : ''), PHP_URL_HOST), '[]');
+		if ($host !== '') {
+			$out[$host] = true;
+		}
+	}
+	foreach ((array)($status['paths'] ?? array()) as $p) {
+		foreach ((array)(is_array($p) ? ($p['addresses'] ?? array()) : array()) as $a) {
+			$out[(string)$a] = true;
+		}
+	}
+	return $out;
+}
+
+/*
+ * pure: which firewalls with CARP addresses belong together, as pairs of node ids. Sharing one address is not
+ * enough: sites of different customers reuse the same default (1@192.168.1.1). First the ones where one pushes
+ * its configuration to an address the other has; then, of the rest, two that can only be each other's partner:
+ * they share an address, not both push configuration, and not each has a shared address the other lacks (every
+ * site has its own on WAN). When it cannot be told, they are left as single firewalls. $info: node =>
+ * {vips, peer, addresses}.
+ */
+function fleet_ha_match(array $info): array {
+	$by_vip = array();
+	$by_addr = array();
+	foreach ($info as $n => $i) {
+		foreach (array_keys($i['vips']) as $k) {
+			$by_vip[$k][] = (string)$n;
+		}
+		foreach (array_keys($i['addresses']) as $a) {
+			$by_addr[$a][] = (string)$n;
+		}
+	}
+	/* Do the shared addresses of these two fit one pair? */
+	$fits = function (string $a, string $b) use ($info): bool {
+		return !empty(array_intersect_key($info[$a]['vips'], $info[$b]['vips'])) &&
+		    (empty(array_diff_key($info[$a]['vips'], $info[$b]['vips'])) || empty(array_diff_key($info[$b]['vips'], $info[$a]['vips'])));
+	};
+	$pairs = array();
+	$taken = array();
+	$take = function (array $cand) use (&$pairs, &$taken): void {
+		foreach ($cand as $a => $with) {
+			$b = (string)array_key_first($with);
+			if ((count($with) === 1) && (count($cand[$b] ?? array()) === 1) && isset($cand[$b][$a]) && !isset($taken[$a])) {
+				$pairs[] = array((string)$a, $b);
+				$taken[$a] = $taken[$b] = true;
+			}
+		}
+	};
+	$cand = array();
+	foreach ($info as $a => $i) {
+		foreach (($i['peer'] === '') ? array() : ($by_addr[$i['peer']] ?? array()) as $b) {
+			if (($b !== (string)$a) && $fits((string)$a, $b)) {
+				$cand[$a][$b] = true;
+				$cand[$b][$a] = true;
+			}
+		}
+	}
+	$take($cand);
+	$cand = array();
+	foreach ($info as $a => $i) {
+		if (isset($taken[$a])) {
+			continue;
+		}
+		$cand[$a] = array();
+		foreach (array_keys($i['vips']) as $k) {
+			foreach ($by_vip[$k] as $b) {
+				if (($b !== (string)$a) && !isset($taken[$b]) && (($i['peer'] === '') || ($info[$b]['peer'] === '')) && $fits((string)$a, $b)) {
+					$cand[$a][$b] = true;
+					/* Two possible partners: it cannot be told. */
+					if (count($cand[$a]) > 1) {
+						break 2;
+					}
+				}
+			}
+		}
+	}
+	$take($cand);
+	return $pairs;
 }
 
 /* pure: "211@10.0.0.1/24" as people read it. */
@@ -252,6 +314,18 @@ function fleet_ha_wait(string $node): ?string {
 	return fleet_ha_wait_reason(fleet_ha_pair_of($pairs, $node), $node, array_column($boxes, 'state', 'node_id'), array_column($boxes, 'label', 'node_id'));
 }
 
+/* What Fleet is doing on this firewall's HA partner now, in words, or null (no pair, or nothing). */
+function fleet_ha_partner_busy(string $node): ?string {
+	list($pairs, $boxes) = fleet_ha_now();
+	foreach (array_diff(fleet_ha_pair_of($pairs, $node)['nodes'] ?? array(), array($node)) as $n) {
+		$op = fleet_op_running($n);
+		if ($op !== null) {
+			return sprintf('Its HA partner %s is busy (%s)', $boxes[$n]['label'], lcfirst((string)$op['text']));
+		}
+	}
+	return null;
+}
+
 /* These boxes (rows or node ids) in working order for HA pairs. */
 function fleet_ha_sort(array $boxes): array {
 	return fleet_ha_order($boxes, fleet_ha_now()[0]);
@@ -284,28 +358,39 @@ function fleet_ha_problem_badge(array $problem): string {
 	return array('split' => 'Split-brain', 'nomaster' => 'No MASTER', 'down' => 'Member down')[$problem[0]] ?? 'Problem';
 }
 
+/*
+ * pure: what to tell about a pair now. $told: the problem people were told about, $seen: the one at the last
+ * look, $now: the one now ('' for none). A problem is told when two looks in a row see it: a single missed check, or
+ * a failover caught half-way, is none. Returns array(told, event or null).
+ */
+function fleet_ha_alert_step(string $told, string $seen, string $now): array {
+	if ($now === '') {
+		return array('', ($told !== '') ? 'ha_ok' : null);
+	}
+	return (($now !== $told) && ($now === $seen)) ? array($now, 'ha_problem') : array($told, null);
+}
+
 /* The minute poll: alert when a pair goes into or out of split-brain, no MASTER or a member down. */
 function fleet_ha_tick(): void {
 	list($pairs, $boxes) = fleet_ha_now();
-	$was = json_decode((string)fleet_setting('ha_problems', '{}'), true) ?: array();
-	$now = array();
+	$told = json_decode((string)fleet_setting('ha_problems', '{}'), true) ?: array();
+	$seen = json_decode((string)fleet_setting('ha_seen', '{}'), true) ?: array();
+	$told_now = array();
+	$seen_now = array();
 	foreach ($pairs as $p) {
 		$key = implode(',', $p['nodes']);
 		$labels = array_map(function ($n) use ($boxes) { return $boxes[$n]['label']; }, $p['nodes']);
 		natcasesort($labels);
 		$names = implode(' and ', $labels);
 		$prob = ($p['problem'] === null) ? '' : implode(' ', $p['problem']);
-		if ($prob !== '') {
-			$now[$key] = $prob;
-		}
-		if ($prob === ($was[$key] ?? '')) {
-			continue;
-		}
-		if ($prob !== '') {
+		$seen_now[$key] = $prob;
+		list($told_now[$key], $event) = fleet_ha_alert_step((string)($told[$key] ?? ''), (string)($seen[$key] ?? ''), $prob);
+		if ($event === 'ha_problem') {
 			fleet_alert('ha_problem', $p['nodes'][0], fleet_ha_problem_text($p, $boxes, $names));
-		} else {
+		} elseif ($event === 'ha_ok') {
 			fleet_alert('ha_ok', $p['nodes'][0], sprintf('HA pair %s is healthy again.', $names));
 		}
 	}
-	fleet_setting_set('ha_problems', json_encode($now, JSON_FORCE_OBJECT));
+	fleet_setting_set('ha_problems', json_encode(array_filter($told_now, 'strlen'), JSON_FORCE_OBJECT));
+	fleet_setting_set('ha_seen', json_encode(array_filter($seen_now, 'strlen'), JSON_FORCE_OBJECT));
 }
