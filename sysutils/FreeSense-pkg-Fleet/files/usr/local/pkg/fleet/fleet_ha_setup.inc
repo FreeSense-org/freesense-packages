@@ -55,6 +55,9 @@ define('FLEET_HA_SECTIONS', array('rules' => 'Firewall rules', 'aliases' => 'Ali
     'staticroutes' => 'Static routes', 'dhcpd' => 'DHCP server', 'dnsforwarder' => 'DNS forwarder', 'trafficshaper' => 'Traffic shaper',
     'wol' => 'Wake-on-LAN'));
 
+/* What Fleet's setup switches off for that reason: user sync also deletes every user the primary does not have, the one this sync signs in as included. */
+define('FLEET_HA_NEVER', array('synchronizeusers', 'adminsync', 'synchronizeauthservers', 'synchronizecerts', 'synchronizevirtualip'));
+
 /* ------------------------------------------------------------------ */
 /* Pure                                                                */
 /* ------------------------------------------------------------------ */
@@ -446,6 +449,8 @@ function fleet_ha_sync_body(array $plan, bool $primary, string $password = ''): 
 		foreach (array_keys(FLEET_HA_SECTIONS) as $sec) {
 			$b['synchronize' . $sec] = in_array($sec, $plan['sections'], true);
 		}
+		/* Said explicitly: a switch left on from an earlier pair would work again as soon as there is a peer. */
+		$b += array_fill_keys(FLEET_HA_NEVER, false);
 	}
 	return $b;
 }
@@ -570,11 +575,7 @@ function fleet_ha_setup_box(array $box, string $who, string $label, array $bodie
 			$json = array('error' => array('message' => $e->getMessage()));
 		}
 		if (($code < 200) || ($code >= 300)) {
-			try {
-				fleet_box_call($box, 'DELETE', '/api/v1/management/commit-confirm/' . rawurlencode($cid));
-			} catch (Throwable $e) {
-			}
-			throw new RuntimeException("{$what}: " . fleet_box_error($code, $json) . ' Rolled back on this firewall.');
+			throw new RuntimeException("{$what}: " . rtrim(fleet_box_error($code, $json), '.') . '. ' . fleet_confirm_cancel_text(fleet_confirm_cancel($box, $cid)));
 		}
 	}
 	/*
@@ -636,7 +637,9 @@ function fleet_ha_setup_undo(array $box, bool $primary): array {
 		foreach ((($code === 200) ? (array)($json['data'] ?? array()) : array()) as $c) {
 			/* The setup's own window and the one of the encrypted link. */
 			if (strpos((string)($c['label'] ?? ''), FLEET_HA_LABEL) === 0) {
-				fleet_box_call($box, 'DELETE', '/api/v1/management/commit-confirm/' . rawurlencode((string)$c['id']));
+				if (fleet_confirm_cancel($box, (string)$c['id']) === '') {
+					$problems[] = "{$box['label']}: an open commit-confirm could not be cancelled; it reverts by itself at its deadline";
+				}
 			}
 		}
 	} catch (Throwable $e) {

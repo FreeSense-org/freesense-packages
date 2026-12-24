@@ -298,6 +298,11 @@ function fleet_ha_synced_from(?array $pair, string $node, string $kind, array $s
 	return in_array(FLEET_HA_SYNC_SECTIONS[$kind], $sections, true) ? $pair['primary'] : null;
 }
 
+/* pure: does the primary of this pair push its users? That deletes on the partner every user the primary does not have. $statuses: node => status. */
+function fleet_ha_user_sync(array $pair, array $statuses): bool {
+	return ($pair['primary'] !== null) && in_array('users', (array)($statuses[$pair['primary']]['hasync']['sections'] ?? array()), true);
+}
+
 /* ------------------------------------------------------------------ */
 /* Store                                                               */
 /* ------------------------------------------------------------------ */

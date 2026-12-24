@@ -151,7 +151,10 @@ list($pairs, $boxes) = fleet_ha_now();
 				<?=in_array($hn, $hp['masters'], true) ? fs_badge('info', 'MASTER') : fs_badge('neutral', 'BACKUP')?><?=($boxes[$hn]['state'] !== 'online') ? ' ' . fs_badge('warn', ucfirst($boxes[$hn]['state'])) : ''?></div><?php endforeach; ?></td>
 			<td><?=($hp['problem'] === null) ? fs_badge('pass', gettext('Healthy')) : fs_badge('down', gettext(fleet_ha_problem_badge($hp['problem'])))?></td>
 			<td class="small"><?=implode('<br>', array_map(function ($k) { return htmlspecialchars(fleet_ha_vip_text($k)); }, array_keys($hp['vips'])))?></td>
-			<td class="small"><?=($hp['primary'] !== null) ? htmlspecialchars(sprintf(gettext('From %s'), $boxes[$hp['primary']]['label'])) : '<span class="fs-muted">' . gettext('None') . '</span>'?></td>
+			<td class="small"><?=($hp['primary'] !== null) ? htmlspecialchars(sprintf(gettext('From %s'), $boxes[$hp['primary']]['label'])) : '<span class="fs-muted">' . gettext('None') . '</span>'?>
+<?php if (fleet_ha_user_sync($hp, array_map(function ($b) { return json_decode((string)$b['status'], true) ?: array(); }, array_intersect_key($boxes, array_flip($hp['nodes']))))): ?>
+				<div class="mt-1"><?=fs_badge('warn', gettext('Pushes users'))?> <span class="fs-fleet-problem"><?=gettext('User sync deletes on the partner every user this firewall does not have, also the ones Fleet and the synchronization itself sign in with. Turn it off on this firewall (System > High Availability) and use Fleet > Users for both.')?></span></div>
+<?php endif; ?></td>
 <?php if ($manage): ?>
 			<td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-fs-modal="#ha-remove-modal" data-fs-fill="<?=htmlspecialchars(json_encode(array('pair' => $hp['nodes'][0])))?>"
 			    data-fs-modal-title="<?=htmlspecialchars(sprintf(gettext('Remove the pair %s'), implode(' + ', array_map(function ($n) use ($boxes) { return $boxes[$n]['label']; }, $hp['nodes']))))?>"><i class="fa-solid fa-trash icon-embed-btn" aria-hidden="true"></i><?=gettext('Remove')?></button></td>

@@ -22,8 +22,9 @@ list($herr) = fleet_ha_setup_plan(array('vips' => array(array('iface' => 'lan', 
 check((count($herr) === 2) && (strpos($herr[0], '10.1.0.2/24') !== false), 'an address outside the network is refused');
 $hvb = fleet_ha_vip_body($hplan['vips'][0], 100, 'pw');
 $hsb = fleet_ha_sync_body($hplan, true, 'pw');
+check(($hsb['synchronizeusers'] === false) && ($hsb['synchronizecerts'] === false) && ($hsb['synchronizevirtualip'] === false), 'setting up a pair switches user, certificate and address sync off, also when an earlier pair left them on');
 check(($hvb['mode'] === 'carp') && ($hvb['advskew'] === '100') && (strpos($hvb['descr'], FLEET_HA_MARK) === 0) &&
-    ($hsb['synchronizetoip'] === '10.9.0.2') && ($hsb['synchronizerules'] === true) && ($hsb['synchronizenat'] === false) && !isset($hsb['synchronizeusers']) &&
+    ($hsb['synchronizetoip'] === '10.9.0.2') && ($hsb['synchronizerules'] === true) && ($hsb['synchronizenat'] === false) && empty($hsb['synchronizeusers']) &&
     !isset(fleet_ha_sync_body($hplan, false)['synchronizetoip']) && ($hsb['syncpeerpin'] === str_repeat('ab', 32)), 'the CARP address and HA sync bodies (the secondary WebGUI certificate pinned); the secondary pushes nothing');
 list($herr) = fleet_ha_setup_plan($hin, $hfa, array('gui_cert' => '') + $hfb);
 check((count($herr) === 1) && (strpos($herr[0], 'WebGUI certificate') !== false) && empty(fleet_ha_setup_plan(array('sections' => array()) + $hin, $hfa, array('gui_cert' => '') + $hfb)[0]),
