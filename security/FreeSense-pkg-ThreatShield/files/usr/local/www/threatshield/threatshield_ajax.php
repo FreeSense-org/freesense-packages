@@ -37,6 +37,10 @@ switch ($_GET['what'] ?? '') {
 		header('Content-Type: application/json');
 		echo json_encode(threatshield_progress_view(threatshield_progress_state()));
 		break;
+	case 'apply':
+		header('Content-Type: application/json');
+		echo json_encode(threatshield_apply_view(threatshield_apply_state((string)($_GET['id'] ?? ''))));
+		break;
 	default:
 		http_response_code(404);
 }

@@ -36,6 +36,7 @@ function threatshield_redirect(string $url): void {
 /* Prints the flashed and the current messages. */
 function threatshield_print_messages(array $errors = [], ?string $saved = null, array $warnings = []): void {
 	threatshield_print_progress_banner();
+	threatshield_print_apply_dialog();
 	$flash = $GLOBALS['threatshield_flash_messages'] ?? [];
 	$errors = array_merge($flash['error'] ?? [], $errors);
 	$warnings = array_merge($flash['warn'] ?? [], $warnings);
@@ -186,6 +187,173 @@ function threatshield_ui_styles(): void {
 .ts-pager { display: flex; align-items: center; gap: var(--fs-sp-2); justify-content: flex-end; }
 @media (max-width: 575px) { .ts-health li { flex-wrap: wrap; } .ts-health .fs-badge { flex-basis: auto; } }
 </style>
+<?php
+}
+
+/* What the save window shows for a state from threatshield_apply_state(): steps with a label, state and note. */
+function threatshield_apply_view(?array $state): array {
+	if ($state === null) return ['known' => false, 'steps' => [], 'percent' => 0, 'ended' => false, 'ok' => null];
+	$labels = [
+		'check' => gettext('Checking the settings'),
+		'save' => gettext('Saving the settings'),
+		'dns' => gettext('Preparing the DNS filter'),
+		'resolver' => gettext('Updating the DNS Resolver'),
+		'tables' => gettext('Loading the country and IP lists'),
+		'start' => gettext('Starting the DNS filter'),
+		'rules' => gettext('Loading the firewall rules'),
+		'restore' => gettext('Restoring the previous settings'),
+	];
+	$steps = [];
+	$finished = 0;
+	foreach ($state['steps'] as $key => $value) {
+		if (!isset($labels[$key])) continue;
+		$note = '';
+		if ($value === 'skipped') $note = gettext('No change needed');
+		if ($value === 'running' && in_array($key, ['resolver', 'start'], true)) $note = gettext('DNS pauses for a few seconds');
+		if (in_array($value, ['done', 'skipped', 'failed'], true)) $finished++;
+		$steps[] = ['key' => $key, 'label' => $labels[$key], 'state' => $value, 'note' => $note];
+	}
+	return ['known' => true, 'steps' => $steps, 'percent' => empty($steps) ? 0 : (int)round(100 * $finished / count($steps)),
+	    'ended' => ((int)($state['ended'] ?? 0) > 0), 'ok' => $state['ok'] ?? null];
+}
+
+/*
+ * The save window: a form of these pages posts as always, and while the
+ * firewall works on it this window shows the steps. Without JavaScript the
+ * form still works. The window closes itself when the next page arrives.
+ */
+function threatshield_print_apply_dialog(): void {
+?>
+<dialog id="ts-apply" class="ts-apply" aria-labelledby="ts-apply-title">
+	<div class="ts-apply-head">
+		<i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+		<div><h2 id="ts-apply-title"><?=gettext('Applying your changes')?></h2>
+		<p id="ts-apply-sub" role="status"><?=gettext('This usually takes a few seconds.')?></p></div>
+		<span id="ts-apply-time" aria-hidden="true"></span>
+	</div>
+	<div class="ts-apply-bar" aria-hidden="true"><i id="ts-apply-bar"></i></div>
+	<ol id="ts-apply-steps"></ol>
+</dialog>
+<style>
+.ts-apply { width: min(27rem, calc(100vw - 2rem)); padding: 0; border: 1px solid var(--fs-border); border-radius: 14px; background: var(--bs-body-bg); color: var(--fs-text); box-shadow: var(--fs-shadow-overlay); overflow: hidden; }
+.ts-apply::backdrop { background: rgba(8, 11, 16, .55); }
+.ts-apply[open] { animation: ts-apply-in .18s ease-out; }
+@keyframes ts-apply-in { from { opacity: 0; transform: translateY(8px); } }
+.ts-apply-head { display: flex; align-items: flex-start; gap: .85rem; padding: 1.1rem 1.25rem .9rem; }
+.ts-apply-head > i { margin-top: .15rem; font-size: 1.25rem; color: var(--fs-coral); }
+.ts-apply-head > div { flex: 1 1 auto; min-width: 0; }
+.ts-apply-head h2 { margin: 0; font-size: 1.05rem; font-weight: 600; color: var(--fs-text-strong); }
+.ts-apply-head p { margin: .2rem 0 0; font-size: var(--fs-fs-sm); color: var(--fs-text-muted); }
+#ts-apply-time { flex: none; white-space: nowrap; font-family: var(--fs-font-mono); font-size: var(--fs-fs-sm); color: var(--fs-text-muted); font-variant-numeric: tabular-nums; }
+.ts-apply-bar { height: 4px; background: var(--bs-tertiary-bg); overflow: hidden; }
+.ts-apply-bar > i { display: block; width: 0; height: 100%; background: var(--fs-coral); transition: width .35s ease; }
+.ts-apply-bar.is-unknown > i { width: 35%; animation: ts-apply-slide 1.2s ease-in-out infinite alternate; }
+@keyframes ts-apply-slide { from { transform: translateX(-20%); } to { transform: translateX(210%); } }
+#ts-apply-steps { list-style: none; margin: 0; padding: .6rem 1.25rem 1.1rem; }
+#ts-apply-steps:empty { display: none; }
+#ts-apply-steps li { display: flex; align-items: center; gap: .75rem; padding: .42rem 0; font-size: var(--fs-fs-sm); color: var(--fs-text-muted); }
+#ts-apply-steps li > i { flex: 0 0 1.1rem; text-align: center; }
+#ts-apply-steps li > small { margin-left: auto; text-align: right; color: var(--fs-text-muted); }
+#ts-apply-steps li.is-running { color: var(--fs-text-strong); font-weight: 600; }
+#ts-apply-steps li.is-running > i { color: var(--fs-coral); }
+#ts-apply-steps li.is-running > small { font-weight: 400; }
+#ts-apply-steps li.is-done { color: var(--fs-text); }
+#ts-apply-steps li.is-done > i { color: var(--fs-pass); }
+#ts-apply-steps li.is-failed, #ts-apply-steps li.is-failed > i { color: var(--fs-block); }
+@media (prefers-reduced-motion: reduce) { .ts-apply[open], .ts-apply-bar.is-unknown > i { animation: none; } }
+</style>
+<script>
+//<![CDATA[
+events.push(function () {
+	var box = document.getElementById('ts-apply'), list = document.getElementById('ts-apply-steps');
+	var bar = document.getElementById('ts-apply-bar'), sub = document.getElementById('ts-apply-sub'), clock = document.getElementById('ts-apply-time');
+	var text = <?=json_encode(['states' => ['waiting' => gettext('waiting'), 'running' => gettext('in progress'), 'done' => gettext('done'), 'skipped' => gettext('not needed'), 'failed' => gettext('failed')],
+	    'long' => gettext('This takes longer than usual. The firewall keeps working on it.'), 'undo' => gettext('That did not work, so your previous settings are coming back.'),
+	    'open' => gettext('Done. Opening the page…')], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)?>;
+	var icons = {waiting: 'fa-regular fa-circle', running: 'fa-solid fa-spinner fa-spin', done: 'fa-solid fa-circle-check', skipped: 'fa-solid fa-minus', failed: 'fa-solid fa-circle-xmark'};
+	var id = null, since = 0, timers = [];
+	if (!box || typeof box.showModal !== 'function') {
+		return;
+	}
+
+	function draw(v) {
+		bar.parentNode.classList.toggle('is-unknown', !v.known);
+		if (!v.known) {
+			return;
+		}
+		bar.style.width = Math.max(6, v.percent) + '%';
+		var undo = false;
+		v.steps.forEach(function (s, i) {
+			var li = list.children[i];
+			if (!li) {
+				li = document.createElement('li');
+				li.innerHTML = '<i aria-hidden="true"></i><span></span><span class="visually-hidden"></span><small></small>';
+				list.appendChild(li);
+			}
+			undo = undo || s.key === 'restore';
+			if (li.className !== 'is-' + s.state) {
+				li.className = 'is-' + s.state;
+				li.children[0].className = icons[s.state] || icons.waiting;
+				li.children[2].textContent = ' (' + (text.states[s.state] || '') + ')';
+			}
+			li.children[1].textContent = s.label;
+			li.children[3].textContent = s.note;
+		});
+		if (undo) {
+			sub.textContent = text.undo;
+		} else if (v.ended && v.ok) {
+			sub.textContent = text.open;
+		}
+	}
+
+	function poll() {
+		if (!id) {
+			return;
+		}
+		fetch('/threatshield/threatshield_ajax.php?what=apply&id=' + id, {credentials: 'same-origin', cache: 'no-store'})
+			.then(function (r) { return r.ok ? r.json() : null; })
+			.then(function (v) { if (v && id) { draw(v); } })
+			.catch(function () { /* the web server may be busy for a moment */ })
+			.then(function () { if (id) { timers.push(setTimeout(poll, 400)); } });
+	}
+
+	function close() {
+		id = null;
+		timers.forEach(clearTimeout);
+		timers = [];
+		clearInterval(clock._t);
+		if (box.open) {
+			box.close();
+		}
+	}
+
+	document.addEventListener('submit', function (e) {
+		var form = e.target;
+		if (e.defaultPrevented || id || (form.method || '').toLowerCase() !== 'post' || (form.target && form.target !== '_self')) {
+			return;
+		}
+		var bytes = new Uint8Array(12);
+		window.crypto.getRandomValues(bytes);
+		id = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+		var field = form.querySelector('input[name=ts_apply]') || form.appendChild(Object.assign(document.createElement('input'), {type: 'hidden', name: 'ts_apply'}));
+		field.value = id;
+		since = Date.now();
+		list.textContent = '';
+		bar.style.width = '0';
+		/* a quick answer needs no window */
+		timers.push(setTimeout(function () { draw({known: false}); clock.textContent = ''; box.showModal(); poll(); }, 300));
+		clock._t = setInterval(function () {
+			var s = Math.floor((Date.now() - since) / 1000);
+			clock.textContent = s + ' s';
+			if (s === 45) { sub.textContent = text.long; }
+		}, 1000);
+	});
+	box.addEventListener('cancel', function (e) { e.preventDefault(); });
+	/* back to this page from the browser's history */
+	window.addEventListener('pageshow', function (e) { if (e.persisted) { close(); } });
+});
+//]]>
+</script>
 <?php
 }
 

@@ -25,6 +25,8 @@ define('THREATSHIELD_DB_DIR', '/var/db/threatshield');
 define('THREATSHIELD_FILTER_DIR', '/var/db/threatshield/data/userfilters');
 define('THREATSHIELD_GEOIP_DIR', '/var/db/threatshield/geoip');
 define('THREATSHIELD_RULE_FUNCTION', 'threatshield_generate_rules');
+/* what the running DNS services were last started with */
+if (!defined('THREATSHIELD_APPLIED_FILE')) define('THREATSHIELD_APPLIED_FILE', '/var/db/threatshield/applied.sha256');
 define('THREATSHIELD_IP_DIR', '/var/db/threatshield/ip');
 define('THREATSHIELD_DNSBL_DIR', '/var/db/threatshield/dnsbl');
 define('THREATSHIELD_CACHE_DIR', '/var/db/threatshield/cache');
@@ -629,7 +631,20 @@ function threatshield_dnsbl_resolver(array $cfg): array {
 	return ['127.0.0.1', 53];
 }
 
+/* Saves and applies; the page that asked shows each step (threatshield_apply_view()). */
 function threatshield_save_and_apply(array $candidate, string $description, array &$errors = [], array &$warnings = []): bool {
+	threatshield_apply_begin((string)($_POST['ts_apply'] ?? ''));
+	$ok = false;
+	try {
+		$ok = threatshield_save_and_apply_steps($candidate, $description, $errors, $warnings);
+	} finally {
+		threatshield_apply_end($ok);
+	}
+	return $ok;
+}
+
+function threatshield_save_and_apply_steps(array $candidate, string $description, array &$errors, array &$warnings): bool {
+	threatshield_apply_step('check');
 	$errors = threatshield_validate_config($candidate);
 	if (!empty($errors)) return false;
 	if (function_exists('threatshield_preflight')) {
@@ -640,6 +655,7 @@ function threatshield_save_and_apply(array $candidate, string $description, arra
 			return false;
 		}
 	}
+	threatshield_apply_step('save');
 	$previous = threatshield_config();
 	$stored = threatshield_config_for_storage($candidate);
 	$state = config_get_path(THREATSHIELD_CONFIG_PATH . '/_unbound_state', null);
@@ -655,7 +671,8 @@ function threatshield_save_and_apply(array $candidate, string $description, arra
 		$errors[] = gettext('Settings could not be saved to config.xml; the previous settings were restored.');
 		return false;
 	}
-	if (!threatshield_sync_config()) {
+	if (!threatshield_sync_config(false)) {
+		threatshield_apply_step('restore');
 		$restore = threatshield_config_for_storage($previous);
 		$state = config_get_path(THREATSHIELD_CONFIG_PATH . '/_unbound_state', null);
 		if (is_array($state)) $restore['_unbound_state'] = $state;
@@ -1269,16 +1286,31 @@ function threatshield_apply_unlock($fp): void {
 	}
 }
 
-function threatshield_sync_config(): bool {
+/* $full false: DNS services that already run with these settings are left alone. */
+function threatshield_sync_config(bool $full = true): bool {
 	$lock = threatshield_apply_lock(true);
 	try {
-		return threatshield_sync_config_locked();
+		return threatshield_sync_config_locked($full);
 	} finally {
 		threatshield_apply_unlock($lock);
 	}
 }
 
-function threatshield_sync_config_locked(): bool {
+/*
+ * Identifies everything a restart of the DNS services would bring into effect:
+ * AdGuard Home's configuration, the DNS mode and the DNS Resolver's settings.
+ */
+function threatshield_dns_signature(string $yaml, array $cfg): string {
+	return hash('sha256', $yaml . "\n" . ($cfg['dns_coordination_mode'] ?? 'primary') . "\n" . json_encode(config_get_path('unbound', [])));
+}
+
+function threatshield_dns_unchanged(string $yaml, array $cfg): bool {
+	return is_file(THREATSHIELD_APPLIED_FILE) &&
+	    (trim((string)@file_get_contents(THREATSHIELD_APPLIED_FILE)) === threatshield_dns_signature($yaml, $cfg)) &&
+	    is_file(THREATSHIELD_CONFIG_FILE) && threatshield_listener_healthy($cfg);
+}
+
+function threatshield_sync_config_locked(bool $full = true): bool {
 	threatshield_persist_migration();
 	if (threatshield_register_rules()) {
 		write_config(gettext('Threat Shield: registered its firewall rules'));
@@ -1300,12 +1332,25 @@ function threatshield_sync_config_locked(): bool {
 		threatshield_feed_placeholders($cfg);
 		$background_update = true;
 	}
-	if (!threatshield_write_yaml(threatshield_generate_yaml($cfg))) return false;
+	$yaml = threatshield_generate_yaml($cfg);
+	// A country or IP list change has nothing to do with DNS: keep it answering.
+	$keep_dns = !$full && $enabled && threatshield_dns_unchanged($yaml, $cfg);
+	if ($keep_dns) {
+		threatshield_apply_skip('dns');
+		threatshield_apply_skip('resolver');
+	} else {
+		threatshield_apply_step('dns');
+		@unlink(THREATSHIELD_APPLIED_FILE);
+		if (!threatshield_write_yaml($yaml)) return false;
+	}
 	// Stop AdGuard Home before Unbound is moved: when Unbound goes back to
 	// port 53 (disable, or primary -> proxy) it can't bind while AdGuard Home
 	// still holds the port, and DNS was left down. Started again below.
-	if (threatshield_is_running() && !threatshield_service_control('stop')) return false;
-	if (!threatshield_manage_unbound($cfg)) return false;
+	if (!$keep_dns) {
+		if (threatshield_is_running() && !threatshield_service_control('stop')) return false;
+		threatshield_apply_step('resolver');
+		if (!threatshield_manage_unbound($cfg)) return false;
+	}
 
 	// Country and IP data missing on first application are fetched in the
 	// background as well; the PF tables fill as the lists arrive.
@@ -1315,22 +1360,35 @@ function threatshield_sync_config_locked(): bool {
 	if ($enabled && !threatshield_ipfeed_cache_complete($cfg)) {
 		$background_update = true;
 	}
+	threatshield_apply_step('tables');
 	threatshield_update_geoip();
 	threatshield_update_ip_tables();
 
 	if ($enabled) {
 		threatshield_install_cron($cfg);
-		if (!threatshield_service_control('start')) {
-			threatshield_last_error(gettext('AdGuard Home did not start. Check the system log.'));
-			return false;
+		if ($keep_dns) {
+			threatshield_apply_skip('start');
+		} else {
+			threatshield_apply_step('start');
+			if (!threatshield_service_control('start')) {
+				threatshield_last_error(gettext('AdGuard Home did not start. Check the system log.'));
+				return false;
+			}
+			@file_put_contents(THREATSHIELD_APPLIED_FILE, threatshield_dns_signature($yaml, $cfg) . "\n", LOCK_EX);
 		}
 	} else {
+		threatshield_apply_skip('start');
 		threatshield_remove_cron();
 	}
 	threatshield_dnsbl_sync($cfg);
 	@unlink(THREATSHIELD_CACHE_DIR . '/health.json');
 
+	threatshield_apply_step('rules');
+	$before = threatshield_reload_status();
 	filter_configure();
+	if (threatshield_apply_active()) {
+		threatshield_wait_for_rules($before);
+	}
 	if ($background_update) {
 		threatshield_update_start_background();
 	}

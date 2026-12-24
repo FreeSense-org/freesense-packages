@@ -197,17 +197,10 @@ function threatshield_health(bool $deep = false, bool $use_cache = true): array 
 	return $checks;
 }
 
-/* pf part of the health panel: the rules and tables the settings ask for are
- * really loaded. */
-function threatshield_health_pf(array $cfg): array {
-	$checks = [];
-	if (is_file('/tmp/rules.packages.threatshield')) {
-		$checks[] = threatshield_health_check('pf', gettext('Firewall rules'), 'fail',
-		    gettext('The firewall rejected Threat Shield\'s rules. See /tmp/rules.packages.threatshield.'), 'reload_filter');
-		return $checks;
-	}
-	$rules = threatshield_pf_output('-sr');
+/* The rule labels the settings ask for => their name in messages. */
+function threatshield_expected_rules(array $cfg): array {
 	$expect = [];
+	if (($cfg['enable'] ?? 'off') !== 'on') return $expect;
 	if (($cfg['geoip_enable'] ?? 'off') === 'on') {
 		foreach (threatshield_normalize_list($cfg['geoip_policies'] ?? []) as $p) {
 			if (is_array($p) && ($p['enable'] ?? 'on') === 'on' && !empty($p['countries'])) $expect['ThreatShield GeoIP'] = gettext('GeoIP');
@@ -219,14 +212,70 @@ function threatshield_health_pf(array $cfg): array {
 	foreach (threatshield_normalize_list($cfg['inbound_policies'] ?? []) as $p) {
 		if (is_array($p) && ($p['enable'] ?? 'on') === 'on') $expect['ThreatShield ' . threatshield_pf_ident((string)($p['id'] ?? ''))] = (string)($p['name'] ?? '');
 	}
-	$missing = [];
-	foreach ($expect as $label => $name) {
-		if (strpos($rules, $label) === false) $missing[] = $name;
+	return $expect;
+}
+
+/* pure: the names of $expect whose label is not in the output of pfctl -sr */
+function threatshield_missing_rules(array $expect, string $rules): array {
+	return array_values(array_filter($expect, function ($label) use ($rules) { return strpos($rules, $label) === false; }, ARRAY_FILTER_USE_KEY));
+}
+
+/* The GeoIP policies are on, but none of their interfaces exists (any more). */
+function threatshield_geoip_without_interface(array $cfg): bool {
+	$assigned = array_keys(threatshield_assigned_interfaces());
+	$active = array_filter(threatshield_normalize_list($cfg['geoip_policies'] ?? []),
+	    fn($p) => is_array($p) && ($p['enable'] ?? 'on') === 'on' && !empty($p['countries']));
+	foreach ($active as $p) {
+		if (!empty(array_intersect(array_map('strval', threatshield_normalize_list($p['interfaces'] ?? [])), $assigned))) return false;
+	}
+	return !empty($active);
+}
+
+/* What the firewall says about its rule reload: [time, lines]. It ends with "Done". */
+function threatshield_reload_status(string $file = '/var/run/filter_reload_status'): array {
+	clearstatcache(true, $file);
+	return [(int)@filemtime($file), trim((string)@file_get_contents($file))];
+}
+
+/* pure: a reload that started after $before has finished */
+function threatshield_reload_finished(array $before, array $now): bool {
+	$lines = explode("\n", $now[1]);
+	return ($now !== $before) && in_array(trim((string)end($lines)), ['Done', gettext('Done')], true);
+}
+
+/*
+ * The firewall loads its rules in the background: wait until it did, at most
+ * $seconds. $before is threatshield_reload_status() from before the request.
+ */
+function threatshield_wait_for_rules(array $before, int $seconds = 20): bool {
+	for ($until = microtime(true) + $seconds; microtime(true) < $until; usleep(150000)) {
+		if (threatshield_reload_finished($before, threatshield_reload_status())) return true;
+	}
+	return false;
+}
+
+/* pf part of the health panel: the rules and tables the settings ask for are
+ * really loaded. */
+function threatshield_health_pf(array $cfg): array {
+	$checks = [];
+	if (is_file('/tmp/rules.packages.threatshield')) {
+		$checks[] = threatshield_health_check('pf', gettext('Firewall rules'), 'fail',
+		    gettext('The firewall rejected Threat Shield\'s rules. See /tmp/rules.packages.threatshield.'), 'reload_filter');
+		return $checks;
+	}
+	$expect = threatshield_expected_rules($cfg);
+	$missing = threatshield_missing_rules($expect, threatshield_pf_output('-sr'));
+	$why = '';
+	if (!empty($missing)) {
+		if (!threatshield_rules_registered()) {
+			$why = ' ' . gettext('The firewall does not ask Threat Shield for its rules; reloading repairs that.');
+		} elseif (in_array(gettext('GeoIP'), $missing, true) && threatshield_geoip_without_interface($cfg)) {
+			$why = ' ' . gettext('The country policy has no interface that exists; choose one on the GeoIP page.');
+		}
 	}
 	$checks[] = threatshield_health_check('pf', gettext('Firewall rules'), empty($missing) ? 'ok' : 'fail', empty($missing)
 	    ? (empty($expect) ? gettext('No firewall rules needed.') : sprintf(gettext('Loaded: %s.'), implode(', ', array_values($expect))))
-	    : sprintf(gettext('Not loaded: %s.'), implode(', ', $missing)) .
-	    (threatshield_rules_registered() ? '' : ' ' . gettext('The firewall does not ask Threat Shield for its rules; reloading repairs that.')), empty($missing) ? '' : 'reload_filter');
+	    : sprintf(gettext('Not loaded: %s.'), implode(', ', $missing)) . $why, empty($missing) ? '' : 'reload_filter');
 
 	if (($cfg['catch_rogue_dns'] ?? 'off') === 'on' && !empty($cfg['dns_intercept_interfaces'])) {
 		$present = threatshield_pf_rdr_present(threatshield_pf_redirect_target($cfg));
