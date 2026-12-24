@@ -406,6 +406,60 @@ function fleet_archive_export(): string {
 	return $out;
 }
 
+/* An archive holds at most this many files, and unpacked at most this many bytes. */
+define('FLEET_ARCHIVE_MAX_FILES', 500000);
+define('FLEET_ARCHIVE_MAX_BYTES', 16 * 1073741824);
+
+/*
+ * pure: one line of "tar -tv" as array(size, name), or null when it is not a plain file of a Fleet archive or its
+ * top folder (a link, a device, a path into another folder).
+ */
+function fleet_archive_entry(string $line): ?array {
+	if (!preg_match('~^([d-])\S*\s+(?:\d+\s+\S+\s+\S+|\S+/\S+)\s+(\d+)\s.*\s(\S+)$~', $line, $m)) {
+		return null;
+	}
+	return preg_match(($m[1] === 'd') ? '~^\./?$~' : '~^(\./)?[A-Za-z0-9_-][A-Za-z0-9._-]*\.(blob|json)$~', $m[3]) ? array((int)$m[2], $m[3]) : null;
+}
+
+/*
+ * Unpack an uploaded archive into $dir, after its list was checked: only the files an archive has, and not more of them,
+ * or more bytes, than is sane and fits here. The list is read line by line, so a hostile archive cannot fill the memory
+ * either. Throws RuntimeException.
+ */
+function fleet_archive_unpack(string $file, string $dir, int $max_files = FLEET_ARCHIVE_MAX_FILES, int $max_bytes = FLEET_ARCHIVE_MAX_BYTES): void {
+	$free = @disk_free_space($dir);
+	$max_bytes = ($free === false) ? $max_bytes : (int)min($max_bytes, max(0, $free - 512 * 1048576));
+	$p = proc_open(array('/usr/bin/tar', '-tvzf', $file), array(1 => array('pipe', 'w'), 2 => array('file', '/dev/null', 'w')), $pipes);
+	if (!is_resource($p)) {
+		throw new RuntimeException('FLEET-E805: The archive could not be read.');
+	}
+	$files = 0;
+	$bytes = 0;
+	$problem = null;
+	while (($problem === null) && (($line = fgets($pipes[1], 4096)) !== false)) {
+		$e = fleet_archive_entry(rtrim($line, "\n"));
+		$files++;
+		$bytes += $e[0] ?? 0;
+		if ($e === null) {
+			$problem = 'FLEET-E805: That file is not a Fleet archive.';
+		} elseif (($files > $max_files) || ($bytes > $max_bytes)) {
+			$problem = sprintf('FLEET-E805: The archive is too large to unpack here (more than %d files or %d MB).', $max_files, intdiv($max_bytes, 1048576));
+		}
+	}
+	if ($problem !== null) {
+		proc_terminate($p);
+	}
+	fclose($pipes[1]);
+	$rc = proc_close($p);
+	if (($problem !== null) || ($rc !== 0) || ($files === 0)) {
+		throw new RuntimeException($problem ?? 'FLEET-E805: That file is not a Fleet archive.');
+	}
+	list($rc) = fleet_ctl_exec(array('/usr/bin/tar', '-xzf', $file, '-C', $dir));
+	if ($rc !== 0) {
+		throw new RuntimeException('FLEET-E805: The archive could not be unpacked.');
+	}
+}
+
 /*
  * Open an unpacked archive (a directory of <id>.blob and <id>.json) with a
  * recovery key. Returns what Recover fleet would restore:
@@ -425,12 +479,17 @@ function fleet_recover_open(string $dir, string $typed_key): array {
 		}
 		return array($blob, $meta);
 	};
-	$env = $read('ctl.recovery');
-	if ($env === null) {
+	/* Off-site storage can hold envelopes of earlier recovery keys too: the one this key opens counts. */
+	$envs = array_filter(array_map($read, array_merge(array('ctl.recovery'), array_map(function ($f) { return basename($f, '.blob'); }, glob("{$dir}/ctl.recovery.*.blob") ?: array()))));
+	if (empty($envs)) {
 		throw new RuntimeException('FLEET-E805: The archive has no recovery envelope. Use a copy made after the recovery key was created.');
 	}
-	$master = fleet_unseal($env[0], fleet_recovery_kek($kb));
-	if (($master === null) || (strlen($master) !== 32)) {
+	$master = null;
+	foreach ($envs as $env) {
+		$plain = fleet_unseal($env[0], fleet_recovery_kek($kb));
+		$master = (($plain !== null) && (strlen($plain) === 32)) ? $plain : $master;
+	}
+	if ($master === null) {
 		throw new InvalidArgumentException('FLEET-E805: The recovery key does not open this archive. Check it, or use the key that was current when the copy was made.');
 	}
 	$selfs = array_map(function ($f) { return basename($f, '.blob'); }, glob("{$dir}/ctl.self.*.blob") ?: array());
@@ -474,7 +533,8 @@ function fleet_recover_summary(array $opened): array {
 
 /*
  * Restore the controller from an opened archive: master key, keys,
- * database and backup files. Refuses when this controller already has
+ * database and backup files. Backup files already here that the copy's database
+ * knows stay too (a copy for a standby holds only the newest ones). Refuses when this controller already has
  * firewalls, unless $replace. The Fleet settings are returned for the
  * caller to save (config.xml is the caller's business).
  */
@@ -524,6 +584,17 @@ function fleet_recover_apply(array $opened, bool $replace, string $who): array {
 		$stage_write('fleet.db', (string)base64_decode($bundle['db']));
 		foreach ($backups as $label => $bytes) {
 			$stage_write('backups/' . $label, $bytes);
+		}
+		foreach (array_diff_key($known, $backups) as $label => $sha) {
+			$have = FLEET_BACKUP_DIR . '/' . $label;
+			if (!preg_match('#^[A-Za-z0-9_-]+/[A-Za-z0-9._-]+$#D', $label) || !is_file($have) || empty(fleet_recover_vouched(array($label => (string)@file_get_contents($have)), $known, $master)[0])) {
+				continue;
+			}
+			$to = $stage . '/new/backups/' . $label;
+			if ((!is_dir(dirname($to)) && !@mkdir(dirname($to), 0700, true)) || (!@link($have, $to) && !@copy($have, $to))) {
+				throw new RuntimeException("{$have} could not be kept.");
+			}
+			@chmod($to, 0600);
 		}
 		/* Swap: each current item is moved aside, then the new one moved in. */
 		$items = array('master.key', 'wg.key', 'signing.pem', 'tls.pem', 'fleet.db', 'fleet.db-wal', 'fleet.db-shm', 'backups');
@@ -588,16 +659,38 @@ function fleet_offsite_names(string $id, string $sha256): array {
 	return array($base . '.blob', $base . '.json');
 }
 
-/* pure: id => sha12 for the items in a remote listing (only complete pairs Fleet wrote). */
-function fleet_offsite_held(array $names): array {
+/* pure: id => [sha12, ...] for the items in a remote listing (only complete pairs Fleet wrote): an item that changed can be there in several versions. */
+function fleet_offsite_versions(array $names): array {
 	$set = array_flip($names);
 	$held = array();
 	foreach ($names as $n) {
 		if (preg_match('/^fleet-((?:cfg|ctl)\.[A-Za-z0-9._-]+)\.([0-9a-f]{12})\.blob$/D', $n, $m) && isset($set['fleet-' . $m[1] . '.' . $m[2] . '.json'])) {
-			$held[$m[1]] = $m[2];
+			$held[$m[1]][] = $m[2];
 		}
 	}
 	return $held;
+}
+
+/* pure: id => sha12 of what a storage holds: the wanted version ($want: id => sha12) when it is there, else the last one. */
+function fleet_offsite_held(array $names, array $want = array()): array {
+	$held = array();
+	foreach (fleet_offsite_versions($names) as $id => $v) {
+		$held[$id] = in_array($want[$id] ?? '', $v, true) ? $want[$id] : end($v);
+	}
+	return $held;
+}
+
+/* pure: the versions to delete once the uploads are done: all of the items in $del, and every version of a wanted item but the wanted one. Returns [id, sha12] pairs. */
+function fleet_offsite_stale(array $versions, array $want, array $del): array {
+	$out = array();
+	foreach ($versions as $id => $v) {
+		foreach ($v as $sha12) {
+			if (in_array((string)$id, $del, true) || (isset($want[$id]) && ($want[$id] !== $sha12))) {
+				$out[] = array((string)$id, $sha12);
+			}
+		}
+	}
+	return $out;
 }
 
 function fleet_offsite_available(): bool {
@@ -627,7 +720,7 @@ function fleet_offsite_sync_target(array $t, array $wanted): array {
 	if (!is_array($names)) {
 		throw new RuntimeException('FLEET-E807: The storage could not be listed: ' . $names);
 	}
-	$held = fleet_offsite_held($names);
+	$held = fleet_offsite_held($names, array_map(function ($w) { return substr($w['sha256'], 0, 12); }, $wanted));
 	$want12 = array_map(function ($w) { return array('sha256' => substr($w['sha256'], 0, 12)) + $w; }, $wanted);
 	list($put, $del) = fleet_replica_plan($want12, $held, fleet_replica_known());
 	foreach ($put as $id) {
@@ -642,8 +735,9 @@ function fleet_offsite_sync_target(array $t, array $wanted): array {
 			}
 		}
 	}
-	foreach ($del as $id) {
-		foreach (fleet_offsite_names($id, str_pad($held[$id], 64, '0')) as $name) {
+	/* After the uploads: an earlier recovery key must stop working here, and its envelope must never be the one a recovery finds. */
+	foreach (fleet_offsite_stale(fleet_offsite_versions($names), array_map(function ($w) { return $w['sha256']; }, $want12), $del) as list($id, $sha12)) {
+		foreach (fleet_offsite_names($id, str_pad($sha12, 64, '0')) as $name) {
 			remote_backup_driver($t, 'delete', $name);
 		}
 	}
@@ -692,13 +786,17 @@ function fleet_offsite_fetch(string $target_id, string $dir): int {
 		throw new RuntimeException('FLEET-E807: The storage could not be listed: ' . $names);
 	}
 	$n = 0;
-	foreach (fleet_offsite_held($names) as $id => $sha12) {
-		foreach (array('blob', 'json') as $ext) {
-			$data = remote_backup_driver($t, 'get', 'fleet-' . $id . '.' . $sha12 . '.' . $ext);
-			if (is_array($data)) {
-				throw new RuntimeException('FLEET-E807: A download failed: ' . ($data['error'] ?? '?'));
+	foreach (fleet_offsite_versions($names) as $id => $versions) {
+		foreach (($id === 'ctl.recovery') ? $versions : array(end($versions)) as $i => $sha12) {
+			/* Every recovery envelope: which one fits is only known with the key. */
+			$as = ($i === 0) ? $id : "{$id}.{$sha12}";
+			foreach (array('blob', 'json') as $ext) {
+				$data = remote_backup_driver($t, 'get', 'fleet-' . $id . '.' . $sha12 . '.' . $ext);
+				if (is_array($data)) {
+					throw new RuntimeException('FLEET-E807: A download failed: ' . ($data['error'] ?? '?'));
+				}
+				file_put_contents("{$dir}/{$as}.{$ext}", $data);
 			}
-			file_put_contents("{$dir}/{$id}.{$ext}", $data);
 		}
 		$n++;
 	}

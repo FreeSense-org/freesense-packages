@@ -129,6 +129,11 @@ function fleet_backup_list(string $node_id, int $limit = 50): array {
 	return $q->fetchAll();
 }
 
+/* Is the file of a backup on this controller? After a takeover older ones can be on the other server or on firewalls that keep copies only. */
+function fleet_backup_here(array $row): bool {
+	return is_file(FLEET_BACKUP_DIR . '/' . $row['file']);
+}
+
 /* The configuration in a backup, or null when the file is missing or does not decrypt to what was stored. */
 function fleet_backup_read(array $row): ?string {
 	$sealed = @file_get_contents(FLEET_BACKUP_DIR . '/' . $row['file']);
@@ -148,7 +153,7 @@ function fleet_backup_store(array $box, string $xml, string $reason, string $who
 	$sha = hash('sha256', $xml);
 	$latest = fleet_backup_latest($box['node_id']);
 	/* "Unchanged" only while the file is really there (after a takeover it may not be): otherwise it is stored again. */
-	if (($latest !== null) && hash_equals((string)$latest['sha256'], $sha) && is_file(FLEET_BACKUP_DIR . '/' . $latest['file'])) {
+	if (($latest !== null) && hash_equals((string)$latest['sha256'], $sha) && fleet_backup_here($latest)) {
 		return array('unchanged', $latest);
 	}
 	$file = fleet_backup_file($box['node_id'], $now, $sha);

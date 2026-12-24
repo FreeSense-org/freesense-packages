@@ -242,14 +242,21 @@ function fleet_backup_pin(int $id, bool $pin, string $who): void {
  * Test restore: for every firewall, read one backup back (a random one,
  * and always the newest), decrypt it, check its hash and that it is a
  * configuration this Fleet could restore. Results per firewall in the
- * verify setting; a failure is FLEET-E806 in the audit log.
+ * verify setting; a failure is FLEET-E806 in the audit log. Files that are not
+ * on this controller (a takeover brings only the newest) are counted, not
+ * failed, as long as the firewall has one here.
  */
 function fleet_backup_verify_all(string $who): array {
 	$results = array();
 	foreach (fleet_db()->query('SELECT DISTINCT node_id FROM backups')->fetchAll(PDO::FETCH_COLUMN) as $node) {
 		$q = fleet_db()->prepare('SELECT * FROM backups WHERE node_id = ? ORDER BY time DESC');
 		$q->execute(array($node));
-		$rows = $q->fetchAll();
+		$all = $q->fetchAll();
+		$rows = array_values(array_filter($all, 'fleet_backup_here'));
+		$missing = count($all) - count($rows);
+		if (empty($rows)) {
+			$rows = array($all[0]);
+		}
 		$pick = array($rows[0]);
 		if (count($rows) > 1) {
 			$pick[] = $rows[random_int(1, count($rows) - 1)];
@@ -262,7 +269,7 @@ function fleet_backup_verify_all(string $who): array {
 				$bad[] = date('Y-m-d H:i', (int)$r['time']) . ': ' . $problem;
 			}
 		}
-		$results[$node] = array('time' => time(), 'tested' => count($pick), 'problems' => $bad);
+		$results[$node] = array('time' => time(), 'tested' => count($pick), 'missing' => $missing, 'problems' => $bad);
 		if (!empty($bad)) {
 			fleet_audit($who, 'backup_verify', "FLEET-E806: {$node}: " . implode('; ', $bad));
 		}

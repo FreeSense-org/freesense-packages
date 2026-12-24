@@ -451,18 +451,21 @@ if ($savemsg) {
 				<span class="fs-fleet-backup-what"><?=htmlspecialchars(((string)$b['description'] !== '') ? $b['description'] : gettext('No description'))?>
 						<span class="fs-muted"><?=htmlspecialchars(fleet_backup_reason_text($b['reason']))?>, <?=htmlspecialchars(format_bytes((int)$b['size']))?>.
 						<?=isset($kept[(int)$b['id']]) ? htmlspecialchars(sprintf(gettext('Kept: %s'), gettext($kept[(int)$b['id']]))) : '<span class="fs-fleet-warn-text">' . gettext('Removed at the next clean-up') . '</span>'?></span>
-						<?=!empty($b['pinned']) ? fs_badge('info', gettext('Pinned')) : ''?></span>
+						<?=!empty($b['pinned']) ? fs_badge('info', gettext('Pinned')) : ''?><?php $here_file = fleet_backup_here($b); ?>
+						<?=$here_file ? '' : fs_badge('warn', gettext('Not on this controller')) . ' <span class="fs-muted">' . gettext('Its file did not come along with a takeover. Recover fleet brings it back from a copy.') . '</span>'?></span>
 				<span class="fs-fleet-backup-actions">
 <?php if ($prev !== null): ?>
 					<a class="btn btn-sm btn-link" href="<?=$here('backups', ($diff_id === (int)$b['id']) ? array() : array('diff' => (int)$b['id']))?>"<?=($diff_id === (int)$b['id']) ? ' aria-expanded="true"' : ''?>><?=($diff_id === (int)$b['id']) ? gettext('Hide changes') : gettext('Changes')?></a>
 <?php endif; ?>
+<?php if ($here_file): ?>
 					<a class="btn btn-sm btn-link" href="<?=$here('backups', array('download' => (int)$b['id']))?>"><i class="fa-solid fa-download icon-embed-btn" aria-hidden="true"></i><?=gettext('Download')?></a>
+<?php endif; ?>
 <?php if ($manage): ?>
 					<form method="post" action="<?=$here('backups')?>" class="d-inline"><button class="btn btn-sm btn-link" name="<?=!empty($b['pinned']) ? 'unpin' : 'pin'?>" value="<?=(int)$b['id']?>" title="<?=!empty($b['pinned']) ? gettext('Let the keep rules remove it again') : gettext('Never remove this backup')?>"><?=!empty($b['pinned']) ? gettext('Unpin') : gettext('Pin')?></button></form>
 <?php endif; ?>
 <?php if (($running_sha !== '') && hash_equals($running_sha, (string)$b['sha256'])): ?>
 					<span class="fs-fleet-current"><?=gettext('Current')?></span>
-<?php else: ?>
+<?php elseif ($here_file): ?>
 					<a class="btn btn-sm btn-link" href="<?=$here('backups', array('restore' => (int)$b['id']))?>"><?=gettext('Restore')?>&hellip;</a>
 <?php endif; ?>
 				</span>

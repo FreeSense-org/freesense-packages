@@ -66,10 +66,7 @@ if ($manage && ($_SERVER['REQUEST_METHOD'] === 'POST') && (isset($_POST['recover
 			}
 			exec('rm -rf ' . escapeshellarg($recover_dir));
 			@mkdir($recover_dir, 0700, true);
-			list($rc) = fleet_ctl_exec(array('/usr/bin/tar', '-xzf', $up['tmp_name'], '-C', $recover_dir));
-			if ($rc !== 0) {
-				throw new RuntimeException(gettext('FLEET-E805: That file is not a Fleet archive.'));
-			}
+			fleet_archive_unpack($up['tmp_name'], $recover_dir);
 		}
 		$opened = fleet_recover_open($recover_dir, (string)($_POST['recovery_key'] ?? ''));
 		if (isset($_POST['recover_apply'])) {
