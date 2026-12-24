@@ -24,6 +24,7 @@ define('THREATSHIELD_DB_DIR', '/var/db/threatshield');
 // copies there so they are both accepted and safely owned by this package.
 define('THREATSHIELD_FILTER_DIR', '/var/db/threatshield/data/userfilters');
 define('THREATSHIELD_GEOIP_DIR', '/var/db/threatshield/geoip');
+define('THREATSHIELD_RULE_FUNCTION', 'threatshield_generate_rules');
 define('THREATSHIELD_IP_DIR', '/var/db/threatshield/ip');
 define('THREATSHIELD_DNSBL_DIR', '/var/db/threatshield/dnsbl');
 define('THREATSHIELD_CACHE_DIR', '/var/db/threatshield/cache');
@@ -700,6 +701,31 @@ function threatshield_restore_unbound(): bool {
 	return true;
 }
 
+/*
+ * The firewall asks a package for rules only when the package's entry names
+ * the function (discover_pkg_rules()). Package updates up to 1.2.0-RC2 lost it,
+ * and with it every Threat Shield firewall rule. Returns whether it was missing;
+ * the caller saves the configuration.
+ */
+function threatshield_register_rules(): bool {
+	foreach (config_get_path('installedpackages/package', []) as $i => $package) {
+		if (!is_array($package) || ($package['configurationfile'] ?? '') !== 'threatshield.xml') continue;
+		if (($package['filter_rule_function'] ?? '') === THREATSHIELD_RULE_FUNCTION) return false;
+		config_set_path("installedpackages/package/{$i}/filter_rule_function", THREATSHIELD_RULE_FUNCTION);
+		return true;
+	}
+	return false;
+}
+
+function threatshield_rules_registered(): bool {
+	foreach (config_get_path('installedpackages/package', []) as $package) {
+		if (is_array($package) && ($package['configurationfile'] ?? '') === 'threatshield.xml') {
+			return ($package['filter_rule_function'] ?? '') === THREATSHIELD_RULE_FUNCTION;
+		}
+	}
+	return true;
+}
+
 function threatshield_manage_unbound(array $cfg): bool {
 	$mode = $cfg['dns_coordination_mode'] ?? 'primary';
 	if (($cfg['enable'] ?? 'off') !== 'on') return threatshield_restore_unbound() || true;
@@ -708,6 +734,8 @@ function threatshield_manage_unbound(array $cfg): bool {
 	if (function_exists('config_read_file')) {
 		config_read_file(true, false);
 	}
+	// During a package update the entry on disk has no rule hook yet.
+	threatshield_register_rules();
 	$state = config_get_path(THREATSHIELD_CONFIG_PATH . '/_unbound_state', []);
 	if (!is_array($state) || ($state['managed'] ?? '') !== 'on') {
 		$state = [
@@ -1252,6 +1280,9 @@ function threatshield_sync_config(): bool {
 
 function threatshield_sync_config_locked(): bool {
 	threatshield_persist_migration();
+	if (threatshield_register_rules()) {
+		write_config(gettext('Threat Shield: registered its firewall rules'));
+	}
 	$cfg = threatshield_config();
 	$enabled = ($cfg['enable'] ?? 'off') === 'on';
 

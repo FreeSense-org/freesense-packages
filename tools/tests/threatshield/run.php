@@ -321,6 +321,13 @@ check('the updater waits for DNS and goes on once names resolve', threatshield_w
 check('the updater does not wait for ever when DNS stays down', threatshield_wait_for_dns(0, fn() => false, fn() => null) === false);
 check('no waiting when DNS already answers', threatshield_wait_for_dns(30, fn() => true, function () { throw new RuntimeException('slept'); }) === true);
 
+/* ------------------------------------------------------------- rule hook */
+$entry = ['name' => 'ThreatShield', 'configurationfile' => 'threatshield.xml'];
+$GLOBALS['ts_test_config']['installedpackages']['package'] = [['name' => 'other', 'configurationfile' => 'other.xml'], $entry];
+check('a lost rule hook is noticed', threatshield_rules_registered() === false);
+check('and registered again, once', threatshield_register_rules() === true && threatshield_register_rules() === false && threatshield_rules_registered());
+unset($GLOBALS['ts_test_config']['installedpackages']['package']);
+
 /* ------------------------------------------------------------------ HA */
 $GLOBALS['ts_test_config']['installedpackages']['threatshield'] = threatshield_config_for_storage($cfg + ['ha_sync' => 'on']);
 $GLOBALS['ts_test_config']['installedpackages']['threatshield']['ha_sync'] = 'on';

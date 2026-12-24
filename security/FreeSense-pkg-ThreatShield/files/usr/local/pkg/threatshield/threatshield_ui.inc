@@ -106,6 +106,7 @@ function threatshield_run_fix(string $fix): string {
 			return gettext('List downloads started in the background.');
 		case 'reload_filter':
 			@unlink('/tmp/rules.packages.threatshield');
+			if (threatshield_register_rules()) write_config(gettext('Threat Shield: registered its firewall rules'));
 			filter_configure();
 			return gettext('The firewall rules are being reloaded.');
 		case 'resync':
