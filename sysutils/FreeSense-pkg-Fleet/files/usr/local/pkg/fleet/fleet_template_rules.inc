@@ -212,12 +212,15 @@ function fleet_tlist_body(string $kind, int $tid, array $item): array {
 		list($dt, $d, $dm) = fleet_tlist_addr_fields($item['dst']);
 		$body = array('type' => $item['action'], 'interface' => $item['iface'], 'ipprotocol' => fleet_tlist_ipproto($item), 'proto' => $item['proto'],
 		    'srctype' => $st, 'src' => $s, 'srcmask' => $sm, 'dsttype' => $dt, 'dst' => $d, 'dstmask' => $dm,
-		    'dstbeginport' => $pb, 'dstendport' => $pe, 'descr' => $descr, 'log' => $item['log']);
+		    'dstbeginport' => $pb, 'dstendport' => $pe, 'descr' => $descr, 'log' => $item['log'],
+		    /* Said also when off: on a change, what is left out keeps the value the firewall has. */
+		    'srcbeginport' => '', 'srcendport' => '', 'srcnot' => false, 'dstnot' => false, 'sched' => '', 'disabled' => false);
 		return $body;
 	}
 	list($lb) = fleet_tlist_port_fields($item['local']);
 	return array('interface' => $item['iface'], 'ipprotocol' => 'inet', 'proto' => $item['proto'], 'srctype' => 'any', 'dsttype' => $item['iface'] . 'ip',
 	    'dstbeginport' => $pb, 'dstendport' => $pe, 'localip' => $item['target'], 'localbeginport' => $lb, 'descr' => $descr,
+	    'srcbeginport' => '', 'srcendport' => '', 'srcnot' => false, 'dstnot' => false, 'disabled' => false,
 	    'filter-rule-association' => 'add-associated');
 }
 
@@ -230,24 +233,40 @@ function fleet_tlist_addr_raw($a): string {
 	return (string)($a['network'] ?? $a['address'] ?? 'any');
 }
 
+/* pure: is a switch set in a stored entry? config.xml has it as an empty element; the REST list of port forwards also sends false. */
+function fleet_tlist_on(array $a, string $key): bool {
+	return array_key_exists($key, $a) && ($a[$key] !== false) && ($a[$key] !== null);
+}
+
+/* What Fleet compares of an entry, in the order of fleet_tlist_norm_raw() and _item(). The last ones a template never sets: any of them changes what the entry does. */
+define('FLEET_TLIST_FIELDS', array(
+	'rules' => array('action', 'interface', 'protocol', 'source', 'destination', 'port', 'logging', 'description', 'IP version', 'source port', 'inverted source', 'inverted destination', 'schedule', 'disabled'),
+	'nat' => array('interface', 'protocol', 'port', 'target', 'local port', 'description', 'IP version', 'source', 'source port', 'inverted source', 'inverted destination', 'disabled')));
+
 /* pure: what decides whether an entry on a firewall matches (the stored form, as GET or config.xml has it). */
 function fleet_tlist_norm_raw(string $kind, array $r): array {
+	$src = is_array($r['source'] ?? null) ? $r['source'] : array();
+	$dst = is_array($r['destination'] ?? null) ? $r['destination'] : array();
+	$family = (string)($r['ipprotocol'] ?? '') ?: 'inet';
 	if ($kind === 'rules') {
 		return array((string)($r['type'] ?? 'pass'), (string)($r['interface'] ?? ''), (string)($r['protocol'] ?? 'any'),
 		    fleet_tlist_addr_raw($r['source'] ?? null), fleet_tlist_addr_raw($r['destination'] ?? null),
-		    (string)($r['destination']['port'] ?? ''), isset($r['log']), (string)($r['descr'] ?? ''));
+		    (string)($r['destination']['port'] ?? ''), isset($r['log']), (string)($r['descr'] ?? ''),
+		    $family, (string)($src['port'] ?? ''), fleet_tlist_on($src, 'not'), fleet_tlist_on($dst, 'not'), (string)($r['sched'] ?? ''), fleet_tlist_on($r, 'disabled'));
 	}
 	return array((string)($r['interface'] ?? ''), (string)($r['protocol'] ?? ''), (string)($r['destination']['port'] ?? ''),
-	    (string)($r['target'] ?? ''), (string)($r['local-port'] ?? ''), (string)($r['descr'] ?? ''));
+	    (string)($r['target'] ?? ''), (string)($r['local-port'] ?? ''), (string)($r['descr'] ?? ''),
+	    $family, fleet_tlist_addr_raw($src), (string)($src['port'] ?? ''), fleet_tlist_on($src, 'not'), fleet_tlist_on($dst, 'not'), fleet_tlist_on($r, 'disabled'));
 }
 
 /* pure: the same for a template entry. */
 function fleet_tlist_norm_item(string $kind, int $tid, array $item): array {
 	$descr = trim(fleet_tlist_marker($tid, $item['key']) . ' ' . $item['descr']);
 	if ($kind === 'rules') {
-		return array($item['action'], $item['iface'], $item['proto'], $item['src'], $item['dst'], $item['port'], $item['log'], $descr);
+		return array($item['action'], $item['iface'], $item['proto'], $item['src'], $item['dst'], $item['port'], $item['log'], $descr,
+		    fleet_tlist_ipproto($item), '', false, false, '', false);
 	}
-	return array($item['iface'], $item['proto'], $item['port'], $item['target'], fleet_tlist_port_fields($item['local'])[0], $descr);
+	return array($item['iface'], $item['proto'], $item['port'], $item['target'], fleet_tlist_port_fields($item['local'])[0], $descr, 'inet', 'any', '', false, false, false);
 }
 
 /*
@@ -275,10 +294,8 @@ function fleet_tlist_plan(string $kind, int $tid, array $items, array $remote): 
 			$out[] = array('action' => 'create', 'name' => $item['key'], 'detail' => $what, 'id' => null);
 		} elseif (($have = fleet_tlist_norm_raw($kind, $cur)) !== ($want = fleet_tlist_norm_item($kind, $tid, $item))) {
 			/* Say what differs: "port 5353, template 53". */
-			$labels = ($kind === 'rules') ? array('action', 'interface', 'protocol', 'source', 'destination', 'port', 'logging', 'description') :
-			    array('interface', 'protocol', 'port', 'target', 'local port', 'description');
 			$diff = array();
-			foreach ($labels as $i => $label) {
+			foreach (FLEET_TLIST_FIELDS[$kind] as $i => $label) {
 				if ($have[$i] !== $want[$i]) {
 					$show = function ($v) { return is_bool($v) ? ($v ? 'on' : 'off') : (($v === '') ? 'none' : (string)$v); };
 					$diff[] = sprintf('%s %s, template %s', $label, $show($have[$i]), $show($want[$i]));
@@ -354,8 +371,12 @@ function fleet_tlist_from_config(string $kind, string $xml): ?array {
 	return $out;
 }
 
-/* pure: a firewall's entry in the template's words (adopting it), or null when it is not one the form can say. */
+/* pure: a firewall's entry in the template's words (adopting it), or null when it is not one the form can say (one that is switched off, inverted...). */
 function fleet_tlist_item_from_raw(string $kind, string $key, array $r): ?array {
+	$have = array_combine(FLEET_TLIST_FIELDS[$kind], fleet_tlist_norm_raw($kind, $r));
+	if ($have['disabled'] || $have['inverted source'] || $have['inverted destination'] || ($have['source port'] !== '') || (($have['schedule'] ?? '') !== '') || (($kind === 'nat') && ($have['source'] !== 'any'))) {
+		return null;
+	}
 	$descr = trim((string)preg_replace('/^\[Fleet:T\d+:[a-z0-9_-]+\]\s*/', '', (string)($r['descr'] ?? '')));
 	try {
 		if ($kind === 'rules') {
