@@ -68,13 +68,17 @@ define('FLEET_ALERT_EVENTS', array(
 	'inet_wide' => array('Many firewalls lost their internet at once (upstream outage)', 'critical'),
 	'join_refused' => array('A join was refused (wrong firewall or key)', 'warning'),
 	'controller_takeover' => array('The standby controller took over, or this controller stepped down', 'critical'),
-	'standby_problem' => array('The standby controller stopped fetching copies', 'warning'),
-	'standby_ok' => array('The standby controller fetches copies again', 'info'),
+	'standby_problem' => array('The standby controller has no fresh copy', 'warning'),
+	'standby_ok' => array('The standby controller has a fresh copy again', 'info'),
 	'access_blocked' => array('An address was blocked after wrong join keys', 'warning'),
 	'test' => array('Test', 'info'),
 ));
 define('FLEET_ALERT_SEVERITIES', array('info' => 1, 'warning' => 2, 'critical' => 3));
 define('FLEET_ALERT_MERGE', 900);
+/* An event and the ones that end it. A new "offline" after a "back online" is news, however soon it comes. */
+define('FLEET_ALERT_ENDS', array('offline' => array('online'), 'online' => array('offline'), 'path_down' => array('path_up'), 'path_up' => array('path_down'),
+    'ha_problem' => array('ha_ok'), 'ha_ok' => array('ha_problem'), 'inet_down' => array('inet_up'), 'inet_degraded' => array('inet_up'),
+    'inet_up' => array('inet_down', 'inet_degraded'), 'standby_problem' => array('standby_ok'), 'standby_ok' => array('standby_problem')));
 define('FLEET_ALERT_TRIES', 8);
 /* An alert nobody ever tried to send (no channel yet) is not sent once it is older than this: a new channel does not get the old backlog. */
 define('FLEET_ALERT_MAX_AGE', 3600);
@@ -343,8 +347,8 @@ function fleet_alert_channel_delete(int $id, string $who): void {
 
 /*
  * Record an alert. The same event for the same firewall within 15
- * minutes is merged (counted, not sent again). Returns its id, or null
- * when merged.
+ * minutes is merged (counted, not sent again), unless something ended it in
+ * between. Returns its id, or null when merged.
  */
 function fleet_alert(string $event, string $node, string $text, ?string $severity = null): ?int {
 	if (!isset(FLEET_ALERT_EVENTS[$event])) {
@@ -352,10 +356,12 @@ function fleet_alert(string $event, string $node, string $text, ?string $severit
 	}
 	$severity = $severity ?? FLEET_ALERT_EVENTS[$event][1];
 	$now = time();
-	/* One firewall's repeats merge. An alert about no firewall (an enrollment, the copies) merges only with the same text, so two different ones are both sent. */
+	/* One firewall's repeats merge. An alert about no firewall (an enrollment, the copies) or about a pair (member down, then split-brain) merges only with the same text, so two different ones are both sent. */
 	$text = mb_substr($text, 0, 1000);
-	$q = fleet_db()->prepare('SELECT id FROM alerts WHERE event = ? AND node_id = ? AND time > ? AND (node_id != ? OR text = ?) ORDER BY id DESC LIMIT 1');
-	$q->execute(array($event, $node, $now - FLEET_ALERT_MERGE, '', $text));
+	$ends = FLEET_ALERT_ENDS[$event] ?? array('');
+	$q = fleet_db()->prepare("SELECT id FROM alerts a WHERE event = ? AND node_id = ? AND time > ? AND ((node_id != '' AND event != 'ha_problem') OR text = ?)
+	    AND NOT EXISTS (SELECT 1 FROM alerts n WHERE n.node_id = a.node_id AND n.id > a.id AND n.event IN (" . implode(',', array_fill(0, count($ends), '?')) . ')) ORDER BY id DESC LIMIT 1');
+	$q->execute(array_merge(array($event, $node, $now - FLEET_ALERT_MERGE, $text), $ends));
 	$same = $q->fetchColumn();
 	if (($same !== false) && ($event !== 'test')) {
 		fleet_db()->prepare('UPDATE alerts SET repeats = repeats + 1 WHERE id = ?')->execute(array((int)$same));
