@@ -132,7 +132,7 @@ if ($manage) {
 <?=fleet_list_filterbar($base, $f, array('state' => array(gettext('Any state'), array('failed' => 'Failed', 'skipped' => 'Skipped', 'done' => 'Done', 'running' => 'Running'))),
     gettext('Search firewalls'), gettext('Search firewall or result'))?>
 <?php endif; ?>
-<div id="fs-fleet-activity" data-running="<?=$running ? '1' : '0'?>">
+<div id="fs-fleet-activity" data-running="<?=$running ? '1' : '0'?>" data-stale="<?=gettext('This page cannot be refreshed: the session ended or the controller does not answer. What shows here is old; reload the page.')?>">
 <?php if (!$ready): ?>
 	<div class="fs-fleet-empty"><strong><?=gettext('This firewall is not a fleet controller')?></strong></div>
 <?php elseif ($op !== null):

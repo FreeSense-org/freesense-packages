@@ -47,6 +47,22 @@
 		}
 	});
 
+	/* The refresh fails, or the session ended (the answer is then the login page): say so, or "Running" would stand there for ever. */
+	function note(block, on) {
+		var el = block.parentNode.querySelector('[data-stale-note]');
+		if (on && !el) {
+			el = document.createElement('p');
+			el.className = 'fs-fleet-problem small';
+			el.setAttribute('data-stale-note', '');
+			el.setAttribute('role', 'status');
+			el.textContent = block.getAttribute('data-stale') || '';
+			block.parentNode.insertBefore(el, block);
+		} else if (!on && el) {
+			el.remove();
+		}
+	}
+
+	var failed = 0;
 	function refresh() {
 		var block = document.getElementById('fs-fleet-activity');
 		if (!block || block.getAttribute('data-running') !== '1') {
@@ -57,13 +73,19 @@
 				.then(function (r) { return r.ok ? r.text() : null; })
 				.then(function (html) {
 					var next = html && new DOMParser().parseFromString(html, 'text/html').getElementById('fs-fleet-activity');
-					if (next) {
-						block.replaceWith(next);
+					if (!next) {
+						throw new Error('not the activity page');
 					}
+					failed = 0;
+					note(block, false);
+					block.replaceWith(next);
 				})
-				.catch(function () {})
+				.catch(function () {
+					failed++;
+					note(block, true);
+				})
 				.then(refresh);
-		}, document.hidden ? 15000 : 3000);
+		}, (failed > 0) ? 30000 : (document.hidden ? 15000 : 3000));
 	}
 	refresh();
 }());
