@@ -106,39 +106,57 @@ function threatshield_parse_ip_list(string $text, int $family = 0): array {
  *    longest prefix, so the negated entry wins)
  *  - $always entries (allow-only tables) are added unconditionally */
 function threatshield_build_table_lines(array $entries, array $exclusions = [], array $protected = [], array $always = []): array {
-	$excl = [];
-	foreach ($exclusions as $e) {
-		$n = threatshield_cidr_normalize((string)$e);
-		if ($n !== null) $excl[$n] = true;
-	}
-	$excl = array_keys($excl);
-	$prot = array_values(array_filter(array_map('threatshield_cidr_normalize', array_map('strval', $protected))));
+	/* Country lists have tens of thousands of networks: every address is
+	 * converted once, then only compared. */
+	$ranges = function (array $list): array {
+		$out = [];
+		foreach ($list as $e) {
+			$n = threatshield_cidr_normalize((string)$e);
+			if ($n !== null) $out[$n] = threatshield_cidr_range($n);
+		}
+		return $out;
+	};
+	$excl = $ranges($exclusions);
+	$prot = $ranges($protected);
 	$keep = [];
 	foreach ($entries as $entry) {
 		$n = threatshield_cidr_normalize((string)$entry);
 		if ($n === null || isset($keep[$n])) continue;
-		foreach ($prot as $p) {
-			if (threatshield_cidr_overlaps($p, $n)) continue 2;
+		[$first, $last] = $range = threatshield_cidr_range($n);
+		$size = strlen($first);
+		foreach ($prot as [$f, $l]) {
+			if (strlen($f) === $size && strcmp($f, $last) <= 0 && strcmp($l, $first) >= 0) continue 2;
 		}
-		foreach ($excl as $x) {
-			if (threatshield_cidr_contains($x, $n)) continue 2;
+		foreach ($excl as [$f, $l]) {
+			if (strlen($f) === $size && strcmp($f, $first) <= 0 && strcmp($l, $last) >= 0) continue 2;
 		}
-		$keep[$n] = true;
+		$keep[$n] = $range;
 	}
-	foreach ($always as $entry) {
-		$n = threatshield_cidr_normalize((string)$entry);
-		if ($n !== null) $keep[$n] = true;
-	}
+	$keep += $ranges($always);
 	$lines = array_keys($keep);
-	foreach ($excl as $x) {
-		foreach ($lines as $n) {
-			if ($n !== $x && threatshield_cidr_contains($n, $x)) {
+	foreach ($excl as $x => [$first, $last]) {
+		$size = strlen($first);
+		foreach ($keep as $n => [$f, $l]) {
+			if ($n !== $x && strlen($f) === $size && strcmp($f, $first) <= 0 && strcmp($l, $last) >= 0) {
 				$lines[] = '!' . $x;
 				break;
 			}
 		}
 	}
 	return $lines;
+}
+
+/* The first and last address of a normalized CIDR as packed strings, which compare in address order. */
+function threatshield_cidr_range(string $cidr): array {
+	[$ip, $prefix] = explode('/', $cidr);
+	$first = (string)inet_pton($ip);
+	$last = $first;
+	$bits = (int)$prefix;
+	for ($i = intdiv($bits, 8), $n = strlen($first); $i < $n; $i++) {
+		$free = ($i === intdiv($bits, 8)) ? (0xff >> ($bits % 8)) : 0xff;
+		$last[$i] = chr(ord($last[$i]) | $free);
+	}
+	return [$first, $last];
 }
 
 /* ---------------------------------------------------------------- domains */
@@ -490,6 +508,77 @@ function threatshield_pf_ports(string $value): string {
 /* "15/5" style rate spec */
 function threatshield_valid_rate(string $value): bool {
 	return (bool)preg_match('/^[1-9]\d{0,5}\/[1-9]\d{0,4}$/', trim($value));
+}
+
+/* -------------------------------------------------------- apply progress */
+
+/*
+ * Applying the settings takes seconds. The page that saves sends an id with
+ * the form (ts_apply); each step is recorded under it in one small file, which
+ * the page reads meanwhile (threatshield_ajax.php?what=apply). Without an id
+ * (a package update, HA sync, scripts) nothing is recorded.
+ */
+if (!defined('THREATSHIELD_APPLY_FILE')) {
+	define('THREATSHIELD_APPLY_FILE', '/var/run/threatshield-apply.json');
+}
+const THREATSHIELD_APPLY_STEPS = ['check', 'save', 'dns', 'resolver', 'tables', 'start', 'rules'];
+
+function threatshield_apply_active(): bool {
+	return !empty($GLOBALS['threatshield_apply']);
+}
+
+function threatshield_apply_write(array $state): void {
+	$GLOBALS['threatshield_apply'] = $state;
+	$tmp = THREATSHIELD_APPLY_FILE . '.tmp.' . getmypid();
+	if (@file_put_contents($tmp, json_encode($state), LOCK_EX) !== false) {
+		@chmod($tmp, 0600);
+		@rename($tmp, THREATSHIELD_APPLY_FILE);
+	}
+}
+
+function threatshield_apply_begin(string $id): void {
+	unset($GLOBALS['threatshield_apply']);
+	if (!preg_match('/^[0-9a-f]{16,32}$/D', $id)) return;
+	threatshield_apply_write(['id' => $id, 'pid' => getmypid(), 'started' => time(), 'ended' => 0, 'ok' => null,
+	    'steps' => array_fill_keys(THREATSHIELD_APPLY_STEPS, 'waiting')]);
+}
+
+/* $step starts; the one before it is done. While the previous settings are restored only that is shown. */
+function threatshield_apply_step(string $step): void {
+	if (!threatshield_apply_active()) return;
+	$state = $GLOBALS['threatshield_apply'];
+	if (isset($state['steps']['restore'])) return;
+	foreach ($state['steps'] as $key => $value) {
+		if ($value === 'running') $state['steps'][$key] = ($step === 'restore') ? 'failed' : 'done';
+	}
+	$state['steps'][$step] = 'running';
+	threatshield_apply_write($state);
+}
+
+/* $step is not needed this time. */
+function threatshield_apply_skip(string $step): void {
+	if (!threatshield_apply_active() || isset($GLOBALS['threatshield_apply']['steps']['restore'])) return;
+	$state = $GLOBALS['threatshield_apply'];
+	$state['steps'][$step] = 'skipped';
+	threatshield_apply_write($state);
+}
+
+function threatshield_apply_end(bool $ok): void {
+	if (!threatshield_apply_active()) return;
+	$state = $GLOBALS['threatshield_apply'];
+	foreach ($state['steps'] as $key => $value) {
+		if ($value === 'running') $state['steps'][$key] = ($ok || $key === 'restore') ? 'done' : 'failed';
+	}
+	$state['ended'] = time();
+	$state['ok'] = $ok;
+	threatshield_apply_write($state);
+	unset($GLOBALS['threatshield_apply']);
+}
+
+/* The recorded state of the apply with this id, or null. */
+function threatshield_apply_state(string $id): ?array {
+	$raw = is_file(THREATSHIELD_APPLY_FILE) ? json_decode((string)@file_get_contents(THREATSHIELD_APPLY_FILE), true) : null;
+	return (is_array($raw) && is_array($raw['steps'] ?? null) && ($id !== '') && hash_equals((string)($raw['id'] ?? ''), $id)) ? $raw : null;
 }
 
 /* ------------------------------------------------------- update progress */

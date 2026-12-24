@@ -53,6 +53,46 @@ same('table: private, default route and contained exclusion dropped; hole punche
     ['198.51.100.0/24', '203.0.113.5/32', '!198.51.100.7/32'], $lines);
 same('table: always entries', ['203.0.113.0/24', '10.0.0.0/8'], threatshield_build_table_lines(['203.0.113.0/24'], [], [], ['10.0.0.0/8']));
 
+/* the fast table builder gives what comparing pair by pair gives */
+$slow = function (array $entries, array $exclusions, array $protected, array $always): array {
+	$norm = fn($l) => array_values(array_unique(array_filter(array_map(fn($e) => threatshield_cidr_normalize((string)$e), $l))));
+	$excl = $norm($exclusions);
+	$keep = [];
+	foreach ($norm($entries) as $n) {
+		foreach ($norm($protected) as $p) if (threatshield_cidr_overlaps($p, $n)) continue 2;
+		foreach ($excl as $x) if (threatshield_cidr_contains($x, $n)) continue 2;
+		$keep[$n] = true;
+	}
+	foreach ($norm($always) as $n) $keep[$n] = true;
+	$lines = array_keys($keep);
+	foreach ($excl as $x) {
+		foreach (array_keys($keep) as $n) {
+			if ($n !== $x && threatshield_cidr_contains($n, $x)) { $lines[] = '!' . $x; break; }
+		}
+	}
+	return $lines;
+};
+mt_srand(20261224);
+$random = function (int $n): array {
+	$out = [];
+	for ($i = 0; $i < $n; $i++) {
+		$out[] = (mt_rand(0, 3) > 0) ? '10.' . mt_rand(0, 3) . '.' . mt_rand(0, 255) . '.' . mt_rand(0, 255) . '/' . mt_rand(8, 32)
+		    : '2001:db8:' . dechex(mt_rand(0, 15)) . '::' . dechex(mt_rand(0, 65535)) . '/' . mt_rand(30, 128);
+	}
+	return $out;
+};
+$equal = true;
+for ($round = 0; $round < 150; $round++) {
+	$in = [$random(30), $random(6), $random(3), $random(3)];
+	$equal = $equal && (threatshield_build_table_lines(...$in) === $slow(...$in));
+}
+check('random tables match the pair by pair result', $equal);
+$big = [];
+for ($i = 0; $i < 20000; $i++) $big[] = (1 + ($i >> 14)) . '.' . (($i >> 6) & 255) . '.' . (($i << 2) & 255) . '.0/22';
+$began = microtime(true);
+threatshield_build_table_lines($big, ['192.0.2.1'], threatshield_protected_ranges());
+check('a big country list is built in well under two seconds', (microtime(true) - $began) < 2.0);
+
 /* ------------------------------------------------------------ domains */
 same('domain plain', 'example.com', threatshield_normalize_domain('Example.COM.'));
 same('domain url', 'shop.example.com', threatshield_normalize_domain('https://shop.example.com/cart?x=1'));
@@ -321,12 +361,54 @@ check('the updater waits for DNS and goes on once names resolve', threatshield_w
 check('the updater does not wait for ever when DNS stays down', threatshield_wait_for_dns(0, fn() => false, fn() => null) === false);
 check('no waiting when DNS already answers', threatshield_wait_for_dns(30, fn() => true, function () { throw new RuntimeException('slept'); }) === true);
 
-/* ------------------------------------------------------------- rule hook */
+/* ------------------------------------------------------- rule hook, health */
 $entry = ['name' => 'ThreatShield', 'configurationfile' => 'threatshield.xml'];
 $GLOBALS['ts_test_config']['installedpackages']['package'] = [['name' => 'other', 'configurationfile' => 'other.xml'], $entry];
 check('a lost rule hook is noticed', threatshield_rules_registered() === false);
 check('and registered again, once', threatshield_register_rules() === true && threatshield_register_rules() === false && threatshield_rules_registered());
+same('only its own entry changes', ['name' => 'other', 'configurationfile' => 'other.xml'], $GLOBALS['ts_test_config']['installedpackages']['package'][0]);
+same('the hook is the package.xml one', THREATSHIELD_RULE_FUNCTION, (string)simplexml_load_file(dirname(__DIR__, 3) .
+    '/security/FreeSense-pkg-ThreatShield/files/usr/local/pkg/threatshield.xml')->filter_rules_needed);
 unset($GLOBALS['ts_test_config']['installedpackages']['package']);
+$geo = ['enable' => 'on', 'geoip_enable' => 'on', 'geoip_policies' => [['id' => 'default', 'enable' => 'on', 'countries' => ['XX'], 'interfaces' => ['wan']]], 'ipbl_enable' => 'on'];
+same('expected rules', ['ThreatShield GeoIP' => 'GeoIP', 'ThreatShield IP list' => 'IP lists'], threatshield_expected_rules($geo));
+same('nothing expected while off', [], threatshield_expected_rules(['enable' => 'off'] + $geo));
+same('missing rules', ['IP lists'], threatshield_missing_rules(threatshield_expected_rules($geo), 'block label "ThreatShield GeoIP default inbound"'));
+check('a policy on an existing interface', !threatshield_geoip_without_interface($geo));
+$geo['geoip_policies'][0]['interfaces'] = ['opt9'];
+check('a policy whose interface is gone', threatshield_geoip_without_interface($geo));
+
+$done = [100, "Initializing\nRunning plugins\nDone"];
+check('a finished reload', threatshield_reload_finished($done, [102, $done[1]]) && threatshield_reload_finished([0, ''], $done));
+check('the reload from before, or one still running', !threatshield_reload_finished($done, $done) && !threatshield_reload_finished($done, [102, "Initializing\nCreating aliases"]));
+
+/* ----------------------------------------------------------- save window */
+$id = str_repeat('ab', 8);
+threatshield_apply_begin('../x');
+threatshield_apply_step('check');
+check('no id, nothing recorded', !threatshield_apply_active() && !is_file(THREATSHIELD_APPLY_FILE));
+same('an unknown apply', false, threatshield_apply_view(threatshield_apply_state($id))['known']);
+threatshield_apply_begin($id);
+foreach (['check', 'save'] as $s) threatshield_apply_step($s);
+threatshield_apply_skip('dns');
+$v = threatshield_apply_view(threatshield_apply_state($id));
+same('steps so far', ['done', 'running', 'skipped', 'waiting', 'waiting', 'waiting', 'waiting'], array_column($v['steps'], 'state'));
+check('percent, note and another id', $v['percent'] === 29 && $v['steps'][2]['note'] !== '' && !$v['ended'] && threatshield_apply_state(str_repeat('cd', 8)) === null);
+threatshield_apply_step('start');
+threatshield_apply_step('restore');
+threatshield_apply_step('dns');
+threatshield_apply_end(false);
+$v = threatshield_apply_view(threatshield_apply_state($id));
+same('a failed apply shows the restore', ['failed', 'done'], [array_column($v['steps'], 'state', 'key')['start'], array_column($v['steps'], 'state', 'key')['restore']]);
+check('and that it ended', $v['ended'] && $v['ok'] === false && !threatshield_apply_active());
+$GLOBALS['ts_test_config']['unbound'] = ['enable' => '', 'port' => '5335'];
+$sig = threatshield_dns_signature("a: 1\n", ['dns_coordination_mode' => 'primary']);
+check('the DNS signature follows the YAML, the mode and the resolver', $sig !== threatshield_dns_signature("a: 2\n", ['dns_coordination_mode' => 'primary']) &&
+    $sig !== threatshield_dns_signature("a: 1\n", ['dns_coordination_mode' => 'proxy']));
+$GLOBALS['ts_test_config']['unbound']['port'] = '53';
+check('a changed resolver port', $sig !== threatshield_dns_signature("a: 1\n", ['dns_coordination_mode' => 'primary']));
+unset($GLOBALS['ts_test_config']['unbound']);
+check('unknown state: DNS is applied in full', !threatshield_dns_unchanged("a: 1\n", ['dns_coordination_mode' => 'primary']));
 
 /* ------------------------------------------------------------------ HA */
 $GLOBALS['ts_test_config']['installedpackages']['threatshield'] = threatshield_config_for_storage($cfg + ['ha_sync' => 'on']);
