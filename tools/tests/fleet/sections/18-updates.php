@@ -51,3 +51,9 @@ check(array_column($gp['go'], 'node_id') === array('u1') && count($gp['skip']) =
     in_array('No rollback (UFS): update it by itself', array_map(function ($s) { return $s[1]; }, $gp['skip']), true), 'a group update leaves out the up to date, the unchecked and (by default) UFS');
 check(count(fleet_group_update_plan(array(array('node_id' => 'u2', 'label' => 'B', 'role' => 'managed', 'state' => 'online', 'status' => json_encode(array('rollback_protection' => false)))),
     array(), array('u2' => $ui), true)['go']) === 1, 'UFS joins when the setting allows it');
+
+/* Release candidates share the number 1.2.0 too: the system package says r1, the core packages say r. */
+check(fleet_version_show('1.2.0.a.20261224.0851_1798102714', '1.2.0.r1.20261224.1106.60') === '1.2.0 build 20261224.0851' &&
+    fleet_version_show('1.2.0.r1.20261224.1106.60', '1.2.0.r2.20261230.0100.61') === '1.2.0 build 20261224.1106' &&
+    fleet_version_show('1.2.0.r.20261230.0100_61', '1.2.0.r.20261224.1106_60') === '1.2.0 build 20261230.0100' &&
+    fleet_version_number('1.2.0-RC1') === '1.2.0', 'a release candidate update names the builds');

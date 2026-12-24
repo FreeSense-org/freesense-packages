@@ -62,11 +62,11 @@ function fleet_build_same(string $a, string $b): bool {
 	return ($n($a) !== '') && ($n($a) === $n($b));
 }
 
-/* pure: the number that names the version, plus the build when $other has the same number (a Development update:
+/* pure: the number that names the version, plus the build when $other has the same number (a Development or release candidate update:
    "1.2.0 build 20261017.1403"), so "from 1.2.0 to 1.2.0" never appears. */
 function fleet_version_show(string $v, string $other): string {
 	$number = fleet_version_number($v);
-	if (fleet_version_same($v, $other) && !fleet_build_same($v, $other) && preg_match('/\.a\.(\d{8}\.\d{4})/', $v, $m)) {
+	if (fleet_version_same($v, $other) && !fleet_build_same($v, $other) && preg_match('/\.(?:a|r\d*)\.(\d{8}\.\d{4})/', $v, $m)) {
 		return $number . ' build ' . $m[1];
 	}
 	return $number;
