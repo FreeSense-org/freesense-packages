@@ -78,6 +78,10 @@ define('FLEET_NODE_API_PORT_DEFAULT', 8444);
 define('FLEET_MISSES_DEGRADED', 3);
 define('FLEET_MISSES_OFFLINE', 10);
 define('FLEET_POLL_INTERVALS', array(10, 15, 30, 60));
+/* When no poll ran for this long (seconds), the controller was away: a firewall's silence counts from its return. */
+define('FLEET_POLL_GAP', 180);
+/* A check cut off after this many seconds counts as "no answer"; one that had less time says nothing. */
+define('FLEET_POLL_CUT', 10);
 
 /*
  * Every tunable value of Fleet, shown on Fleet > Settings in its section:
@@ -367,6 +371,20 @@ function fleet_box_state_for(int $silent, int $interval): string {
 	return ($silent >= max(60 * fleet_opt('silent_degraded'), 3 * $interval)) ? 'degraded' : 'online';
 }
 
+/*
+ * pure: a firewall's state after a check it did not answer. $was: its state before. Silence never makes a
+ * firewall look better than it was: one that was offline before the controller restarted stays offline until
+ * it answers, and one that has not answered yet is not online.
+ */
+function fleet_box_state_silent(string $was, int $silent, int $interval): string {
+	$rank = array('online' => 0, 'degraded' => 1, 'offline' => 2);
+	$now = fleet_box_state_for($silent, $interval);
+	if (($was === 'new') && ($now === 'online')) {
+		return 'new';
+	}
+	return (($rank[$was] ?? 0) > $rank[$now]) ? $was : $now;
+}
+
 function fleet_box_state(int $misses): string {
 	if ($misses >= FLEET_MISSES_OFFLINE) {
 		return 'offline';
@@ -487,7 +505,7 @@ function fleet_opt(string $key) {
 }
 
 function fleet_ctl_exec(array $argv): array {
-	$p = proc_open($argv, array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes);
+	$p = @proc_open($argv, array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes);
 	if (!is_resource($p)) {
 		return array(127, '');
 	}
@@ -515,6 +533,12 @@ function fleet_ctl_wg_public(): string {
 function fleet_ctl_peer_add(array $box): void {
 	fleet_ctl_exec(array('/usr/bin/wg', 'set', FLEET_CTL_IF, 'peer', $box['wg_pub'], 'allowed-ips', $box['overlay'] . '/128'));
 	fleet_ctl_exec(array('/sbin/route', '-n', 'add', '-inet6', $box['overlay'] . '/128', '-interface', FLEET_CTL_IF));
+}
+
+/* Take one box's peer off the controller's tunnel. */
+function fleet_ctl_peer_remove(array $box): void {
+	fleet_ctl_exec(array('/usr/bin/wg', 'set', FLEET_CTL_IF, 'peer', $box['wg_pub'], 'remove'));
+	fleet_ctl_exec(array('/sbin/route', '-n', 'delete', '-inet6', $box['overlay'] . '/128', '-interface', FLEET_CTL_IF));
 }
 
 /*
@@ -835,6 +859,8 @@ function fleet_event_text(string $node_id, string $action, string $detail): arra
 		return array('Reboot failed', $rest);
 	case 'service':
 		return array('Service', $rest);
+	case 'removed':
+		return array('Removed from the fleet', $rest);
 	case 'states_reset':
 		return array('State table reset', '');
 	case 'groups':
@@ -904,13 +930,14 @@ function fleet_poll_one(array $box, int $interval, bool $deep): array {
 	$state = fleet_poll_box($box, time(), $interval);
 	$due = false;
 	if (($state === 'online') && $deep) {
+		fleet_db()->prepare('UPDATE boxes SET deep_at = ? WHERE node_id = ?')->execute(array(time(), $box['node_id']));
 		/* Now and then: is an update available? (the box checks its own channel) */
 		$info = fleet_update_info($box);
 		if (($box['role'] === 'managed' || $box['role'] === 'monitor') && (($info === null) || (time() - (int)$info['checked'] >= 3600 * fleet_opt('update_check_hours')))) {
 			fleet_update_check($box);
 		}
 		/* A changed configuration that has been quiet for a while gets a backup. */
-		$status = json_decode((string)fleet_box_get($box['node_id'])['status'], true) ?: array();
+		$status = json_decode((string)(fleet_box_get($box['node_id'])['status'] ?? ''), true) ?: array();
 		$due = fleet_backup_due(fleet_backup_latest($box['node_id']), $status, time()) && fleet_backup_retry_ok($box, time());
 	}
 	return array('state' => $state, 'due' => $due);
@@ -918,68 +945,84 @@ function fleet_poll_one(array $box, int $interval, bool $deep): array {
 
 /*
  * Poll many boxes, $parallel at a time, each in its own process, so firewalls that do not answer wait
- * for their timeouts side by side instead of one after the other. A process that is still running at
- * $deadline is ended. With $parallel 1 (or when processes cannot be started) the boxes are polled
+ * for their timeouts side by side instead of one after the other. As one finishes the next starts, so a slow
+ * firewall holds up one place, not its whole group; the ones asked longest ago go first, so a round that runs
+ * out of time never leaves out the same firewalls twice. A process that is still running at $deadline is
+ * ended. $deep: also the full check (updates, backups), for each firewall about once a minute. With $parallel 1 (or when processes cannot be started) the boxes are polled
  * here, one by one. $command: the program that polls one box, given the node id, the interval and
  * 1 or 0 for a deep pass; it prints fleet_poll_one()'s answer as JSON. Returns node id => array(state, due).
  */
 function fleet_poll_many(array $boxes, int $interval, bool $deep, int $parallel, int $deadline, ?array $command = null): array {
 	$command = $command ?? array('/usr/local/bin/php', '/usr/local/sbin/freesense-fleet-poll', 'one');
 	$out = array();
-	$serial = function (array $box) use ($interval, $deep, &$out): void {
+	$last = array();
+	foreach ($boxes as $box) {
+		$last[$box['node_id']] = (int)($box['checked'] ?? 0);
+	}
+	$queue = fleet_oldest_first(array_values($boxes), $last);
+	$full = function (array $box) use ($deep): bool {
+		return $deep && ((time() - (int)($box['deep_at'] ?? 0)) >= 50);
+	};
+	$serial = function (array $box) use ($interval, $full, &$out): void {
 		try {
-			$out[$box['node_id']] = fleet_poll_one($box, $interval, $deep);
+			$out[$box['node_id']] = fleet_poll_one($box, $interval, $full($box));
 		} catch (Throwable $e) {
 			error_log("Fleet: polling {$box['node_id']} failed: " . $e->getMessage());
 			$out[$box['node_id']] = array('state' => (string)$box['state'], 'due' => false);
 		}
 	};
 	if ($parallel <= 1) {
-		foreach ($boxes as $box) {
+		foreach ($queue as $box) {
 			if (time() < $deadline) {
 				$serial($box);
 			}
 		}
 		return $out;
 	}
-	foreach (array_chunk(array_values($boxes), $parallel) as $chunk) {
-		if (time() >= $deadline) {
-			break;
-		}
-		$procs = array();
-		foreach ($chunk as $box) {
-			$p = proc_open(array_merge($command, array($box['node_id'], (string)$interval, $deep ? '1' : '0')), array(1 => array('pipe', 'w'), 2 => array('file', '/dev/null', 'w')), $pipes);
+	$procs = array();
+	while (!empty($procs) || (!empty($queue) && (time() < $deadline))) {
+		while (!empty($queue) && (count($procs) < $parallel) && (time() < $deadline)) {
+			$box = array_shift($queue);
+			$p = proc_open(array_merge($command, array($box['node_id'], (string)$interval, $full($box) ? '1' : '0')), array(1 => array('pipe', 'w'), 2 => array('file', '/dev/null', 'w')), $pipes);
 			if (!is_resource($p)) {
 				$serial($box);
 				continue;
 			}
 			stream_set_blocking($pipes[1], false);
-			$procs[$box['node_id']] = array($p, $pipes[1], '', $box);
+			$procs[$box['node_id']] = array($p, $pipes[1], '', $box, time());
 		}
-		while (!empty($procs)) {
-			$read = array_map(function ($x) { return $x[1]; }, $procs);
-			$w = $e = null;
-			if (@stream_select($read, $w, $e, 1) > 0) {
-				foreach ($procs as $node => $x) {
-					if (in_array($x[1], $read, true)) {
-						$procs[$node][2] .= (string)fread($x[1], 65536);
-					}
+		if (empty($procs)) {
+			continue;
+		}
+		$read = array_map(function ($x) { return $x[1]; }, $procs);
+		$w = $e = null;
+		if (@stream_select($read, $w, $e, 1) > 0) {
+			foreach ($procs as $node => $x) {
+				if (in_array($x[1], $read, true)) {
+					$procs[$node][2] .= (string)fread($x[1], 65536);
 				}
 			}
-			foreach ($procs as $node => $x) {
-				$late = time() >= $deadline;
-				if (!feof($x[1]) && !$late) {
-					continue;
-				}
-				if ($late) {
-					proc_terminate($x[0]);
-				}
-				$answer = json_decode(trim($x[2] . (string)stream_get_contents($x[1])), true);
-				fclose($x[1]);
-				proc_close($x[0]);
-				$out[$node] = (is_array($answer) && isset($answer['state'])) ? array('state' => (string)$answer['state'], 'due' => !empty($answer['due']))
-				    : array('state' => (string)$x[3]['state'], 'due' => false);
-				unset($procs[$node]);
+		}
+		foreach ($procs as $node => $x) {
+			$ended = feof($x[1]);
+			if (!$ended && (time() < $deadline)) {
+				continue;
+			}
+			if (!$ended) {
+				proc_terminate($x[0]);
+			}
+			$answer = json_decode(trim($x[2] . (string)stream_get_contents($x[1])), true);
+			fclose($x[1]);
+			proc_close($x[0]);
+			unset($procs[$node]);
+			if (is_array($answer) && isset($answer['state'])) {
+				$out[$node] = array('state' => (string)$answer['state'], 'due' => !empty($answer['due']));
+				continue;
+			}
+			$out[$node] = array('state' => (string)$x[3]['state'], 'due' => false);
+			/* It had its time and did not answer: that is a missed check, or a firewall that hangs would keep its last state for ever. */
+			if (!$ended && ((time() - $x[4]) >= FLEET_POLL_CUT)) {
+				$out[$node]['state'] = fleet_poll_result($x[3], null, 'FLEET-E105: The box did not answer in time.', time(), $interval);
 			}
 		}
 	}
@@ -1007,11 +1050,36 @@ function fleet_poll_box(array $box, int $now, int $interval = 60): string {
 	} catch (FleetJoinError $e) {
 		$error = fleet_poll_problem($e->fleet_code, $e->getMessage());
 	}
+	return fleet_poll_result($box, $status, $error, $now, $interval);
+}
+
+/*
+ * The poll starts: when none ran for a while the controller itself was away (a restart, an update), and a
+ * firewall's silence counts from now. Without this a restart would report the whole fleet offline before the
+ * tunnels are up again. Called again at the end, so a poll that took long is no gap.
+ */
+function fleet_poll_alive(int $now): void {
+	if (($now - (int)fleet_setting('poll_alive', '0')) > FLEET_POLL_GAP) {
+		fleet_setting_set('poll_resumed', (string)$now);
+	}
+	fleet_setting_set('poll_alive', (string)$now);
+}
+
+/* Record what a check of one box gave ($status null: no answer, $error says why); returns its new state. */
+function fleet_poll_result(array $box, ?array $status, string $error, int $now, int $interval): string {
 	$misses = ($status === null) ? ((int)$box['misses'] + 1) : 0;
-	$silent = $now - (int)($box['last_seen'] ?: $box['joined']);
-	$state = ($status === null) ? fleet_box_state_for($silent, $interval) : 'online';
-	fleet_db()->prepare('UPDATE boxes SET misses = ?, state = ?, last_seen = COALESCE(?, last_seen), status = COALESCE(?, status), error = ? WHERE node_id = ?')
-	    ->execute(array($misses, $state, ($status === null) ? null : $now, ($status === null) ? null : json_encode($status), $error, $box['node_id']));
+	$silent = $now - max((int)($box['last_seen'] ?: $box['joined']), (int)fleet_setting('poll_resumed', '0'));
+	$state = ($status === null) ? fleet_box_state_silent((string)$box['state'], $silent, $interval) : 'online';
+	$st = fleet_db()->prepare('UPDATE boxes SET misses = ?, state = ?, last_seen = COALESCE(?, last_seen), status = COALESCE(?, status), error = ?, checked = ? WHERE node_id = ?');
+	$st->execute(array($misses, $state, ($status === null) ? null : $now, ($status === null) ? null : json_encode($status), $error, $now, $box['node_id']));
+	if ($st->rowCount() === 0) {
+		/* Removed from the fleet while it was asked: nothing about it is recorded any more. */
+		return $state;
+	}
+	if (($status !== null) && empty($box['last_seen'])) {
+		/* The first answer: the join worked, so its key material is not needed for another try. */
+		fleet_db()->prepare("UPDATE invitations SET okm = '' WHERE node_id = ? AND okm != ''")->execute(array($box['node_id']));
+	}
 	fleet_ops_follow($box, $status, $now);
 	fleet_update_follow($box, $status, $now);
 	if ($status !== null) {

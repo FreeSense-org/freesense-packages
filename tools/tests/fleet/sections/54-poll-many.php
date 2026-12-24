@@ -25,6 +25,20 @@ check((count($ps) === 4) && ($took < 5.5), sprintf('four 2-second polls at once 
 $t2 = microtime(true);
 $pd = fleet_poll_many(array($pbox('slow', 'degraded')), 30, false, 2, time() + 2, $stub);
 check(($pd['slow'] === array('state' => 'degraded', 'due' => false)) && ((microtime(true) - $t2) < 5), 'a poll still running at the deadline is ended');
+/* A slow firewall holds up one place, not a group: with two at once and one that takes 4 s, the other five are done meanwhile. */
+$slowbox = array($pbox('nap'), $pbox('q1'), $pbox('q2'), $pbox('q3'), $pbox('q4'), $pbox('q5'));
+$nap = array(PHP_BINARY, '-r', 'if ($argv[1] === "nap") { sleep(4); } echo json_encode(array("state" => "online", "due" => false));', '--');
+$t3 = microtime(true);
+$pn = fleet_poll_many($slowbox, 30, false, 2, time() + 3, $nap);
+check(count($pn) === 6, sprintf('a slow firewall does not keep the others out of the round (%d of 6 checked in %.1f s)', count($pn), microtime(true) - $t3));
+/* A round that runs out of time starts with the ones it left out. */
+$order = fleet_poll_many(array(array('checked' => 900) + $pbox('new-one'), array('checked' => 100) + $pbox('old-one'), array('checked' => 500) + $pbox('mid-one')), 30, false, 1 + 1, time() + 20, $nap);
+check(array_key_last($order) === 'new-one', 'the firewall checked longest ago goes first');
+/* The full check is due once a minute for each firewall, whichever round reaches it. */
+$fresh = array('deep_at' => time() - 5) + $pbox('b-due');
+$stale = array('deep_at' => time() - 90) + $pbox('b-due');
+check(!fleet_poll_many(array($fresh), 30, true, 2, time() + 20, $stub)['b-due']['due'] && fleet_poll_many(array($stale), 30, true, 2, time() + 20, $stub)['b-due']['due'],
+    'a firewall gets its full check about once a minute');
 /* Backup retries after failures wait longer each time. */
 check(fleet_backup_retry_ok(array('backup_fails' => 0, 'backup_try' => 0), 1000) && !fleet_backup_retry_ok(array('backup_fails' => 1, 'backup_try' => 1000), 1000 + 200) &&
     fleet_backup_retry_ok(array('backup_fails' => 1, 'backup_try' => 1000), 1000 + 241) && !fleet_backup_retry_ok(array('backup_fails' => 3, 'backup_try' => 1000), 1000 + 900) &&

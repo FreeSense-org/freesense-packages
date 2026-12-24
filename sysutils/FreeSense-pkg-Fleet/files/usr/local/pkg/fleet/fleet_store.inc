@@ -39,7 +39,7 @@
  */
 
 define('FLEET_DATA', getenv('FLEET_DATA') ?: '/fleet');
-define('FLEET_DB_SCHEMA', 34);
+define('FLEET_DB_SCHEMA', 35);
 
 /* ------------------------------------------------------------------ */
 /* Pure: secrets                                                       */
@@ -678,6 +678,20 @@ CREATE UNIQUE INDEX IF NOT EXISTS invitations_hostname ON invitations (hostname)
 ALTER TABLE remediation_state ADD COLUMN fixed_count INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE remediation_state ADD COLUMN fixed_since INTEGER NOT NULL DEFAULT 0;
 PRAGMA user_version = 34;
+SQL);
+	}
+	if ($version < 35) {
+		/*
+		 * When each firewall was last asked (answer or not) and last had its full check, so a poll that runs out of time
+		 * goes on with the others next; and how it joined, which decides where it finds this controller first.
+		 */
+		$db->exec(<<<'SQL'
+ALTER TABLE boxes ADD COLUMN checked INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE boxes ADD COLUMN deep_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE boxes ADD COLUMN via TEXT NOT NULL DEFAULT '';
+UPDATE boxes SET via = COALESCE((SELECT i.via FROM invitations i WHERE i.node_id = boxes.node_id ORDER BY i.created DESC LIMIT 1),
+    CASE WHEN conn_method = 'tailscale' THEN 'tailscale' ELSE '' END);
+PRAGMA user_version = 35;
 SQL);
 	}
 }

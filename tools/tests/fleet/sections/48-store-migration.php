@@ -60,13 +60,15 @@ foreach (array('audit_time', 'audit_action', 'audit_node', 'ops_state', 'ops_sta
 foreach (array('bundle_state', 'remediation_state', 'users_sync', 'access_fails', 'access_blocked') as $t) {
 	$udb->exec("DROP TABLE {$t}");
 }
-$udb->exec('DROP INDEX alerts_due; ALTER TABLE alerts DROP COLUMN next_try; ALTER TABLE boxes DROP COLUMN backup_fails; ALTER TABLE boxes DROP COLUMN backup_try;');
+$udb->exec('DROP INDEX alerts_due; ALTER TABLE alerts DROP COLUMN next_try; ALTER TABLE boxes DROP COLUMN checked; ALTER TABLE boxes DROP COLUMN deep_at; ALTER TABLE boxes DROP COLUMN via; ALTER TABLE boxes DROP COLUMN backup_fails; ALTER TABLE boxes DROP COLUMN backup_try;');
 $udb->exec('ALTER TABLE audit DROP COLUMN node_id; ALTER TABLE audit DROP COLUMN code; PRAGMA user_version = 31;');
 $udb->exec("INSERT INTO boxes (node_id, name, label, host_no, overlay, wg_pub, api_key, cert_sha256, role, joined) VALUES ('n-up-0001', 'up', 'Up', 1, 'x', 'wg1', 'k', 'c', 'managed', 1)");
 $udb->exec("INSERT INTO audit (time, who, action, detail) VALUES (1, 'poll', 'state', 'n-up-0001 (Up): online -> offline (FLEET-E105)'), (2, 'poll', 'policy', 'FLEET-E321: Lock suspended on Up'),
     (3, 'x', 'state', 'n-gone-99 (Gone): online -> offline'), (4, 'x', 'users', 'Sync to Up: 1 added')");
 $udb->exec("INSERT INTO settings (name, value) VALUES ('bundles', '{}'), ('access_blocked', '{}'), ('keep', 'me')");
+$udb->exec("INSERT INTO invitations (token_id, secret_hash, okm, role, label, created, expires, state, via, node_id) VALUES ('t-up', 'h', '', 'managed', 'Up', 1, 2, 'used', 'tailscale', 'n-up-0001')");
 fleet_db_migrate($udb);
+check($udb->query("SELECT via || checked FROM boxes")->fetchColumn() === 'tailscale0', 'upgrading remembers how each firewall joined');
 $urows = $udb->query('SELECT node_id, code FROM audit ORDER BY id')->fetchAll(PDO::FETCH_NUM);
 check(((int)$udb->query('PRAGMA user_version')->fetchColumn() === FLEET_DB_SCHEMA) && ($urows === array(array('n-up-0001', 'FLEET-E105'), array(null, 'FLEET-E321'), array(null, null), array(null, null))) &&
     ($udb->query("SELECT group_concat(name) FROM settings")->fetchColumn() === 'keep') && ($udb->query('SELECT COUNT(*) FROM bundle_state')->fetchColumn() == 0),

@@ -77,6 +77,7 @@ function fleet_poll_stage(string $name, callable $run): void {
 $interval = fleet_ctl_settings()['poll_interval'];
 $until = time() + 55;
 $first = true;
+fleet_poll_stage('alive', function () { fleet_poll_alive(time()); });
 do {
 	$round = time();
 	$due = array();
@@ -84,7 +85,7 @@ do {
 	$results = array();
 	fleet_poll_stage('round', function () use (&$boxes, &$results, $interval, $first, $until) {
 		$boxes = array_column(fleet_db()->query('SELECT * FROM boxes ORDER BY host_no')->fetchAll(), null, 'node_id');
-		$results = fleet_poll_many(array_values($boxes), $interval, $first, fleet_opt('poll_parallel'), $until - 3);
+		$results = fleet_poll_many(array_values($boxes), $interval, true, fleet_opt('poll_parallel'), $until - 3);
 	});
 	foreach ($results as $node => $r) {
 		if (!empty($r['due']) && isset($boxes[$node])) {
@@ -146,3 +147,4 @@ do {
 		sleep(max(0, $next - time()));
 	}
 } while ($next < $until);
+fleet_poll_stage('alive', function () { fleet_poll_alive(time()); });
