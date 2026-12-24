@@ -41,7 +41,7 @@ if (!fleet_ctl_settings()['enable'] || !is_file(FLEET_DATA . '/fleet.db')) {
 $cmd = $argv[1] ?? '';
 
 if ($cmd === 'replicate') {
-	$lock = fopen('/var/run/fleet-replicate.lock', 'c');
+	$lock = fopen('/var/run/fleet-replicate.lock', 'ce');
 	if (!flock($lock, LOCK_EX | LOCK_NB)) {
 		exit(0);
 	}
@@ -82,7 +82,7 @@ if (($cmd === 'nightly') || ($cmd === 'all') || ($cmd === 'nodes')) {
 		exit(1);
 	}
 	/* The same run twice at once is refused (and shows as skipped in Activity); different runs go side by side. */
-	$lock = fopen('/var/run/fleet-backup-' . substr(hash('sha256', $cmd . '|' . $gid . '|' . implode(',', $wanted)), 0, 16) . '.lock', 'c');
+	$lock = fopen('/var/run/fleet-backup-' . substr(hash('sha256', $cmd . '|' . $gid . '|' . implode(',', $wanted)), 0, 16) . '.lock', 'ce');
 	if (!flock($lock, LOCK_EX | LOCK_NB)) {
 		fleet_op_set(fleet_op_group_start('backup_all', $title, $who), 'skipped', 'Skipped: the same backup is already running.');
 		exit(0);
@@ -100,7 +100,7 @@ if (($cmd === 'nightly') || ($cmd === 'all') || ($cmd === 'nodes')) {
 	$results = fleet_backup_many($boxes, $cmd, $who, $op);
 	fleet_op_group_update($op);
 	$failed = count(array_filter($results, function ($r) {
-		return !in_array($r, array('stored', 'unchanged'), true);
+		return !in_array($r, array('stored', 'unchanged', 'skipped'), true);
 	}));
 	fleet_audit($who, 'backup_all', sprintf('%d firewalls: %d stored, %d unchanged, %d failed', count($results),
 	    count(array_keys($results, 'stored', true)), count(array_keys($results, 'unchanged', true)), $failed));

@@ -101,7 +101,7 @@ function fleet_backup_file(string $node_id, int $time, string $sha256): string {
 /* pure: the words for why a backup was taken. */
 function fleet_backup_reason_text(string $reason): string {
 	$names = array('change' => 'Configuration changed', 'nightly' => 'Nightly', 'manual' => 'Backed up by hand', 'all' => 'Back up all',
-	    'safety' => 'Before a restore', 'remediation' => 'Before a policy fix', 'template' => 'Before a template', 'users' => 'Before a users sync');
+	    'safety' => 'Before a restore', 'remediation' => 'Before a policy fix', 'template' => 'Before a template', 'users' => 'Before a users sync', 'update' => 'Before an update');
 	return $names[$reason] ?? ucfirst($reason);
 }
 
@@ -385,12 +385,15 @@ function fleet_backup_many(array $boxes, string $reason, string $who, ?int $grou
 	}
 	if ($group_op !== null) {
 		fleet_op_group_update($group_op);
+		fleet_op_hold($group_op);
 	}
 	foreach (array_chunk(array_values($boxes), fleet_opt('backup_parallel')) as $chunk) {
 		$procs = array();
 		foreach ($chunk as $box) {
-			if (isset($tasks[$box['node_id']])) {
-				fleet_op_set($tasks[$box['node_id']], 'running', 'Backing up');
+			/* Cancelled while it waited: it stays skipped. */
+			if (isset($tasks[$box['node_id']]) && !fleet_op_claim($tasks[$box['node_id']], 'Backing up')) {
+				$results[$box['node_id']] = 'skipped';
+				continue;
 			}
 			$spec = array(1 => array('pipe', 'w'), 2 => array('file', '/dev/null', 'w'));
 			$p = proc_open(array('/usr/local/bin/php', '/usr/local/sbin/freesense-fleet-backup', 'one', $box['node_id'], $reason, $who), $spec, $pipes);
@@ -411,6 +414,9 @@ function fleet_backup_many(array $boxes, string $reason, string $who, ?int $grou
 				fleet_op_group_update($group_op);
 			}
 		}
+	}
+	if ($group_op !== null) {
+		fleet_op_hold($group_op, false);
 	}
 	return $results;
 }

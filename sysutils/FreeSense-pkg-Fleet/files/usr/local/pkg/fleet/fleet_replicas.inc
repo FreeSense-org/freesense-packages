@@ -277,8 +277,8 @@ function fleet_replica_bytes(string $id, array $w): string {
 	return (string)file_get_contents(FLEET_BACKUP_DIR . '/' . $w['label']);
 }
 
-/* Bring one peer's copies up to date. Returns array(uploaded, removed, held after, used bytes, quota bytes). */
-function fleet_replica_sync_peer(array $box, array $wanted): array {
+/* Bring one peer's copies up to date; $say(done, total) after each copy. Returns array(uploaded, removed, held after, used bytes, quota bytes). */
+function fleet_replica_sync_peer(array $box, array $wanted, ?callable $say = null): array {
 	list($code, $json) = fleet_box_call($box, 'GET', '/api/v1/management/vault');
 	if ($code !== 200) {
 		throw new RuntimeException('The firewall did not list its copies: ' . fleet_box_error($code, $json));
@@ -290,7 +290,10 @@ function fleet_replica_sync_peer(array $box, array $wanted): array {
 	foreach ($del as $id) {
 		fleet_box_call($box, 'DELETE', '/api/v1/management/vault/' . rawurlencode($id));
 	}
-	foreach ($put as $id) {
+	foreach ($put as $n => $id) {
+		if ($say !== null) {
+			$say($n, count($put));
+		}
 		$bytes = fleet_replica_bytes($id, $wanted[$id]);
 		list($code, $json) = fleet_box_call($box, 'PUT', '/api/v1/management/vault/' . rawurlencode($id), array('data' => base64_encode($bytes),
 		    'sha256' => hash('sha256', $bytes), 'owner' => $wanted[$id]['owner'], 'kind' => $wanted[$id]['kind'], 'created' => $wanted[$id]['created'],
@@ -329,6 +332,7 @@ function fleet_replica_sync(string $who): ?int {
 	foreach ($peers as $p) {
 		$tasks[$p['node_id']] = fleet_op_start($p['node_id'], 'replica', 'Waiting', $who, $op, 'queued');
 	}
+	fleet_op_hold($op);
 	foreach ($peers as $p) {
 		$t = $tasks[$p['node_id']];
 		if ($p['state'] === 'offline') {
@@ -336,9 +340,19 @@ function fleet_replica_sync(string $who): ?int {
 			fleet_replica_status_save($p['node_id'], null, 'Offline at the last sync');
 			continue;
 		}
-		fleet_op_set($t, 'running', 'Copying', 30);
+		/* Cancelled while it waited: it stays skipped. */
+		if (!fleet_op_claim($t, 'Copying')) {
+			continue;
+		}
+		$told = 0;
 		try {
-			$r = fleet_replica_sync_peer($p, $wanted);
+			/* A first sync can take an hour: the progress also tells the reaper that it still moves. */
+			$r = fleet_replica_sync_peer($p, $wanted, function (int $done, int $total) use ($t, &$told): void {
+				if (time() - $told >= 5) {
+					$told = time();
+					fleet_op_set($t, 'running', sprintf('Copying %d of %d', $done + 1, $total), (int)floor(100 * $done / max(1, $total)));
+				}
+			});
 			fleet_op_set($t, 'done', sprintf('%d copies, %d added, %d removed', $r[2], $r[0], $r[1]), 100);
 			fleet_replica_status_save($p['node_id'], $r, null);
 		} catch (RuntimeException $e) {
@@ -348,6 +362,7 @@ function fleet_replica_sync(string $who): ?int {
 		fleet_op_group_update($op);
 	}
 	fleet_op_group_update($op);
+	fleet_op_hold($op, false);
 	fleet_audit($who, 'replicas', sprintf('Copies synced to %d firewalls (%d items each)', count($peers), count($wanted)));
 	return $op;
 }
