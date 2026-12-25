@@ -57,7 +57,7 @@ function fleet_policy_catalog(): array {
 		'VER-003' => array('area' => 'Versions', 'title' => 'Allowed versions', 'kind' => 'version_allowed', 'severity' => 'medium',
 		    'help' => 'The firewall runs one of these versions; updates go only to one of them.', 'params' => array('versions' => array('versions', 'Versions (comma-separated)', '1.1.5, 1.1.6'))),
 		'VER-004' => array('area' => 'Versions', 'title' => 'Update channel', 'kind' => 'channel', 'severity' => 'medium',
-		    'help' => 'The firewall follows this update channel.', 'params' => array('channel' => array('choice:stable|testing|development', 'Channel', 'stable'))),
+		    'help' => 'The firewall follows this update channel.', 'params' => array('channel' => array('choice:stable|rc|testing|development', 'Channel', 'stable'))),
 		'OPS-010' => array('area' => 'Operations', 'title' => 'Recent backup', 'kind' => 'backup_age', 'severity' => 'high',
 		    'help' => 'The controller has a backup of the firewall no older than this.', 'params' => array('days' => array('int', 'At most days old', '2'))),
 		'OPS-020' => array('area' => 'Operations', 'title' => 'Rollback protection (ZFS)', 'kind' => 'rollback', 'severity' => 'low',

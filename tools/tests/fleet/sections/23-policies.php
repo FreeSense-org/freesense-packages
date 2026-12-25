@@ -10,6 +10,8 @@ check(fleet_policy_check('VER-001', array('version' => '1.1.5'), $pf)[0] === 'pa
     fleet_policy_check('VER-004', array('channel' => 'testing'), $pf)[0] === 'fail', 'version rules: minimum, pinned, allowed, channel');
 check(fleet_policy_check('VER-004', array('channel' => 'development'), array('channel' => 'devel') + $pf)[0] === 'pass' &&
     fleet_policy_check('VER-004', array('channel' => 'stable'), array('channel' => 'devel') + $pf)[0] === 'fail', 'a devel firewall follows the development channel');
+check(fleet_policy_check('VER-004', array('channel' => 'rc'), array('channel' => 'rc') + $pf)[0] === 'pass' &&
+    in_array('rc', explode('|', explode(':', fleet_policy_catalog()['VER-004']['params']['channel'][0])[1]), true), 'a firewall on release candidates can follow the rc channel');
 $lp = function (string $sys) {
 	return array('config' => simplexml_load_string('<freesense><system>' . $sys . '</system></freesense>'));
 };
