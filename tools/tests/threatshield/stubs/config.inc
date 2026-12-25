@@ -8,12 +8,13 @@ if (!function_exists('gettext')) {
 	function gettext($s) { return $s; }
 }
 
-function array_get_path(array $arr, string $path, $default = null) {
+function array_get_path(array &$arr, string $path, $default = null) {
+	$el = $arr;
 	foreach (explode('/', trim($path, '/')) as $k) {
-		if (!is_array($arr) || !array_key_exists($k, $arr)) return $default;
-		$arr = $arr[$k];
+		if (!is_array($el) || !array_key_exists($k, $el)) return $default;
+		$el = $el[$k];
 	}
-	return $arr;
+	return $el;
 }
 
 function config_get_path(string $path, $default = null) {

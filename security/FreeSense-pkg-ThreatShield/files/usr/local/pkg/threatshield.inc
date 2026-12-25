@@ -1998,7 +1998,8 @@ function threatshield_plugin_xmlrpc_recv($new_sections) {
 }
 
 function threatshield_plugin_xmlrpc_recv_done($xmlrpc_recv_result) {
-	if (array_get_path((array)$xmlrpc_recv_result, 'threatshield/xmlrpc_recv_result') !== true) {
+	$result = (array)$xmlrpc_recv_result;
+	if (array_get_path($result, 'threatshield/xmlrpc_recv_result') !== true) {
 		return;
 	}
 	threatshield_sync_config();

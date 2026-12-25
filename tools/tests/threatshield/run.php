@@ -424,6 +424,14 @@ same('ha recv keeps the local unbound snapshot', '53', $r['installedpackages/thr
 same('ha recv takes the peer rules', '||peer.example^', $r['installedpackages/threatshield']['custom_rules'] ?? null);
 $peer['ha_sync'] = 'off';
 same('ha recv ignores peers without sync', [], threatshield_plugin_xmlrpc_recv(['installedpackages' => ['threatshield' => $peer]]));
+// The sync request ends here: an error turns the whole sync from the peer into a failure (HTTP 500).
+$done = true;
+try {
+	threatshield_plugin_xmlrpc_recv_done(['threatshield' => ['xmlrpc_recv_result' => false]]);
+} catch (Error $e) {
+	$done = $e->getMessage();
+}
+same('ha recv done runs when nothing changed', true, $done);
 
 /* ------------------------------------------------------------ threat map */
 require __DIR__ . '/map_tests.php';
