@@ -46,6 +46,11 @@ jobs:
           grep -Eq '^DISTFILES=[[:space:]]*$' security/openvpn-client-export/Makefile
           grep -Eq '^NO_EXTRACT=[[:space:]]*yes$' security/openvpn-client-export/Makefile
           (cd security/openvpn-client-export/files && sha256sum -c SHA256SUMS)
+      - name: Changed packages have a higher version than Stable 1.1
+        if: ${{ !startsWith(github.base_ref || github.ref_name, 'RELENG_1_1') }}
+        run: |
+          git fetch -q --depth=1 origin RELENG_1_1
+          python3 tools/line_versions.py FETCH_HEAD HEAD
       - name: Reject credentials
         run: |
           if git grep -IEn '(^[[:space:]]*-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----[[:space:]]*$|R2_SECRET_ACCESS_KEY[=:][[:space:]]*[^$<{])'; then
