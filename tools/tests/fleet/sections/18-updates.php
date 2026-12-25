@@ -57,3 +57,6 @@ check(fleet_version_show('1.2.0.a.20261224.0851_1798102714', '1.2.0.r1.20261224.
     fleet_version_show('1.2.0.r1.20261224.1106.60', '1.2.0.r2.20261230.0100.61') === '1.2.0 build 20261224.1106' &&
     fleet_version_show('1.2.0.r.20261230.0100_61', '1.2.0.r.20261224.1106_60') === '1.2.0 build 20261230.0100' &&
     fleet_version_number('1.2.0-RC1') === '1.2.0', 'a release candidate update names the builds');
+
+check(fleet_build_same('1.2.0.r4.20261225.1537.62', '1.2.0.r.20261225.1537_62') && !fleet_build_same('1.2.0.r3.20261224.1448.60', '1.2.0.r.20261225.1537_62'),
+    'a release candidate is one build under both names, and the next candidate is another');

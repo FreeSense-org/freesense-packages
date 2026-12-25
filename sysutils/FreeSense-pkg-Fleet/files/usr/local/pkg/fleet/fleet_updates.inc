@@ -57,7 +57,9 @@ function fleet_version_same(string $a, string $b): bool {
    ("1.2.0.a.20261017.2210_1792276951" and "1.2.0.a.20261017.2210.1792276951" are one build). */
 function fleet_build_same(string $a, string $b): bool {
 	$n = function (string $v): string {
-		return strtolower(str_replace('_', '.', trim($v)));
+		$v = strtolower(str_replace('_', '.', trim($v)));
+		/* The update on offer is "1.2.0.r.<stamp>", the installed release candidate "1.2.0.r4.<stamp>". */
+		return (string)preg_replace('/\.r\d+\./', '.r.', $v);
 	};
 	return ($n($a) !== '') && ($n($a) === $n($b));
 }
